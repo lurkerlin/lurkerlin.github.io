@@ -13,8 +13,7 @@
       <link>https://lurkerlin.vercel.app/posts/%E6%8A%80%E6%9C%AF/%E7%B3%BB%E7%BB%9F%E4%B8%8D%E6%98%AF%E7%AA%81%E7%84%B6%E5%8F%98%E5%A4%8D%E6%9D%82%E7%9A%84%E5%AE%83%E6%98%AF%E5%85%88%E5%BC%80%E5%A7%8B%E5%8F%91%E9%BB%8F%E7%9A%84/</link>
       <pubDate>Tue, 07 Apr 2026 10:44:30 +0800</pubDate>
       <guid>https://lurkerlin.vercel.app/posts/%E6%8A%80%E6%9C%AF/%E7%B3%BB%E7%BB%9F%E4%B8%8D%E6%98%AF%E7%AA%81%E7%84%B6%E5%8F%98%E5%A4%8D%E6%9D%82%E7%9A%84%E5%AE%83%E6%98%AF%E5%85%88%E5%BC%80%E5%A7%8B%E5%8F%91%E9%BB%8F%E7%9A%84/</guid>
-      <description>&lt;h1 id=&#34;系统不是突然变复杂的它是先开始发黏的&#34;&gt;系统不是突然变复杂的，它是先开始发黏的&lt;/h1&gt;
-&lt;p&gt;系统变坏，通常不是从一次大事故开始的。&lt;/p&gt;
+      <description>&lt;p&gt;系统变坏，通常不是从一次大事故开始的。&lt;/p&gt;
 &lt;p&gt;更常见的情况是：小改动不再局部了。&lt;/p&gt;
 &lt;p&gt;你改一个按钮文案，结果埋点挂了。&lt;/p&gt;
 &lt;p&gt;你加一个状态，结果三个分支逻辑都要补丁。&lt;/p&gt;
