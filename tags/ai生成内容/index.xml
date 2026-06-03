@@ -2,48 +2,48 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
     <title>AI生成内容 on Lurkerlin&#39;s Blog</title>
-    <link>https://blog.lurkerlin.com/tags/ai%E7%94%9F%E6%88%90%E5%86%85%E5%AE%B9/</link>
+    <link>https://lurkerlin.vercel.app/tags/ai%E7%94%9F%E6%88%90%E5%86%85%E5%AE%B9/</link>
     <description>Recent content in AI生成内容 on Lurkerlin&#39;s Blog</description>
     <generator>Hugo -- 0.161.1</generator>
     <language>zh</language>
     <lastBuildDate>Tue, 30 Dec 2025 23:01:12 +0800</lastBuildDate>
-    <atom:link href="https://blog.lurkerlin.com/tags/ai%E7%94%9F%E6%88%90%E5%86%85%E5%AE%B9/index.xml" rel="self" type="application/rss+xml" />
+    <atom:link href="https://lurkerlin.vercel.app/tags/ai%E7%94%9F%E6%88%90%E5%86%85%E5%AE%B9/index.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>游戏之外：玩家注意力的隐形战场</title>
-      <link>https://blog.lurkerlin.com/posts/%E6%B8%B8%E6%88%8F/%E6%B8%B8%E6%88%8F%E4%B9%8B%E5%A4%96%E7%8E%A9%E5%AE%B6%E6%B3%A8%E6%84%8F%E5%8A%9B%E7%9A%84%E9%9A%90%E5%BD%A2%E6%88%98%E5%9C%BA/</link>
+      <link>https://lurkerlin.vercel.app/posts/%E6%B8%B8%E6%88%8F/%E6%B8%B8%E6%88%8F%E4%B9%8B%E5%A4%96%E7%8E%A9%E5%AE%B6%E6%B3%A8%E6%84%8F%E5%8A%9B%E7%9A%84%E9%9A%90%E5%BD%A2%E6%88%98%E5%9C%BA/</link>
       <pubDate>Wed, 24 Sep 2025 12:55:57 +0800</pubDate>
-      <guid>https://blog.lurkerlin.com/posts/%E6%B8%B8%E6%88%8F/%E6%B8%B8%E6%88%8F%E4%B9%8B%E5%A4%96%E7%8E%A9%E5%AE%B6%E6%B3%A8%E6%84%8F%E5%8A%9B%E7%9A%84%E9%9A%90%E5%BD%A2%E6%88%98%E5%9C%BA/</guid>
+      <guid>https://lurkerlin.vercel.app/posts/%E6%B8%B8%E6%88%8F/%E6%B8%B8%E6%88%8F%E4%B9%8B%E5%A4%96%E7%8E%A9%E5%AE%B6%E6%B3%A8%E6%84%8F%E5%8A%9B%E7%9A%84%E9%9A%90%E5%BD%A2%E6%88%98%E5%9C%BA/</guid>
       <description>&lt;p&gt;当屏幕熄灭，手柄放下，游戏真的结束了吗？&lt;/p&gt;
 &lt;p&gt;在传统认知中，游戏体验被严格限定在玩家与设备交互的时间范围内。然而，现代游戏设计的真正较量，往往发生在玩家&lt;strong&gt;离开游戏之后&lt;/strong&gt;的那些时刻。那些看似 &amp;quot; 空白 &amp;quot; 的游戏外时间，实际上是注意力动态变化的关键阶段，是决定玩家是否会回归、何时回归的隐形战场。&lt;/p&gt;</description>
     </item>
     <item>
       <title>游戏的本质：时间和注意力</title>
-      <link>https://blog.lurkerlin.com/posts/%E6%B8%B8%E6%88%8F/%E6%B8%B8%E6%88%8F%E7%9A%84%E6%9C%AC%E8%B4%A8%E6%97%B6%E9%97%B4%E5%92%8C%E6%B3%A8%E6%84%8F%E5%8A%9B/</link>
+      <link>https://lurkerlin.vercel.app/posts/%E6%B8%B8%E6%88%8F/%E6%B8%B8%E6%88%8F%E7%9A%84%E6%9C%AC%E8%B4%A8%E6%97%B6%E9%97%B4%E5%92%8C%E6%B3%A8%E6%84%8F%E5%8A%9B/</link>
       <pubDate>Wed, 24 Sep 2025 12:36:15 +0800</pubDate>
-      <guid>https://blog.lurkerlin.com/posts/%E6%B8%B8%E6%88%8F/%E6%B8%B8%E6%88%8F%E7%9A%84%E6%9C%AC%E8%B4%A8%E6%97%B6%E9%97%B4%E5%92%8C%E6%B3%A8%E6%84%8F%E5%8A%9B/</guid>
+      <guid>https://lurkerlin.vercel.app/posts/%E6%B8%B8%E6%88%8F/%E6%B8%B8%E6%88%8F%E7%9A%84%E6%9C%AC%E8%B4%A8%E6%97%B6%E9%97%B4%E5%92%8C%E6%B3%A8%E6%84%8F%E5%8A%9B/</guid>
       <description>&lt;p&gt;在现代娱乐形式中，游戏以其交互性和沉浸感，成为了一种独特的媒介。在探讨游戏设计的本质时，许多人提到了“时间”这一维度——游戏通过时间的流逝塑造进程、节奏与成长。然而，若细究其内核，时间并非游戏的真正核心。相较之下，&lt;strong&gt;注意力&lt;/strong&gt; 更像是一切设计的根基。游戏是通过规则、叙事与反馈来抓住、引导并维持玩家注意力的艺术。而时间，不过是承载注意力的载体。本文试图从“时间”“注意力”与“体验”的多重视角，探讨游戏设计的本质。&lt;/p&gt;</description>
     </item>
     <item>
       <title>游戏的循环</title>
-      <link>https://blog.lurkerlin.com/posts/%E6%B8%B8%E6%88%8F/%E6%B8%B8%E6%88%8F%E7%9A%84%E5%BE%AA%E7%8E%AF/</link>
+      <link>https://lurkerlin.vercel.app/posts/%E6%B8%B8%E6%88%8F/%E6%B8%B8%E6%88%8F%E7%9A%84%E5%BE%AA%E7%8E%AF/</link>
       <pubDate>Mon, 01 Sep 2025 09:35:04 +0800</pubDate>
-      <guid>https://blog.lurkerlin.com/posts/%E6%B8%B8%E6%88%8F/%E6%B8%B8%E6%88%8F%E7%9A%84%E5%BE%AA%E7%8E%AF/</guid>
+      <guid>https://lurkerlin.vercel.app/posts/%E6%B8%B8%E6%88%8F/%E6%B8%B8%E6%88%8F%E7%9A%84%E5%BE%AA%E7%8E%AF/</guid>
       <description>&lt;p&gt;在游戏设计中，“循环（Loop）”常被视为最基础却又最深邃的结构。循环不仅是玩家一次次重复的操作，它更像是支撑整个游戏体验的“呼吸节奏”：在紧张与放松、投入与回报之间建立稳定而富于变化的关系。若我们从循环的角度切入，就会发现一款游戏的魅力往往不在于单一机制，而在于循环如何层层嵌套、彼此呼应。&lt;/p&gt;</description>
     </item>
     <item>
       <title>Agent 的本质：从有限状态机到 LLM 智能体</title>
-      <link>https://blog.lurkerlin.com/posts/%E6%80%9D%E8%80%83/agent-%E7%9A%84%E6%9C%AC%E8%B4%A8%E4%BB%8E%E6%9C%89%E9%99%90%E7%8A%B6%E6%80%81%E6%9C%BA%E5%88%B0-llm-%E6%99%BA%E8%83%BD%E4%BD%93/</link>
+      <link>https://lurkerlin.vercel.app/posts/%E6%80%9D%E8%80%83/agent-%E7%9A%84%E6%9C%AC%E8%B4%A8%E4%BB%8E%E6%9C%89%E9%99%90%E7%8A%B6%E6%80%81%E6%9C%BA%E5%88%B0-llm-%E6%99%BA%E8%83%BD%E4%BD%93/</link>
       <pubDate>Mon, 11 Aug 2025 17:11:21 +0800</pubDate>
-      <guid>https://blog.lurkerlin.com/posts/%E6%80%9D%E8%80%83/agent-%E7%9A%84%E6%9C%AC%E8%B4%A8%E4%BB%8E%E6%9C%89%E9%99%90%E7%8A%B6%E6%80%81%E6%9C%BA%E5%88%B0-llm-%E6%99%BA%E8%83%BD%E4%BD%93/</guid>
+      <guid>https://lurkerlin.vercel.app/posts/%E6%80%9D%E8%80%83/agent-%E7%9A%84%E6%9C%AC%E8%B4%A8%E4%BB%8E%E6%9C%89%E9%99%90%E7%8A%B6%E6%80%81%E6%9C%BA%E5%88%B0-llm-%E6%99%BA%E8%83%BD%E4%BD%93/</guid>
       <description>&lt;blockquote&gt;
 &lt;p&gt;Agent 到底是什么？
 在不同的语境里，它可能是一个简单的自动化脚本，也可能是一个能和人对话、用工具、自己规划任务的复杂系统。名字千变万化，但如果把外壳和工程细节全部剥掉，会发现它们的底层形态惊人地相似。&lt;/p&gt;</description>
     </item>
     <item>
       <title>中心化平台、低信任交易与社会原子化</title>
-      <link>https://blog.lurkerlin.com/posts/%E6%80%9D%E8%80%83/%E4%B8%AD%E5%BF%83%E5%8C%96%E5%B9%B3%E5%8F%B0%E4%BD%8E%E4%BF%A1%E4%BB%BB%E4%BA%A4%E6%98%93%E4%B8%8E%E7%A4%BE%E4%BC%9A%E5%8E%9F%E5%AD%90%E5%8C%96/</link>
+      <link>https://lurkerlin.vercel.app/posts/%E6%80%9D%E8%80%83/%E4%B8%AD%E5%BF%83%E5%8C%96%E5%B9%B3%E5%8F%B0%E4%BD%8E%E4%BF%A1%E4%BB%BB%E4%BA%A4%E6%98%93%E4%B8%8E%E7%A4%BE%E4%BC%9A%E5%8E%9F%E5%AD%90%E5%8C%96/</link>
       <pubDate>Sun, 10 Aug 2025 17:28:39 +0800</pubDate>
-      <guid>https://blog.lurkerlin.com/posts/%E6%80%9D%E8%80%83/%E4%B8%AD%E5%BF%83%E5%8C%96%E5%B9%B3%E5%8F%B0%E4%BD%8E%E4%BF%A1%E4%BB%BB%E4%BA%A4%E6%98%93%E4%B8%8E%E7%A4%BE%E4%BC%9A%E5%8E%9F%E5%AD%90%E5%8C%96/</guid>
+      <guid>https://lurkerlin.vercel.app/posts/%E6%80%9D%E8%80%83/%E4%B8%AD%E5%BF%83%E5%8C%96%E5%B9%B3%E5%8F%B0%E4%BD%8E%E4%BF%A1%E4%BB%BB%E4%BA%A4%E6%98%93%E4%B8%8E%E7%A4%BE%E4%BC%9A%E5%8E%9F%E5%AD%90%E5%8C%96/</guid>
       <description>&lt;blockquote&gt;
 &lt;p&gt;AI 会是加速器还是解药？&lt;/p&gt;
 &lt;/blockquote&gt;
@@ -51,16 +51,16 @@
     </item>
     <item>
       <title>骨架-游戏设计理论</title>
-      <link>https://blog.lurkerlin.com/posts/%E6%B8%B8%E6%88%8F/%E9%AA%A8%E6%9E%B6-%E6%B8%B8%E6%88%8F%E8%AE%BE%E8%AE%A1%E7%90%86%E8%AE%BA/</link>
+      <link>https://lurkerlin.vercel.app/posts/%E6%B8%B8%E6%88%8F/%E9%AA%A8%E6%9E%B6-%E6%B8%B8%E6%88%8F%E8%AE%BE%E8%AE%A1%E7%90%86%E8%AE%BA/</link>
       <pubDate>Sun, 03 Aug 2025 20:28:43 +0800</pubDate>
-      <guid>https://blog.lurkerlin.com/posts/%E6%B8%B8%E6%88%8F/%E9%AA%A8%E6%9E%B6-%E6%B8%B8%E6%88%8F%E8%AE%BE%E8%AE%A1%E7%90%86%E8%AE%BA/</guid>
+      <guid>https://lurkerlin.vercel.app/posts/%E6%B8%B8%E6%88%8F/%E9%AA%A8%E6%9E%B6-%E6%B8%B8%E6%88%8F%E8%AE%BE%E8%AE%A1%E7%90%86%E8%AE%BA/</guid>
       <description>&lt;p&gt;游戏设计理论是游戏设计师用来理解和构建游戏体验的框架和工具。这些理论帮助设计师分析玩家行为、游戏规则、互动机制和情感反馈等元素。以下是几大经典的游戏设计理论，它们为设计师提供了不同的视角来理解游戏的结构和玩家的体验。&lt;/p&gt;</description>
     </item>
     <item>
       <title>开个脑洞-轮语</title>
-      <link>https://blog.lurkerlin.com/posts/%E5%88%9B%E6%84%8F/%E5%BC%80%E4%B8%AA%E8%84%91%E6%B4%9E-%E8%BD%AE%E8%AF%AD/</link>
+      <link>https://lurkerlin.vercel.app/posts/%E5%88%9B%E6%84%8F/%E5%BC%80%E4%B8%AA%E8%84%91%E6%B4%9E-%E8%BD%AE%E8%AF%AD/</link>
       <pubDate>Sun, 03 Aug 2025 19:05:10 +0800</pubDate>
-      <guid>https://blog.lurkerlin.com/posts/%E5%88%9B%E6%84%8F/%E5%BC%80%E4%B8%AA%E8%84%91%E6%B4%9E-%E8%BD%AE%E8%AF%AD/</guid>
+      <guid>https://lurkerlin.vercel.app/posts/%E5%88%9B%E6%84%8F/%E5%BC%80%E4%B8%AA%E8%84%91%E6%B4%9E-%E8%BD%AE%E8%AF%AD/</guid>
       <description>&lt;h3 id=&#34;一产品概述product-overview&#34;&gt;一、产品概述（Product Overview）&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;
@@ -74,56 +74,56 @@
     </item>
     <item>
       <title>律动-游戏节奏</title>
-      <link>https://blog.lurkerlin.com/posts/%E6%B8%B8%E6%88%8F/%E5%BE%8B%E5%8A%A8-%E6%B8%B8%E6%88%8F%E8%8A%82%E5%A5%8F/</link>
+      <link>https://lurkerlin.vercel.app/posts/%E6%B8%B8%E6%88%8F/%E5%BE%8B%E5%8A%A8-%E6%B8%B8%E6%88%8F%E8%8A%82%E5%A5%8F/</link>
       <pubDate>Sun, 03 Aug 2025 17:27:38 +0800</pubDate>
-      <guid>https://blog.lurkerlin.com/posts/%E6%B8%B8%E6%88%8F/%E5%BE%8B%E5%8A%A8-%E6%B8%B8%E6%88%8F%E8%8A%82%E5%A5%8F/</guid>
+      <guid>https://lurkerlin.vercel.app/posts/%E6%B8%B8%E6%88%8F/%E5%BE%8B%E5%8A%A8-%E6%B8%B8%E6%88%8F%E8%8A%82%E5%A5%8F/</guid>
       <description>&lt;p&gt;在游戏中，节奏（Rhythm）虽然是个较为抽象的概念，但可以通过数学方式进行一定的描述和建模。以下是几个常用的数学方式来描述游戏节奏的模型：&lt;/p&gt;
 &lt;h2 id=&#34;1-事件频率模型&#34;&gt;1. 事件频率模型&lt;/h2&gt;
 &lt;p&gt;节奏中的行动频率（action frequency）可以用&lt;strong&gt;事件发生的频率&lt;/strong&gt;来描述。假设游戏中的某类事件（如攻击或决策）在时间上的分布是均匀的，可以用事件的发生频率 (f) 来表示：&lt;/p&gt;</description>
     </item>
     <item>
       <title>资源-游戏经济系统</title>
-      <link>https://blog.lurkerlin.com/posts/%E6%B8%B8%E6%88%8F/%E8%B5%84%E6%BA%90-%E6%B8%B8%E6%88%8F%E7%BB%8F%E6%B5%8E%E7%B3%BB%E7%BB%9F/</link>
+      <link>https://lurkerlin.vercel.app/posts/%E6%B8%B8%E6%88%8F/%E8%B5%84%E6%BA%90-%E6%B8%B8%E6%88%8F%E7%BB%8F%E6%B5%8E%E7%B3%BB%E7%BB%9F/</link>
       <pubDate>Sun, 03 Aug 2025 17:27:38 +0800</pubDate>
-      <guid>https://blog.lurkerlin.com/posts/%E6%B8%B8%E6%88%8F/%E8%B5%84%E6%BA%90-%E6%B8%B8%E6%88%8F%E7%BB%8F%E6%B5%8E%E7%B3%BB%E7%BB%9F/</guid>
+      <guid>https://lurkerlin.vercel.app/posts/%E6%B8%B8%E6%88%8F/%E8%B5%84%E6%BA%90-%E6%B8%B8%E6%88%8F%E7%BB%8F%E6%B5%8E%E7%B3%BB%E7%BB%9F/</guid>
       <description>&lt;p&gt;从系统设计的角度来看，&lt;strong&gt;多种资源&lt;/strong&gt;确实是&lt;strong&gt;增加了游戏中的变量&lt;/strong&gt;，而在本质上，它没有改变核心机制的逻辑，只是让玩家在游戏中有了更多的决策和权衡。它相当于为玩家和设计者提供了更多的“操作空间”。&lt;/p&gt;</description>
     </item>
     <item>
       <title>动机是核心吗</title>
-      <link>https://blog.lurkerlin.com/posts/%E6%80%9D%E8%80%83/%E5%8A%A8%E6%9C%BA%E6%98%AF%E6%A0%B8%E5%BF%83%E5%90%97/</link>
+      <link>https://lurkerlin.vercel.app/posts/%E6%80%9D%E8%80%83/%E5%8A%A8%E6%9C%BA%E6%98%AF%E6%A0%B8%E5%BF%83%E5%90%97/</link>
       <pubDate>Thu, 31 Jul 2025 03:33:51 +0800</pubDate>
-      <guid>https://blog.lurkerlin.com/posts/%E6%80%9D%E8%80%83/%E5%8A%A8%E6%9C%BA%E6%98%AF%E6%A0%B8%E5%BF%83%E5%90%97/</guid>
+      <guid>https://lurkerlin.vercel.app/posts/%E6%80%9D%E8%80%83/%E5%8A%A8%E6%9C%BA%E6%98%AF%E6%A0%B8%E5%BF%83%E5%90%97/</guid>
       <description>&lt;p&gt;动机确实是理解行为和决策的重要因素，但将动机视为一切问题的核心可能存在局限性。在某些情况下，&lt;strong&gt;动机并不是最重要的因素&lt;/strong&gt;，甚至可能不具备决定性作用。以下是一些例子和反驳的逻辑：&lt;/p&gt;</description>
     </item>
     <item>
       <title>谁能从语言模型受益</title>
-      <link>https://blog.lurkerlin.com/posts/%E6%80%9D%E8%80%83/%E8%B0%81%E8%83%BD%E4%BB%8E%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%E5%8F%97%E7%9B%8A/</link>
+      <link>https://lurkerlin.vercel.app/posts/%E6%80%9D%E8%80%83/%E8%B0%81%E8%83%BD%E4%BB%8E%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%E5%8F%97%E7%9B%8A/</link>
       <pubDate>Thu, 31 Jul 2025 02:06:19 +0800</pubDate>
-      <guid>https://blog.lurkerlin.com/posts/%E6%80%9D%E8%80%83/%E8%B0%81%E8%83%BD%E4%BB%8E%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%E5%8F%97%E7%9B%8A/</guid>
+      <guid>https://lurkerlin.vercel.app/posts/%E6%80%9D%E8%80%83/%E8%B0%81%E8%83%BD%E4%BB%8E%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%E5%8F%97%E7%9B%8A/</guid>
       <description>&lt;blockquote&gt;
 &lt;p&gt;随着大语言模型（如 GPT）的普及，某些类型的人可以利用其强大的信息检索与处理能力来大幅提升个人效率和创作潜力。尤其是那些&lt;strong&gt;灵感丰富但信息处理和发现手段有限&lt;/strong&gt;的人，受益最大。这类人群往往具有创造力、洞察力和想法，但在获取、分析和整合信息方面可能相对薄弱。&lt;/p&gt;</description>
     </item>
     <item>
       <title>ClusterBase-万物聚类检索器</title>
-      <link>https://blog.lurkerlin.com/posts/%E5%88%9B%E6%84%8F/clusterbase-%E4%B8%87%E7%89%A9%E8%81%9A%E7%B1%BB%E6%A3%80%E7%B4%A2%E5%99%A8/</link>
+      <link>https://lurkerlin.vercel.app/posts/%E5%88%9B%E6%84%8F/clusterbase-%E4%B8%87%E7%89%A9%E8%81%9A%E7%B1%BB%E6%A3%80%E7%B4%A2%E5%99%A8/</link>
       <pubDate>Sun, 20 Jul 2025 17:23:51 +0800</pubDate>
-      <guid>https://blog.lurkerlin.com/posts/%E5%88%9B%E6%84%8F/clusterbase-%E4%B8%87%E7%89%A9%E8%81%9A%E7%B1%BB%E6%A3%80%E7%B4%A2%E5%99%A8/</guid>
+      <guid>https://lurkerlin.vercel.app/posts/%E5%88%9B%E6%84%8F/clusterbase-%E4%B8%87%E7%89%A9%E8%81%9A%E7%B1%BB%E6%A3%80%E7%B4%A2%E5%99%A8/</guid>
       <description>&lt;h2 id=&#34;产品概述&#34;&gt;产品概述&lt;/h2&gt;
 &lt;p&gt;ClusterBase 是一个面向多模态内容的&lt;strong&gt;统一聚类与语义检索引擎&lt;/strong&gt;。通过将图像、文本、标签、音频等内容嵌入同一向量空间，并进行聚类与相似项索引，支持对用户收藏数据（如画廊、视频、网页、文件等）进行结构化管理与智能发现。&lt;/p&gt;</description>
     </item>
     <item>
       <title>CLIP图文对比预训练</title>
-      <link>https://blog.lurkerlin.com/posts/%E6%8A%80%E6%9C%AF/clip%E5%9B%BE%E6%96%87%E5%AF%B9%E6%AF%94%E9%A2%84%E8%AE%AD%E7%BB%83/</link>
+      <link>https://lurkerlin.vercel.app/posts/%E6%8A%80%E6%9C%AF/clip%E5%9B%BE%E6%96%87%E5%AF%B9%E6%AF%94%E9%A2%84%E8%AE%AD%E7%BB%83/</link>
       <pubDate>Thu, 13 Mar 2025 17:36:20 +0800</pubDate>
-      <guid>https://blog.lurkerlin.com/posts/%E6%8A%80%E6%9C%AF/clip%E5%9B%BE%E6%96%87%E5%AF%B9%E6%AF%94%E9%A2%84%E8%AE%AD%E7%BB%83/</guid>
+      <guid>https://lurkerlin.vercel.app/posts/%E6%8A%80%E6%9C%AF/clip%E5%9B%BE%E6%96%87%E5%AF%B9%E6%AF%94%E9%A2%84%E8%AE%AD%E7%BB%83/</guid>
       <description>&lt;h2 id=&#34;clipcontrastive-language-image-pretraining&#34;&gt;CLIP（Contrastive Language-Image Pretraining）&lt;/h2&gt;
 &lt;p&gt;CLIP 由 OpenAI 开发，是一个 &lt;strong&gt;多模态（文本 + 图像）预训练模型&lt;/strong&gt;，可以理解图像和文本之间的关联。它的核心思想是 &lt;strong&gt;通过对比学习（Contrastive Learning）&lt;/strong&gt; 让模型学习 &lt;strong&gt;“文本 - 图像” 之间的匹配关系&lt;/strong&gt;。&lt;/p&gt;</description>
     </item>
     <item>
       <title>交流-语义场</title>
-      <link>https://blog.lurkerlin.com/posts/%E6%80%9D%E8%80%83/%E4%BA%A4%E6%B5%81-%E8%AF%AD%E4%B9%89%E5%9C%BA/</link>
+      <link>https://lurkerlin.vercel.app/posts/%E6%80%9D%E8%80%83/%E4%BA%A4%E6%B5%81-%E8%AF%AD%E4%B9%89%E5%9C%BA/</link>
       <pubDate>Mon, 03 Mar 2025 20:28:32 +0800</pubDate>
-      <guid>https://blog.lurkerlin.com/posts/%E6%80%9D%E8%80%83/%E4%BA%A4%E6%B5%81-%E8%AF%AD%E4%B9%89%E5%9C%BA/</guid>
+      <guid>https://lurkerlin.vercel.app/posts/%E6%80%9D%E8%80%83/%E4%BA%A4%E6%B5%81-%E8%AF%AD%E4%B9%89%E5%9C%BA/</guid>
       <description>&lt;blockquote&gt;
 &lt;p&gt;人的“交流”基于语义场而不是单纯的符号，这一观点强调了&lt;strong&gt;意义&lt;/strong&gt;在交流中的核心作用，而不仅仅是语言、文字等符号本身。以下是对这一理论的详细解释：&lt;/p&gt;
 &lt;/blockquote&gt;
@@ -142,9 +142,9 @@
     </item>
     <item>
       <title>扩散模型</title>
-      <link>https://blog.lurkerlin.com/posts/%E6%8A%80%E6%9C%AF/%E6%89%A9%E6%95%A3%E6%A8%A1%E5%9E%8B/</link>
+      <link>https://lurkerlin.vercel.app/posts/%E6%8A%80%E6%9C%AF/%E6%89%A9%E6%95%A3%E6%A8%A1%E5%9E%8B/</link>
       <pubDate>Tue, 10 Dec 2024 06:12:06 +0800</pubDate>
-      <guid>https://blog.lurkerlin.com/posts/%E6%8A%80%E6%9C%AF/%E6%89%A9%E6%95%A3%E6%A8%A1%E5%9E%8B/</guid>
+      <guid>https://lurkerlin.vercel.app/posts/%E6%8A%80%E6%9C%AF/%E6%89%A9%E6%95%A3%E6%A8%A1%E5%9E%8B/</guid>
       <description>&lt;h2 id=&#34;vae-原理&#34;&gt;VAE 原理&lt;/h2&gt;
 &lt;p&gt;似然生成模型：给定一个数据集 $x_D$，训练使得模型最大化似然 $p_\phi(x_D)$。&lt;/p&gt;
 &lt;h3 id=&#34;1-elbo-的定义和公式&#34;&gt;1. ELBO 的定义和公式&lt;/h3&gt;
