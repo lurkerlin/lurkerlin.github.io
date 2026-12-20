@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime.DeJmsdMv.js";var t=e();function n({active:e,primary:n,className:r,type:i=`button`,...a}){return(0,t.jsx)(`button`,{"aria-pressed":e,...a,type:i,className:r?`ui-button ${r}`:`ui-button`,"data-active":e?`true`:void 0,"data-primary":n?`true`:void 0})}export{n as t};

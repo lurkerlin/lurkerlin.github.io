@@ -1,0 +1,278 @@
+<!DOCTYPE html><html lang="zh-CN" data-avatar-mode="garden" data-overlayscrollbars-initialize><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="webfont" rel="stylesheet" href="https://npm.elemecdn.com/lxgw-wenkai-screen-webfont@1.7.0/lxgwwenkaiscreen.css" media="print"><noscript><link rel="stylesheet" href="https://npm.elemecdn.com/lxgw-wenkai-screen-webfont@1.7.0/lxgwwenkaiscreen.css"></noscript><meta name="robots" content="index, follow"><meta name="description" content="中文语料早就不是找不到大体量的问题，而是拿得到、洗得动、用得合法的问题。按用途分四类，每条附链接、体量、坑位和最小起步组合。"><meta name="keywords" content="技术, 语料"><meta name="author" content="Lurkerlin"><meta name="theme-color" content="#f6efdf"><meta name="msapplication-TileColor" content="#f6efdf"><link rel="canonical" href="https://lurkerlin.com/posts/p-9d0972fa51fc/"><link rel="icon" href="/favicon.ico"><link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="alternate" type="application/rss+xml" href="/rss.xml"><link rel="search" type="application/json" href="/index.json"><title>中文语料库：完整和有趣是两件事 | Lurkerlin&#39;s Blog</title><meta property="og:url" content="https://lurkerlin.com/posts/p-9d0972fa51fc/"><meta property="og:site_name" content="Lurkerlin's Blog"><meta property="og:title" content="中文语料库：完整和有趣是两件事"><meta property="og:description" content="中文语料早就不是找不到大体量的问题，而是拿得到、洗得动、用得合法的问题。按用途分四类，每条附链接、体量、坑位和最小起步组合。"><meta property="og:locale" content="zh_CN"><meta property="og:type" content="article"><meta property="og:image" content="https://lurkerlin.com/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Lurkerlin's Blog — Ciallo～(∠・ω< )⌒★"><meta property="article:section" content="posts"><meta property="article:published_time" content="2026-12-06T02:28:04.000Z"><meta property="article:modified_time" content="2026-12-06T02:28:04.000Z"><meta property="article:tag" content="技术"><meta property="article:tag" content="语料"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="中文语料库：完整和有趣是两件事"><meta name="twitter:description" content="中文语料早就不是找不到大体量的问题，而是拿得到、洗得动、用得合法的问题。按用途分四类，每条附链接、体量、坑位和最小起步组合。"><meta name="twitter:image" content="https://lurkerlin.com/og.png"><meta name="twitter:image:alt" content="Lurkerlin's Blog — Ciallo～(∠・ω< )⌒★"><meta name="referrer" content="no-referrer-when-downgrade"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"中文语料库：完整和有趣是两件事","name":"中文语料库：完整和有趣是两件事","description":"中文语料早就不是找不到大体量的问题，而是拿得到、洗得动、用得合法的问题。按用途分四类，每条附链接、体量、坑位和最小起步组合。","keywords":["技术","语料"],"wordCount":1512,"inLanguage":"zh-CN","image":["https://lurkerlin.com/og.png"],"datePublished":"2026-12-06T02:28:04.000Z","dateModified":"2026-12-06T02:28:04.000Z","author":{"@type":"Person","name":"Lurkerlin"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://lurkerlin.com/posts/p-9d0972fa51fc/"},"publisher":{"@type":"Organization","name":"Lurkerlin's Blog","logo":{"@type":"ImageObject","url":"https://lurkerlin.com/apple-touch-icon.png","width":180,"height":180}}}</script><script>(function(){const portraitStorageKey = "avatar-garden";
+const storedPortraits = {"garden":"garden","classic":"classic","crayon":"crayon","on":"garden","off":"classic"};
+
+  try {
+    const stored = localStorage.getItem(portraitStorageKey);
+    if (stored && Object.hasOwn(storedPortraits, stored)) {
+      document.documentElement.dataset.avatarMode = storedPortraits[stored];
+    }
+  } catch {
+    /* The switch still works when storage is blocked. */
+  }
+})();</script><script type="module" src="/_astro/AvatarGarden.astro_astro_type_script_index_0_lang.DXkhlzYH.js"></script><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/_astro/ClientRouter.astro_astro_type_script_index_0_lang.RRVCOuch.js"></script><script>
+      // Storage can throw (private mode, blocked cookies, embedded contexts).
+      // The theme still has to resolve before first paint, or the header renders
+      // both the sun and the moon.
+      let storedTheme = null;
+      try {
+        storedTheme = localStorage.getItem("theme");
+      } catch {
+        /* fall back to the OS preference */
+      }
+      const preferredTheme = window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+      document.documentElement.dataset.theme =
+        storedTheme === "light" || storedTheme === "dark" ? storedTheme : preferredTheme;
+
+      // The command palette shows ⌘K on Apple platforms and Ctrl K elsewhere.
+      const platform =
+        navigator.userAgentData?.platform || navigator.platform || navigator.userAgent;
+      document.documentElement.dataset.os = /mac|iphone|ipad|ipod/i.test(platform)
+        ? "mac"
+        : "other";
+    </script><script type="module" src="/_astro/DocumentLayout.astro_astro_type_script_index_0_lang.g69bo84c.js"></script><script type="module">var e=document.getElementById(`webfont`);if(e){let t=()=>{e.media=`all`};e.sheet?t():e.addEventListener(`load`,t,{once:!0})}</script><style>@keyframes astroFadeInOut{0%{opacity:1}to{opacity:0}}@keyframes astroFadeIn{0%{opacity:0;mix-blend-mode:plus-lighter}to{opacity:1;mix-blend-mode:plus-lighter}}@keyframes astroFadeOut{0%{opacity:1;mix-blend-mode:plus-lighter}to{opacity:0;mix-blend-mode:plus-lighter}}@keyframes astroSlideFromRight{0%{transform:translate(100%)}}@keyframes astroSlideFromLeft{0%{transform:translate(-100%)}}@keyframes astroSlideToRight{to{transform:translate(100%)}}@keyframes astroSlideToLeft{to{transform:translate(-100%)}}@media (prefers-reduced-motion){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*),[data-astro-transition-scope]{animation:none!important}}
+</style><link rel="stylesheet" href="/_astro/DocumentLayout.DCQH24OR.css"><script type="module" src="/_astro/page.Bx2KSkeL.js"></script><style>[data-astro-transition-scope="astro-vvmeq654-1"] { view-transition-name: site-content; }@layer astro { ::view-transition-old(site-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(site-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(site-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(site-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-vvmeq654-1"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-vvmeq654-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-vvmeq654-1"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-vvmeq654-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-vvmeq654-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-vvmeq654-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-vvmeq654-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-vvmeq654-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style></head><body data-overlayscrollbars-initialize><div class="site-shell"><a class="skip-link" href="#main-content" data-astro-reload>跳到正文</a><header class="site-header"><nav class="nav-wrap" aria-label="主导航"><div class="logo"><a class="brand" href="/"><img src="/apple-touch-icon.png" alt="" width="36" height="36"><span>Shell - 壳</span></a></div><div class="nav-right"><div id="site-navigation" class="nav-links" aria-label="站点导航"><div class="nav-drawer-head"><span class="nav-drawer-label">导航</span><button class="icon-button nav-close" type="button" aria-label="关闭导航" data-nav-close><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div><a href="/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 12 3l9 6.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>首页</span></a><a href="/posts/" aria-current="location"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H4z"/><path d="M20 4h-6a3 3 0 0 0-3 3v13a2.5 2.5 0 0 1 2.5-2.5H20z"/></svg><span>手记</span></a><a href="/timeline/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/><path d="M10 12h4"/></svg><span>时间轴</span></a><a href="/labs/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6.5L4.6 18A2 2 0 0 0 6.3 21h11.4a2 2 0 0 0 1.7-3L14 9.5V3"/><path d="M7 15h10"/></svg><span>玩意</span></a><a href="/gallery/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg><span>画廊</span></a><a href="/prompts/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 5 4h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0ZM5 13v7h14v-7M10 20v-5h4v5M9 10l1-6m5 6-1-6"/></svg><span>小卖部</span></a><a href="/about/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>关于</span></a></div><div class="nav-tools"><button type="button" class="search-trigger" data-search-open aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K" aria-label="打开搜索"><svg class="search-trigger-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="search-trigger-label">搜索</span><kbd class="kbd" aria-hidden="true"><span class="kbd-mac">⌘K</span><span class="kbd-other">Ctrl K</span></kbd></button><button id="theme-toggle" class="icon-button theme-toggle" type="button" aria-label="切换为深色主题"><span class="theme-icon" aria-hidden="true"><svg id="sun" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg><svg id="moon" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path></svg></span></button></div></div><button id="menu-toggle" class="icon-button menu-toggle" type="button" aria-label="展开导航" aria-controls="site-navigation" aria-expanded="false" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></button></nav><div class="nav-scrim" data-nav-scrim aria-hidden="true"></div></header><div data-astro-transition-scope="astro-vvmeq654-1" class="site-content"><main id="main-content" tabindex="-1" class="main page-main article-main"><article class="post"><a class="tw:inline-flex tw:items-center tw:gap-1.5 tw:mb-4 tw:text-muted tw:text-md tw:no-underline tw:hover:text-accent" href="/posts/" data-back="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>手记</a><header class="post-header"><h1>中文语料库：完整和有趣是两件事</h1><p class="tw:m-0 tw:flex tw:flex-wrap tw:gap-y-1 tw:gap-x-1.5 tw:text-sm tw:text-muted"><time datetime="2026-12-06T02:28:04.000Z">2026年12月6日</time> <span> · 4 分钟</span> <span> · 1512 字</span> <span> · Lurkerlin</span></p></header><div class="article-layout"><aside class="toc-rail tw:min-w-0 tw:col-start-2 tw:row-start-1 tw:self-stretch"><details class="toc-panel" open><summary class="toc-label" accesskey="c" title="(Alt + C)">目录</summary><nav aria-label="文章目录"><ol class="toc-list"><li class="toc-item toc-level-2"><a data-toc-link href="#一通用预训练要完整就看这几家">一、通用预训练：要“完整”就看这几家</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#二对话和指令训助手绕不开">二、对话和指令：训助手绕不开</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#三评测集只用来评不要混进训练">三、评测集：只用来评，不要混进训练</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#四有意思的那几批">四、有意思的那几批</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#五几句实话">五、几句实话</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#最小起步组合">最小起步组合</a></li></ol></nav></details></aside><div class="article-column tw:min-w-0 tw:col-start-1 tw:row-start-1"><details class="toc-mobile"><summary><span>本文目录</span><span class="tw:text-muted tw:text-xs tw:font-normal">6 节</span></summary><nav aria-label="文章目录"><ol class="toc-list"><li class="toc-item toc-level-2"><a data-toc-link href="#一通用预训练要完整就看这几家">一、通用预训练：要“完整”就看这几家</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#二对话和指令训助手绕不开">二、对话和指令：训助手绕不开</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#三评测集只用来评不要混进训练">三、评测集：只用来评，不要混进训练</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#四有意思的那几批">四、有意思的那几批</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#五几句实话">五、几句实话</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#最小起步组合">最小起步组合</a></li></ol></nav></details><div class="post-content" data-pagefind-body><p>找中文语料的人，第一反应基本都是问最大的那个在哪。这个问题在几年前还有标准答案，现在没有了。WuDaoCorpora 早已停止公开申请，网上流传的多半是旧快照；剩下能拿到的大体量语料，大部分是从网页抓下来的半成品。真正决定你能不能训出东西的，不是 TB 数，而是两件事：洗得动吗，用得合法吗。</p>
+<p>下面按用途分成四类。语料名都带链接，体量给的是量级，具体数字以仓库页面为准。</p>
+<h2 id="一通用预训练要完整就看这几家">一、通用预训练：要“完整”就看这几家</h2>
+<table>
+<thead>
+<tr>
+<th>语料</th>
+<th>体量</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://huggingface.co/datasets/BAAI/CCI3-HQ" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">BAAI/CCI3-HQ</a></td>
+<td>百 GB 量级，千万到亿级文档</td>
+<td>智源 CCI3 的中文高质量子集，目前中文预训练最常用的起点</td>
+</tr>
+<tr>
+<td><a href="https://huggingface.co/datasets/opencsg/chinese-fineweb-edu" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">opencsg/chinese-fineweb-edu</a></td>
+<td>同量级</td>
+<td>仿 FineWeb-Edu 的教育向过滤，噪声低，训小模型性价比最好</td>
+</tr>
+<tr>
+<td><a href="https://huggingface.co/datasets/CASIA-LM/ChineseWebText2.0" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">CASIA-LM/ChineseWebText2.0</a></td>
+<td>官方口径约 1.4 TB</td>
+<td>中科院自动化所，带质量分档，体量最猛</td>
+</tr>
+<tr>
+<td><a href="https://huggingface.co/datasets/liwu/MNBVC" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">liwu/MNBVC</a>（<a href="https://github.com/esbatmop/MNBVC" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">GitHub</a>）</td>
+<td>众包，目标对标 40T</td>
+<td>社区一直在补小众语料，HF 镜像是最好用的入口</td>
+</tr>
+<tr>
+<td><a href="https://huggingface.co/datasets/Skywork/SkyPile-150B" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">Skywork/SkyPile-150B</a></td>
+<td>150B tokens</td>
+<td>清洗规范，有配套论文，商用要看它的许可</td>
+</tr>
+<tr>
+<td><a href="https://huggingface.co/datasets/uonlp/CulturaX" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">uonlp/CulturaX</a>（zh 子集）</td>
+<td>多语 6T tokens 里的中文</td>
+<td>一站式拿多语，工程上省事，质量不如上面几个专门清洗过的</td>
+</tr>
+</tbody>
+</table>
+<p>这一档里我更愿意从 chinese-fineweb-edu 起步。它体量不算最大，但噪声控制得好，拿十几 GB 就能看出模型有没有学到东西，不用先花两周处理垃圾。</p>
+<p>MNBVC 是另一个路子。它不是某一家公司清出来的数据集，而是一个一直在长的社区项目，专门收那些商业语料不会碰的东西：地方志、剧本、说明书、老论坛。想找“人味”或者偏门领域的内容，先翻它。</p>
+<h2 id="二对话和指令训助手绕不开">二、对话和指令：训助手绕不开</h2>
+<table>
+<thead>
+<tr>
+<th>语料</th>
+<th>体量</th>
+<th>内容与用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://huggingface.co/datasets/BelleGroup/train_3.5M_CN" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">BelleGroup/train_3.5M_CN</a></td>
+<td>350 万条</td>
+<td>老牌中文指令，量大便宜，适合补基础分布</td>
+</tr>
+<tr>
+<td><a href="https://huggingface.co/datasets/BAAI/COIG" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">BAAI/COIG</a></td>
+<td>多子集</td>
+<td>考试题、翻译、纠错、代码、医学分开放，按需取</td>
+</tr>
+<tr>
+<td><a href="https://huggingface.co/datasets/m-a-p/COIG-CQIA" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">COIG-CQIA</a></td>
+<td>数十万条</td>
+<td>从知乎、豆瓣、小红书过滤出来的高质量指令，人味最足</td>
+</tr>
+<tr>
+<td><a href="https://huggingface.co/datasets/wangrui6/Zhihu-KOL" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">wangrui6/Zhihu-KOL</a></td>
+<td>约 200 万条</td>
+<td>知乎问答精选，最像真人说话；版权归平台与答主，只适合研究</td>
+</tr>
+<tr>
+<td><a href="https://github.com/thu-coai/CDial-GPT" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">LCCC</a></td>
+<td>680 万段对话，约 1.5 亿句</td>
+<td>微软放出，社交闲聊向</td>
+</tr>
+<tr>
+<td><a href="https://huggingface.co/datasets/YeungNLP/firefly-train-1.1M" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">Firefly</a></td>
+<td>140 万条</td>
+<td>古文、诗词、逻辑等特色子集</td>
+</tr>
+</tbody>
+</table>
+<p>有一个坑值得单独说。几年前很多中文指令集是英文数据集机翻过来的，训出来的模型一开口就是翻译腔，“总之，希望以上内容对您有所帮助”这种句子能连着出现。COIG-CQIA 这类人工过滤的语料，就是为了修这个问题。</p>
+<h2 id="三评测集只用来评不要混进训练">三、评测集：只用来评，不要混进训练</h2>
+<table>
+<thead>
+<tr>
+<th>基准</th>
+<th>覆盖</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/CLUEbenchmark/CLUE" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">CLUE</a></td>
+<td>分类、相似度、阅读理解</td>
+<td>老牌中文 NLU 基准，现在偏基础能力体检</td>
+</tr>
+<tr>
+<td><a href="https://github.com/hkust-nlp/ceval" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">C-Eval</a></td>
+<td>学科知识选择题</td>
+<td>事实标准之一，污染最严重，训练前必须去重</td>
+</tr>
+<tr>
+<td><a href="https://github.com/haonan-li/CMMLU" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">CMMLU</a></td>
+<td>多学科知识</td>
+<td>与 C-Eval 互补，题型更贴近考试</td>
+</tr>
+<tr>
+<td><a href="https://github.com/nlpdata/c3" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">C3</a></td>
+<td>多选阅读理解</td>
+<td>中文多篇章选择题，适合看长文理解</td>
+</tr>
+<tr>
+<td><a href="https://github.com/baidu/DuReader" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">DuReader</a></td>
+<td>检索问答</td>
+<td>百度真实用户问题，偏应用场景</td>
+</tr>
+</tbody>
+</table>
+<p>这里最大的问题不是选哪个，而是污染。C-Eval 的题在不少中文网页语料里能直接搜到原文，训练集里混进去一批，跑分就不可信了。做训练集的时候顺手做一遍题干去重，成本很低，收益很大。</p>
+<h2 id="四有意思的那几批">四、有意思的那几批</h2>
+<p>这部分纯粹是我觉得值当翻一翻的。</p>
+<table>
+<thead>
+<tr>
+<th>语料</th>
+<th>体量</th>
+<th>为什么好玩</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/chinese-poetry/chinese-poetry" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">chinese-poetry</a></td>
+<td>30 万+ 首诗词</td>
+<td>最全的中华古诗词库，唐宋近 1.4 万诗人，还有诗经、楚辞、论语、元曲、蒙学，纯 JSON</td>
+</tr>
+<tr>
+<td><a href="https://github.com/garychowcmu/daizhigev20" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">殆知阁古代文献</a></td>
+<td>约 1.5 万种古籍，十几亿字</td>
+<td>古文语料的“全集”，找 txt 合集即可</td>
+</tr>
+<tr>
+<td><a href="https://huggingface.co/datasets/shibing624/medical" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">shibing624/medical</a></td>
+<td>数 GB</td>
+<td>中医方剂、本草、医案加医疗指令，中文垂类里整理得最规整</td>
+</tr>
+<tr>
+<td><a href="https://github.com/china-ai-law-challenge/CAIL2018" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">CAIL</a></td>
+<td>数十万条</td>
+<td>司法考试题、判决预测、法条检索；裁判文书网 2021 年后大量下架，好用的都是旧集</td>
+</tr>
+<tr>
+<td><a href="https://huggingface.co/datasets/wb14123/couplet" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">对联语料</a></td>
+<td>几十万对</td>
+<td>小到一个下午能读完，练小模型或做演示正合适</td>
+</tr>
+<tr>
+<td><a href="https://cbdata.dila.edu.tw/" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">CBETA</a> 佛经 / <a href="https://ctext.org/zh" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">ctext</a> 中国哲学书</td>
+<td>千万字级</td>
+<td>繁体带校勘，做文言分词和跨时代语言变化研究好用</td>
+</tr>
+<tr>
+<td>微博、豆瓣评论（各版本）</td>
+<td>视版本而定</td>
+<td>情感分析、网络梗、地域差异都能挖，版权最灰，只适合自己研究</td>
+</tr>
+</tbody>
+</table>
+<h2 id="五几句实话">五、几句实话</h2>
+<p>下载成本远小于清洗成本。真实流程跑一遍是：语言识别（fastText）、去广告和导航条、MinHash 去重、困惑度过滤、毒性过滤。这一步的工作量通常是下载的十倍，而且没有一步能省。</p>
+<p>许可是灰区。维基是 CC BY-SA，干净。CCI3 和 FineWeb 这类是网页抓取，法律上并没有明确授权。知乎、微博、豆瓣的内容版权明确归平台和作者，商用风险很高，别拿去做产品。</p>
+<p>中文还有一批特有的坑。繁简混杂、全角半角、注音、竖排、异体字，还有上面说的翻译腔语料，都是英文语料里不会遇到的。评测集污染的严重程度也比英文高，原因很简单，中文开源语料里搬运评测题的比例不低。</p>
+<h2 id="最小起步组合">最小起步组合</h2>
+<p>如果只是想把一个中文模型从头跑通，我会这么配：</p>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>语料</th>
+<th>配方</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>预训练</td>
+<td>chinese-fineweb-edu</td>
+<td>抽十几 GB 起步</td>
+</tr>
+<tr>
+<td>指令微调</td>
+<td>COIG-CQIA + Firefly</td>
+<td>六比三配，再用 BelleGroup 补一成量</td>
+</tr>
+<tr>
+<td>评测</td>
+<td>C-Eval + CMMLU</td>
+<td>训前先去一遍题干重复</td>
+</tr>
+</tbody>
+</table>
+</div><ul class="post-tags tw:flex tw:flex-wrap tw:gap-2 tw:p-0 tw:list-none" aria-label="文章标签"><li><a href="/tags/t-59be0d7f810a/">技术</a></li><li><a href="/tags/t-409ffc247d97/">语料</a></li></ul><nav class="paginav" aria-label="文章导航"><a class="prev" href="/posts/p-43c07a8a31f0/" rel="prev"><span class="paginav-label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>上一篇</span><span class="paginav-title">Agent Loop 解剖：从一份日志长出来的循环</span></a><a class="next" href="/posts/p-47d38ed65b92/" rel="next"><span class="paginav-label">下一篇<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></span><span class="paginav-title">AI 能做出多少种弹珠台？</span></a></nav></div></div></article></main></div><footer class="site-footer"><div class="footer-line">© 2026 <a href="/">Lurkerlin&#39;s Blog</a><span> · Powered by Astro</span></div></footer><div id="search-root"></div><script type="module" src="/_astro/SearchLauncher.astro_astro_type_script_index_0_lang.BuDRcZEr.js"></script></div><button type="button" id="top-link" class="top-link" aria-label="回到顶部" title="回到顶部"><svg class="top-link-ring" viewBox="0 0 44 44" fill="none" stroke-width="2" aria-hidden="true"><circle cx="22" cy="22" r="20" stroke="var(--line)"></circle><circle cx="22" cy="22" r="20" pathLength="1" transform="rotate(-90 22 22)" stroke="var(--accent)" stroke-linecap="round" stroke-dasharray="1" stroke-dashoffset="var(--remaining, 1)"></circle></svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"></path><path d="m5 12 7-7 7 7"></path></svg></button></body></html>

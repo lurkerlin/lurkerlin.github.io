@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime.DeJmsdMv.js";var t=e();function n({label:e,children:n,caption:r}){return(0,t.jsxs)(`div`,{className:`lab-dock-anchor`,children:[(0,t.jsx)(`div`,{className:`lab-dock`,role:`group`,"aria-label":e,children:n}),r&&(0,t.jsx)(`div`,{className:`lab-caption`,children:r})]})}export{n as t};

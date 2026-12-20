@@ -1,0 +1,131 @@
+<!DOCTYPE html><html lang="zh-CN" data-avatar-mode="garden" data-overlayscrollbars-initialize><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="webfont" rel="stylesheet" href="https://npm.elemecdn.com/lxgw-wenkai-screen-webfont@1.7.0/lxgwwenkaiscreen.css" media="print"><noscript><link rel="stylesheet" href="https://npm.elemecdn.com/lxgw-wenkai-screen-webfont@1.7.0/lxgwwenkaiscreen.css"></noscript><meta name="robots" content="index, follow"><meta name="description" content="循环是游戏里最基础的结构：核心玩法循环管即时反馈，元循环管长期留存，再往下按时间分微、中、宏三层，按功能分玩法、叙事、动机、社会四种。"><meta name="keywords" content="游戏, AI生成内容"><meta name="author" content="Lurkerlin"><meta name="theme-color" content="#f6efdf"><meta name="msapplication-TileColor" content="#f6efdf"><link rel="canonical" href="https://lurkerlin.com/posts/p-096613bc4732/"><link rel="icon" href="/favicon.ico"><link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="alternate" type="application/rss+xml" href="/rss.xml"><link rel="search" type="application/json" href="/index.json"><title>游戏的循环 | Lurkerlin&#39;s Blog</title><meta property="og:url" content="https://lurkerlin.com/posts/p-096613bc4732/"><meta property="og:site_name" content="Lurkerlin's Blog"><meta property="og:title" content="游戏的循环"><meta property="og:description" content="循环是游戏里最基础的结构：核心玩法循环管即时反馈，元循环管长期留存，再往下按时间分微、中、宏三层，按功能分玩法、叙事、动机、社会四种。"><meta property="og:locale" content="zh_CN"><meta property="og:type" content="article"><meta property="og:image" content="https://lurkerlin.com/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Lurkerlin's Blog — Ciallo～(∠・ω< )⌒★"><meta property="article:section" content="posts"><meta property="article:published_time" content="2025-09-01T01:35:04.000Z"><meta property="article:modified_time" content="2026-12-03T01:58:00.000Z"><meta property="article:tag" content="游戏"><meta property="article:tag" content="AI生成内容"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="游戏的循环"><meta name="twitter:description" content="循环是游戏里最基础的结构：核心玩法循环管即时反馈，元循环管长期留存，再往下按时间分微、中、宏三层，按功能分玩法、叙事、动机、社会四种。"><meta name="twitter:image" content="https://lurkerlin.com/og.png"><meta name="twitter:image:alt" content="Lurkerlin's Blog — Ciallo～(∠・ω< )⌒★"><meta name="referrer" content="no-referrer-when-downgrade"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"游戏的循环","name":"游戏的循环","description":"循环是游戏里最基础的结构：核心玩法循环管即时反馈，元循环管长期留存，再往下按时间分微、中、宏三层，按功能分玩法、叙事、动机、社会四种。","keywords":["游戏","AI生成内容"],"wordCount":1465,"inLanguage":"zh-CN","image":["https://lurkerlin.com/og.png"],"datePublished":"2025-09-01T01:35:04.000Z","dateModified":"2026-12-03T01:58:00.000Z","author":{"@type":"Person","name":"Lurkerlin"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://lurkerlin.com/posts/p-096613bc4732/"},"publisher":{"@type":"Organization","name":"Lurkerlin's Blog","logo":{"@type":"ImageObject","url":"https://lurkerlin.com/apple-touch-icon.png","width":180,"height":180}}}</script><script>(function(){const portraitStorageKey = "avatar-garden";
+const storedPortraits = {"garden":"garden","classic":"classic","crayon":"crayon","on":"garden","off":"classic"};
+
+  try {
+    const stored = localStorage.getItem(portraitStorageKey);
+    if (stored && Object.hasOwn(storedPortraits, stored)) {
+      document.documentElement.dataset.avatarMode = storedPortraits[stored];
+    }
+  } catch {
+    /* The switch still works when storage is blocked. */
+  }
+})();</script><script type="module" src="/_astro/AvatarGarden.astro_astro_type_script_index_0_lang.DXkhlzYH.js"></script><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/_astro/ClientRouter.astro_astro_type_script_index_0_lang.RRVCOuch.js"></script><script>
+      // Storage can throw (private mode, blocked cookies, embedded contexts).
+      // The theme still has to resolve before first paint, or the header renders
+      // both the sun and the moon.
+      let storedTheme = null;
+      try {
+        storedTheme = localStorage.getItem("theme");
+      } catch {
+        /* fall back to the OS preference */
+      }
+      const preferredTheme = window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+      document.documentElement.dataset.theme =
+        storedTheme === "light" || storedTheme === "dark" ? storedTheme : preferredTheme;
+
+      // The command palette shows ⌘K on Apple platforms and Ctrl K elsewhere.
+      const platform =
+        navigator.userAgentData?.platform || navigator.platform || navigator.userAgent;
+      document.documentElement.dataset.os = /mac|iphone|ipad|ipod/i.test(platform)
+        ? "mac"
+        : "other";
+    </script><script type="module" src="/_astro/DocumentLayout.astro_astro_type_script_index_0_lang.g69bo84c.js"></script><script type="module">var e=document.getElementById(`webfont`);if(e){let t=()=>{e.media=`all`};e.sheet?t():e.addEventListener(`load`,t,{once:!0})}</script><style>@keyframes astroFadeInOut{0%{opacity:1}to{opacity:0}}@keyframes astroFadeIn{0%{opacity:0;mix-blend-mode:plus-lighter}to{opacity:1;mix-blend-mode:plus-lighter}}@keyframes astroFadeOut{0%{opacity:1;mix-blend-mode:plus-lighter}to{opacity:0;mix-blend-mode:plus-lighter}}@keyframes astroSlideFromRight{0%{transform:translate(100%)}}@keyframes astroSlideFromLeft{0%{transform:translate(-100%)}}@keyframes astroSlideToRight{to{transform:translate(100%)}}@keyframes astroSlideToLeft{to{transform:translate(-100%)}}@media (prefers-reduced-motion){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*),[data-astro-transition-scope]{animation:none!important}}
+</style><link rel="stylesheet" href="/_astro/DocumentLayout.DCQH24OR.css"><script type="module" src="/_astro/page.Bx2KSkeL.js"></script><style>[data-astro-transition-scope="astro-vvmeq654-1"] { view-transition-name: site-content; }@layer astro { ::view-transition-old(site-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(site-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(site-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(site-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-vvmeq654-1"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-vvmeq654-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-vvmeq654-1"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-vvmeq654-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-vvmeq654-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-vvmeq654-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-vvmeq654-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-vvmeq654-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style></head><body data-overlayscrollbars-initialize><div class="site-shell"><a class="skip-link" href="#main-content" data-astro-reload>跳到正文</a><header class="site-header"><nav class="nav-wrap" aria-label="主导航"><div class="logo"><a class="brand" href="/"><img src="/apple-touch-icon.png" alt="" width="36" height="36"><span>Shell - 壳</span></a></div><div class="nav-right"><div id="site-navigation" class="nav-links" aria-label="站点导航"><div class="nav-drawer-head"><span class="nav-drawer-label">导航</span><button class="icon-button nav-close" type="button" aria-label="关闭导航" data-nav-close><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div><a href="/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 12 3l9 6.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>首页</span></a><a href="/posts/" aria-current="location"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H4z"/><path d="M20 4h-6a3 3 0 0 0-3 3v13a2.5 2.5 0 0 1 2.5-2.5H20z"/></svg><span>手记</span></a><a href="/timeline/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/><path d="M10 12h4"/></svg><span>时间轴</span></a><a href="/labs/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6.5L4.6 18A2 2 0 0 0 6.3 21h11.4a2 2 0 0 0 1.7-3L14 9.5V3"/><path d="M7 15h10"/></svg><span>玩意</span></a><a href="/gallery/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg><span>画廊</span></a><a href="/prompts/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 5 4h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0ZM5 13v7h14v-7M10 20v-5h4v5M9 10l1-6m5 6-1-6"/></svg><span>小卖部</span></a><a href="/about/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>关于</span></a></div><div class="nav-tools"><button type="button" class="search-trigger" data-search-open aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K" aria-label="打开搜索"><svg class="search-trigger-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="search-trigger-label">搜索</span><kbd class="kbd" aria-hidden="true"><span class="kbd-mac">⌘K</span><span class="kbd-other">Ctrl K</span></kbd></button><button id="theme-toggle" class="icon-button theme-toggle" type="button" aria-label="切换为深色主题"><span class="theme-icon" aria-hidden="true"><svg id="sun" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg><svg id="moon" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path></svg></span></button></div></div><button id="menu-toggle" class="icon-button menu-toggle" type="button" aria-label="展开导航" aria-controls="site-navigation" aria-expanded="false" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></button></nav><div class="nav-scrim" data-nav-scrim aria-hidden="true"></div></header><div data-astro-transition-scope="astro-vvmeq654-1" class="site-content"><main id="main-content" tabindex="-1" class="main page-main article-main"><article class="post"><a class="tw:inline-flex tw:items-center tw:gap-1.5 tw:mb-4 tw:text-muted tw:text-md tw:no-underline tw:hover:text-accent" href="/posts/" data-back="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>手记</a><header class="post-header"><h1>游戏的循环</h1><p class="tw:m-0 tw:flex tw:flex-wrap tw:gap-y-1 tw:gap-x-1.5 tw:text-sm tw:text-muted"><time datetime="2025-09-01T01:35:04.000Z">2025年9月1日</time> <span> · 4 分钟</span> <span> · 1465 字</span> <span> · Lurkerlin</span></p></header><div class="article-layout"><aside class="toc-rail tw:min-w-0 tw:col-start-2 tw:row-start-1 tw:self-stretch"><details class="toc-panel" open><summary class="toc-label" accesskey="c" title="(Alt + C)">目录</summary><nav aria-label="文章目录"><ol class="toc-list"><li class="toc-item toc-level-2"><a data-toc-link href="#核心玩法循环">核心玩法循环</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#元循环">元循环</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#三层时间尺度">三层时间尺度</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#四种功能">四种功能</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#两个维度合起来看">两个维度合起来看</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#设计者的位置">设计者的位置</a></li></ol></nav></details></aside><div class="article-column tw:min-w-0 tw:col-start-1 tw:row-start-1"><details class="toc-mobile"><summary><span>本文目录</span><span class="tw:text-muted tw:text-xs tw:font-normal">6 节</span></summary><nav aria-label="文章目录"><ol class="toc-list"><li class="toc-item toc-level-2"><a data-toc-link href="#核心玩法循环">核心玩法循环</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#元循环">元循环</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#三层时间尺度">三层时间尺度</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#四种功能">四种功能</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#两个维度合起来看">两个维度合起来看</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#设计者的位置">设计者的位置</a></li></ol></nav></details><div class="post-content" data-pagefind-body><p>游戏里的循环（Loop）常被说成重复操作，这个说法漏掉了它真正的用处。一次瞄准、一次跳跃、一次攻击本身没什么意义，是后面跟着的反馈、状态更新和下一次操作把它串成了环。玩家记住的是这个环，不是那一枪。</p>
+<h2 id="核心玩法循环">核心玩法循环</h2>
+<p>核心玩法循环决定最短时间尺度上的体验：操作、反馈、状态更新、再操作。这条链够紧，玩家就会不假思索地继续；链接不上，画面再华丽也留不住人。</p>
+<p>判断链紧不紧，可以看动作和结果之间隔了几层。动作游戏里打击音效、屏幕震动、数值暴击几乎同时到达，玩家不用确认就知道自己打中了。很多手游让人玩两局就腻，问题通常出在中间隔了太多环节：点一下，等动画，看完结算，拿到一个和刚才那个动作无关的数字。</p>
+<p>一个常用的检验办法是把所有系统剥掉，只留下这条最基本的循环，看还剩什么。如果什么都不剩，那后面堆多少内容，玩家迟早都会觉得空。</p>
+<h2 id="元循环">元循环</h2>
+<p>元循环管的是更长的时间：今天做的事，为什么能让明天的体验更好。它把短期重复串成一条看得见的成长线，段位、等级、养成、剧情推进都算这一层。</p>
+<p>《原神》每天有人登录，单次战斗的好玩程度撑不住这件事，真正拉住人的是角色养成、地图解锁和版本内容给的那条长线。《DOTA2》能让人打上万小时，靠的是段位和胜率给的、可以验证的进步，每一局都在往这个长期账户里存东西。</p>
+<p>它也有自己的毛病。元循环把时间换算成价值感，而这个价值感可能是真的，也可能只是签到、活跃度和虚拟货币堆出来的形状。两者从玩家这边看差别很大：前一种第二天还想回来，后一种只是舍不得断掉连续登录。设计上要分清长期动力和日常消耗，前者让玩家自己想做，后者靠损失厌恶推着人做。</p>
+<h2 id="三层时间尺度">三层时间尺度</h2>
+<p>把循环按时间拉成三层，不少设计问题就能对上号。</p>
+<p>微循环是几秒到几分钟的一轮：一次射击命中，一次踩在敌人头上，反馈立刻回来。它决定游戏好不好玩。</p>
+<p>中循环是几十分钟到几天：升级装备、挑战更高难度、拿一件稀有奖励，或者排位赛里升一个小段。它提供进度感和目标感。</p>
+<p>宏循环是几周到几个月：赛季、版本更新、长期养成、公会活动。MOBA 的排位赛季、MMO 的公会副本、《原神》的版本更新都在这一层。它提供长期期待和社群留存。</p>
+<p>三层回答的是不同的问题。微循环让人坐下，中循环让人继续，宏循环让人一年后还在。很多游戏的毛病是某一层特别厚，另两层是空的。</p>
+<h2 id="四种功能">四种功能</h2>
+<p>按功能分，循环还承担四种不同的活。</p>
+<p>玩法循环解决怎么玩，靠手感、机制和操作闭环。叙事循环解决为什么玩，情节和世界观让行动有理由。动机循环解决愿不愿意继续，用成长欲望、不确定奖励这类东西维持参与。社会循环解决和谁一起玩，合作、竞争、交易和社区把人留住。</p>
+<p>这四种常被混在一起谈，实际上缺哪一种，体验上的缺口都不一样。</p>
+<h2 id="两个维度合起来看">两个维度合起来看</h2>
+<p>把时间层次和功能放进一张表，能定位一些常见的失败。</p>
+<table>
+<thead>
+<tr>
+<th>时间维度</th>
+<th>玩法</th>
+<th>叙事</th>
+<th>动机</th>
+<th>社会</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>微循环（秒到分）</td>
+<td>操作反馈、战斗手感</td>
+<td>任务台词、即时故事触发</td>
+<td>即时奖励、爆率刺激</td>
+<td>实时合作或对战</td>
+</tr>
+<tr>
+<td>中循环（时到天）</td>
+<td>进度推进、关卡挑战</td>
+<td>剧情章节、角色成长</td>
+<td>升级、养成、目标追逐</td>
+<td>公会副本、排位赛</td>
+</tr>
+<tr>
+<td>宏循环（周到月）</td>
+<td>赛季机制、长线养成</td>
+<td>世界观推进、事件轮回</td>
+<td>赛季奖励、长期动机</td>
+<td>社区活动、社交生态</td>
+</tr>
+</tbody>
+</table>
+<p>玩起来爽快却留不住人的游戏，通常微循环那一行很密，宏循环那一行空着。内容很多却让人觉得乏味的游戏，多半是中循环和动机循环错配，做的事不少，加分的很少。还有一种被说成玩的是人的游戏，看表就知道，它的宏循环几乎全靠社会那一列撑着。</p>
+<h2 id="设计者的位置">设计者的位置</h2>
+<p>循环既是技术问题，也是伦理问题。强化动机循环，可以是在回应玩家想变强的愿望，也可以是在利用多巴胺和损失厌恶。叙事循环和玩法循环绑在一起的时候，玩家可能是在经历一个故事，也可能是在被迫刷同样的任务。社会循环成为留存主力的时候，玩家可能交到了朋友，也可能只是在履行一份虚拟的义务。</p>
+<p>这三种情况在后台数据上长得一模一样：在线时长、留存率、付费率都漂亮。区别只出现在玩家的说法里，而玩家的说法通常比数据晚到一两年。</p>
+<p>所以循环做得好不好，不能只看它有多耐玩。一个设计如果只能靠让人不敢停下来维持运转，它更接近一台老虎机。</p>
+</div><ul class="post-tags tw:flex tw:flex-wrap tw:gap-2 tw:p-0 tw:list-none" aria-label="文章标签"><li><a href="/tags/t-28655af0ba04/">游戏</a></li><li><a href="/tags/t-2ea1b0a7fcf2/">AI生成内容</a></li></ul><nav class="paginav" aria-label="文章导航"><a class="prev" href="/posts/p-3a3ab9dd4172/" rel="prev"><span class="paginav-label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>上一篇</span><span class="paginav-title">文学叙事的结构</span></a><a class="next" href="/posts/p-475337cea57a/" rel="next"><span class="paginav-label">下一篇<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></span><span class="paginav-title">Flux 流匹配扩散模型</span></a></nav></div></div></article></main></div><footer class="site-footer"><div class="footer-line">© 2026 <a href="/">Lurkerlin&#39;s Blog</a><span> · Powered by Astro</span></div></footer><div id="search-root"></div><script type="module" src="/_astro/SearchLauncher.astro_astro_type_script_index_0_lang.BuDRcZEr.js"></script></div><button type="button" id="top-link" class="top-link" aria-label="回到顶部" title="回到顶部"><svg class="top-link-ring" viewBox="0 0 44 44" fill="none" stroke-width="2" aria-hidden="true"><circle cx="22" cy="22" r="20" stroke="var(--line)"></circle><circle cx="22" cy="22" r="20" pathLength="1" transform="rotate(-90 22 22)" stroke="var(--accent)" stroke-linecap="round" stroke-dasharray="1" stroke-dashoffset="var(--remaining, 1)"></circle></svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"></path><path d="m5 12 7-7 7 7"></path></svg></button></body></html>

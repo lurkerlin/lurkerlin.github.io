@@ -1,0 +1,1 @@
+import{n as e,t}from"./dist.k0E1ZHDV.js";var n=window;n.__vaReady||(n.__vaReady=!0,t({framework:`astro`}),e({route:location.pathname,path:location.pathname+location.search}));

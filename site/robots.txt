@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://lurkerlin.com/sitemap-index.xml

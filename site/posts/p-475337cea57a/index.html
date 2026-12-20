@@ -1,0 +1,176 @@
+<!DOCTYPE html><html lang="zh-CN" data-avatar-mode="garden" data-overlayscrollbars-initialize><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="webfont" rel="stylesheet" href="https://npm.elemecdn.com/lxgw-wenkai-screen-webfont@1.7.0/lxgwwenkaiscreen.css" media="print"><noscript><link rel="stylesheet" href="https://npm.elemecdn.com/lxgw-wenkai-screen-webfont@1.7.0/lxgwwenkaiscreen.css"></noscript><meta name="robots" content="index, follow"><meta name="description" content="FLUX 把扩散模型与流模型合到一起：文章梳理它的编码器与主干、流匹配训练目标，以及与其他采样方法的比较。"><meta name="keywords" content="AI生成内容, 技术"><meta name="author" content="Lurkerlin"><meta name="theme-color" content="#f6efdf"><meta name="msapplication-TileColor" content="#f6efdf"><link rel="canonical" href="https://lurkerlin.com/posts/p-475337cea57a/"><link rel="icon" href="/favicon.ico"><link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="alternate" type="application/rss+xml" href="/rss.xml"><link rel="search" type="application/json" href="/index.json"><title>Flux 流匹配扩散模型 | Lurkerlin&#39;s Blog</title><meta property="og:url" content="https://lurkerlin.com/posts/p-475337cea57a/"><meta property="og:site_name" content="Lurkerlin's Blog"><meta property="og:title" content="Flux 流匹配扩散模型"><meta property="og:description" content="FLUX 把扩散模型与流模型合到一起：文章梳理它的编码器与主干、流匹配训练目标，以及与其他采样方法的比较。"><meta property="og:locale" content="zh_CN"><meta property="og:type" content="article"><meta property="og:image" content="https://lurkerlin.com/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Lurkerlin's Blog — Ciallo～(∠・ω< )⌒★"><meta property="article:section" content="posts"><meta property="article:published_time" content="2025-09-01T01:37:00.000Z"><meta property="article:modified_time" content="2026-11-17T17:07:00.000Z"><meta property="article:tag" content="AI生成内容"><meta property="article:tag" content="技术"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Flux 流匹配扩散模型"><meta name="twitter:description" content="FLUX 把扩散模型与流模型合到一起：文章梳理它的编码器与主干、流匹配训练目标，以及与其他采样方法的比较。"><meta name="twitter:image" content="https://lurkerlin.com/og.png"><meta name="twitter:image:alt" content="Lurkerlin's Blog — Ciallo～(∠・ω< )⌒★"><meta name="referrer" content="no-referrer-when-downgrade"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Flux 流匹配扩散模型","name":"Flux 流匹配扩散模型","description":"FLUX 把扩散模型与流模型合到一起：文章梳理它的编码器与主干、流匹配训练目标，以及与其他采样方法的比较。","keywords":["AI生成内容","技术"],"wordCount":919,"inLanguage":"zh-CN","image":["https://lurkerlin.com/og.png"],"datePublished":"2025-09-01T01:37:00.000Z","dateModified":"2026-11-17T17:07:00.000Z","author":{"@type":"Person","name":"Lurkerlin"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://lurkerlin.com/posts/p-475337cea57a/"},"publisher":{"@type":"Organization","name":"Lurkerlin's Blog","logo":{"@type":"ImageObject","url":"https://lurkerlin.com/apple-touch-icon.png","width":180,"height":180}}}</script><script>(function(){const portraitStorageKey = "avatar-garden";
+const storedPortraits = {"garden":"garden","classic":"classic","crayon":"crayon","on":"garden","off":"classic"};
+
+  try {
+    const stored = localStorage.getItem(portraitStorageKey);
+    if (stored && Object.hasOwn(storedPortraits, stored)) {
+      document.documentElement.dataset.avatarMode = storedPortraits[stored];
+    }
+  } catch {
+    /* The switch still works when storage is blocked. */
+  }
+})();</script><script type="module" src="/_astro/AvatarGarden.astro_astro_type_script_index_0_lang.DXkhlzYH.js"></script><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/_astro/ClientRouter.astro_astro_type_script_index_0_lang.RRVCOuch.js"></script><link rel="stylesheet" href="/_astro/katex.min.Cp-YI5mj.css"><script>
+      // Storage can throw (private mode, blocked cookies, embedded contexts).
+      // The theme still has to resolve before first paint, or the header renders
+      // both the sun and the moon.
+      let storedTheme = null;
+      try {
+        storedTheme = localStorage.getItem("theme");
+      } catch {
+        /* fall back to the OS preference */
+      }
+      const preferredTheme = window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+      document.documentElement.dataset.theme =
+        storedTheme === "light" || storedTheme === "dark" ? storedTheme : preferredTheme;
+
+      // The command palette shows ⌘K on Apple platforms and Ctrl K elsewhere.
+      const platform =
+        navigator.userAgentData?.platform || navigator.platform || navigator.userAgent;
+      document.documentElement.dataset.os = /mac|iphone|ipad|ipod/i.test(platform)
+        ? "mac"
+        : "other";
+    </script><script type="module" src="/_astro/DocumentLayout.astro_astro_type_script_index_0_lang.g69bo84c.js"></script><script type="module">var e=document.getElementById(`webfont`);if(e){let t=()=>{e.media=`all`};e.sheet?t():e.addEventListener(`load`,t,{once:!0})}</script><style>@keyframes astroFadeInOut{0%{opacity:1}to{opacity:0}}@keyframes astroFadeIn{0%{opacity:0;mix-blend-mode:plus-lighter}to{opacity:1;mix-blend-mode:plus-lighter}}@keyframes astroFadeOut{0%{opacity:1;mix-blend-mode:plus-lighter}to{opacity:0;mix-blend-mode:plus-lighter}}@keyframes astroSlideFromRight{0%{transform:translate(100%)}}@keyframes astroSlideFromLeft{0%{transform:translate(-100%)}}@keyframes astroSlideToRight{to{transform:translate(100%)}}@keyframes astroSlideToLeft{to{transform:translate(-100%)}}@media (prefers-reduced-motion){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*),[data-astro-transition-scope]{animation:none!important}}
+</style><link rel="stylesheet" href="/_astro/DocumentLayout.DCQH24OR.css"><script type="module" src="/_astro/page.Bx2KSkeL.js"></script><style>[data-astro-transition-scope="astro-vvmeq654-1"] { view-transition-name: site-content; }@layer astro { ::view-transition-old(site-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(site-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(site-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(site-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-vvmeq654-1"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-vvmeq654-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-vvmeq654-1"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-vvmeq654-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-vvmeq654-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-vvmeq654-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-vvmeq654-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-vvmeq654-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style></head><body data-overlayscrollbars-initialize><div class="site-shell"><a class="skip-link" href="#main-content" data-astro-reload>跳到正文</a><header class="site-header"><nav class="nav-wrap" aria-label="主导航"><div class="logo"><a class="brand" href="/"><img src="/apple-touch-icon.png" alt="" width="36" height="36"><span>Shell - 壳</span></a></div><div class="nav-right"><div id="site-navigation" class="nav-links" aria-label="站点导航"><div class="nav-drawer-head"><span class="nav-drawer-label">导航</span><button class="icon-button nav-close" type="button" aria-label="关闭导航" data-nav-close><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div><a href="/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 12 3l9 6.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>首页</span></a><a href="/posts/" aria-current="location"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H4z"/><path d="M20 4h-6a3 3 0 0 0-3 3v13a2.5 2.5 0 0 1 2.5-2.5H20z"/></svg><span>手记</span></a><a href="/timeline/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/><path d="M10 12h4"/></svg><span>时间轴</span></a><a href="/labs/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6.5L4.6 18A2 2 0 0 0 6.3 21h11.4a2 2 0 0 0 1.7-3L14 9.5V3"/><path d="M7 15h10"/></svg><span>玩意</span></a><a href="/gallery/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg><span>画廊</span></a><a href="/prompts/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 5 4h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0ZM5 13v7h14v-7M10 20v-5h4v5M9 10l1-6m5 6-1-6"/></svg><span>小卖部</span></a><a href="/about/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>关于</span></a></div><div class="nav-tools"><button type="button" class="search-trigger" data-search-open aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K" aria-label="打开搜索"><svg class="search-trigger-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="search-trigger-label">搜索</span><kbd class="kbd" aria-hidden="true"><span class="kbd-mac">⌘K</span><span class="kbd-other">Ctrl K</span></kbd></button><button id="theme-toggle" class="icon-button theme-toggle" type="button" aria-label="切换为深色主题"><span class="theme-icon" aria-hidden="true"><svg id="sun" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg><svg id="moon" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path></svg></span></button></div></div><button id="menu-toggle" class="icon-button menu-toggle" type="button" aria-label="展开导航" aria-controls="site-navigation" aria-expanded="false" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></button></nav><div class="nav-scrim" data-nav-scrim aria-hidden="true"></div></header><div data-astro-transition-scope="astro-vvmeq654-1" class="site-content"><main id="main-content" tabindex="-1" class="main page-main article-main"><article class="post"><a class="tw:inline-flex tw:items-center tw:gap-1.5 tw:mb-4 tw:text-muted tw:text-md tw:no-underline tw:hover:text-accent" href="/posts/" data-back="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>手记</a><header class="post-header"><h1>Flux 流匹配扩散模型</h1><p class="tw:m-0 tw:flex tw:flex-wrap tw:gap-y-1 tw:gap-x-1.5 tw:text-sm tw:text-muted"><time datetime="2025-09-01T01:37:00.000Z">2025年9月1日</time> <span> · 3 分钟</span> <span> · 919 字</span> <span> · Lurkerlin</span></p></header><div class="article-layout"><aside class="toc-rail tw:min-w-0 tw:col-start-2 tw:row-start-1 tw:self-stretch"><details class="toc-panel" open><summary class="toc-label" accesskey="c" title="(Alt + C)">目录</summary><nav aria-label="文章目录"><ol class="toc-list"><li class="toc-item toc-level-2"><a data-toc-link href="#1-flux-扩散模型的结构">1. FLUX 扩散模型的结构</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#11-基础架构">1.1 基础架构</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#12-关键特征">1.2 关键特征</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#2-原理梳理">2. 原理梳理</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#21-扩散模型传统">2.1 扩散模型（传统）</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#22-flux-的核心改进">2.2 FLUX 的核心改进</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#3-flow-matching-与其他采样方法比较">3. Flow Matching 与其他采样方法比较</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#31-flow-matching">3.1 Flow Matching</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#32-与-score-based-diffusion传统扩散采样对比">3.2 与 Score-based Diffusion（传统扩散采样）对比</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#33-与-normalizing-flows-对比">3.3 与 Normalizing Flows 对比</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#34-与-ddpm--ddim--euler-等采样方法的关系">3.4 与 DDPM / DDIM / Euler 等采样方法的关系</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#4-总结">4. 总结</a></li></ol></nav></details></aside><div class="article-column tw:min-w-0 tw:col-start-1 tw:row-start-1"><details class="toc-mobile"><summary><span>本文目录</span><span class="tw:text-muted tw:text-xs tw:font-normal">12 节</span></summary><nav aria-label="文章目录"><ol class="toc-list"><li class="toc-item toc-level-2"><a data-toc-link href="#1-flux-扩散模型的结构">1. FLUX 扩散模型的结构</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#11-基础架构">1.1 基础架构</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#12-关键特征">1.2 关键特征</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#2-原理梳理">2. 原理梳理</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#21-扩散模型传统">2.1 扩散模型（传统）</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#22-flux-的核心改进">2.2 FLUX 的核心改进</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#3-flow-matching-与其他采样方法比较">3. Flow Matching 与其他采样方法比较</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#31-flow-matching">3.1 Flow Matching</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#32-与-score-based-diffusion传统扩散采样对比">3.2 与 Score-based Diffusion（传统扩散采样）对比</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#33-与-normalizing-flows-对比">3.3 与 Normalizing Flows 对比</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#34-与-ddpm--ddim--euler-等采样方法的关系">3.4 与 DDPM / DDIM / Euler 等采样方法的关系</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#4-总结">4. 总结</a></li></ol></nav></details><div class="post-content" data-pagefind-body><h2 id="1-flux-扩散模型的结构">1. FLUX 扩散模型的结构</h2>
+<p>FLUX（Black Forest Labs 出品，属于 <strong>Flow-based Diffusion Transformer</strong> 系列）可以看作是 <strong>扩散模型（Diffusion Models）</strong> 与 <strong>流模型（Flow Models）</strong> 的融合：</p>
+<h3 id="11-基础架构">1.1 基础架构</h3>
+<ul>
+<li>
+<p><strong>编码器（Text Encoder）</strong>
+通常使用大语言模型（如 CLIP 文本编码器）将文本 prompt 编码成向量嵌入。</p>
+</li>
+<li>
+<p><strong>图像潜空间（Latent Space）</strong>
+输入不直接来自像素空间，先经过 VAE（Variational AutoEncoder）或其它压缩器，把图像映射到低维潜空间。</p>
+</li>
+<li>
+<p><strong>生成核心（FLUX Transformer）</strong></p>
+<ul>
+<li>类似于 <strong>UNet</strong> 的角色，但换成 <strong>Transformer-based 架构</strong>（更适合长距离依赖和全局一致性）。</li>
+<li>核心思想：学习“数据分布的连续流动轨迹”，而不仅仅是逐步去噪。</li>
+</ul>
+</li>
+<li>
+<p><strong>解码器（Decoder）</strong>
+把生成的潜向量还原成图像。</p>
+</li>
+</ul>
+<h3 id="12-关键特征">1.2 关键特征</h3>
+<ul>
+<li>用 <strong>Flow Matching</strong>（流匹配）代替传统的 score matching。</li>
+<li><strong>单向采样</strong>：不像传统扩散模型那样必须正向加噪、反向去噪；而是直接建模“数据分布之间的流动”，更接近 ODE/SDE 框架。</li>
+<li><strong>Transformer 替代 UNet</strong>：更适合长序列和大分辨率图像建模。</li>
+</ul>
+<h2 id="2-原理梳理">2. 原理梳理</h2>
+<h3 id="21-扩散模型传统">2.1 扩散模型（传统）</h3>
+<ul>
+<li><strong>前向过程</strong>：逐步向数据加噪，得到近似高斯分布。</li>
+<li><strong>反向过程</strong>：训练神经网络（通常是 UNet）学习去噪函数，逐步从噪声恢复数据。</li>
+<li><strong>目标函数</strong>：变分推断的 <strong>ELBO</strong>，等价于 <strong>score matching</strong>（学习噪声的梯度）。</li>
+</ul>
+<h3 id="22-flux-的核心改进">2.2 FLUX 的核心改进</h3>
+<ul>
+<li>
+<p>不再使用“加噪/去噪”过程，而是直接建模 <strong>数据分布之间的连续流动</strong>。</p>
+</li>
+<li>
+<p>使用 <strong>Flow Matching</strong>：训练一个向量场（velocity field），表示从噪声分布流动到数据分布的路径。</p>
+</li>
+<li>
+<p>数学形式：</p>
+<span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:2.0574em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">d</span><span class="mord mathnormal">t</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">d</span><span class="mord mathnormal">x</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">θ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">t</span><span class="mclose">)</span></span></span></span></span>
+<p>其中 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">θ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>​ 是网络预测的速度场。</p>
+</li>
+<li>
+<p>换句话说，模型直接学“如何从噪声一步步流向图像”，而不是“如何去掉噪声”。</p>
+</li>
+</ul>
+<h2 id="3-flow-matching-与其他采样方法比较">3. Flow Matching 与其他采样方法比较</h2>
+<h3 id="31-flow-matching">3.1 Flow Matching</h3>
+<ul>
+<li><strong>思想</strong>：构造一个“连续流”来变换分布。</li>
+<li><strong>训练目标</strong>：最小化真实流场与预测流场的差距。</li>
+<li><strong>采样</strong>：只需数值积分 ODE，就能从噪声生成数据。</li>
+<li><strong>优势</strong>：
+<ul>
+<li>采样更快（可大步积分）。</li>
+<li>不依赖加噪 - 去噪的对称性。</li>
+<li>理论上能统一扩散模型、正规化流（Normalizing Flows）、能量模型。</li>
+</ul>
+</li>
+</ul>
+<h3 id="32-与-score-based-diffusion传统扩散采样对比">3.2 与 Score-based Diffusion（传统扩散采样）对比</h3>
+<ul>
+<li><strong>扩散模型</strong>：学 score function（分布梯度），通过 SDE/ODE 采样。</li>
+<li><strong>Flow Matching</strong>：学 velocity field（流场），通过 ODE 采样。</li>
+<li>二者数学上接近，但 Flow Matching 更直接、训练目标更稳定。</li>
+</ul>
+<h3 id="33-与-normalizing-flows-对比">3.3 与 Normalizing Flows 对比</h3>
+<ul>
+<li>Normalizing Flow：通过可逆变换直接映射噪声到数据。</li>
+<li>Flow Matching：用数值积分逼近，不要求严格可逆变换。</li>
+<li>更灵活，网络可以更自由地建模复杂分布。</li>
+</ul>
+<h3 id="34-与-ddpm--ddim--euler-等采样方法的关系">3.4 与 DDPM / DDIM / Euler 等采样方法的关系</h3>
+<ul>
+<li>DDPM（标准扩散）：逐步去噪，通常要 50~1000 步。</li>
+<li>DDIM（加速版）：去掉噪声随机性，可以减少到 10~50 步。</li>
+<li>Euler / Heun（数值解法）：把扩散的 SDE 转成 ODE，用数值积分加速。</li>
+<li>Flow Matching：天生就是 <strong>ODE 框架</strong>，因此比 DDIM 更自然地支持大步积分。</li>
+</ul>
+<h2 id="4-总结">4. 总结</h2>
+<ul>
+<li>
+<p><strong>FLUX</strong> 是 <strong>Transformer 架构 + Flow Matching 原理</strong> 的新一代扩散模型。</p>
+</li>
+<li>
+<p>相比传统 UNet + Score Matching：</p>
+<ol>
+<li>结构：UNet → Transformer，更强的全局建模能力。</li>
+<li>原理：Score Matching → Flow Matching，更直接学习分布流动。</li>
+<li>采样：反复去噪 → ODE 数值积分，速度和质量更好平衡。</li>
+</ol>
+</li>
+</ul>
+<p>可以把它看作：</p>
+<p><strong>Stable Diffusion = 扩散模型（UNet + Score Matching）</strong></p>
+<p><strong>FLUX = 流模型（Transformer + Flow Matching）</strong></p>
+<p><a href="https://zhuanlan.zhihu.com/p/12591930520" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开"># 一文贯通Diffusion原理：DDPM、DDIM和Flow Matching</a></p>
+</div><ul class="post-tags tw:flex tw:flex-wrap tw:gap-2 tw:p-0 tw:list-none" aria-label="文章标签"><li><a href="/tags/t-2ea1b0a7fcf2/">AI生成内容</a></li><li><a href="/tags/t-59be0d7f810a/">技术</a></li></ul><nav class="paginav" aria-label="文章导航"><a class="prev" href="/posts/p-096613bc4732/" rel="prev"><span class="paginav-label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>上一篇</span><span class="paginav-title">游戏的循环</span></a><a class="next" href="/posts/p-07ed44306a21/" rel="next"><span class="paginav-label">下一篇<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></span><span class="paginav-title">游戏的本质：时间和注意力</span></a></nav></div></div></article></main></div><footer class="site-footer"><div class="footer-line">© 2026 <a href="/">Lurkerlin&#39;s Blog</a><span> · Powered by Astro</span></div></footer><div id="search-root"></div><script type="module" src="/_astro/SearchLauncher.astro_astro_type_script_index_0_lang.BuDRcZEr.js"></script></div><button type="button" id="top-link" class="top-link" aria-label="回到顶部" title="回到顶部"><svg class="top-link-ring" viewBox="0 0 44 44" fill="none" stroke-width="2" aria-hidden="true"><circle cx="22" cy="22" r="20" stroke="var(--line)"></circle><circle cx="22" cy="22" r="20" pathLength="1" transform="rotate(-90 22 22)" stroke="var(--accent)" stroke-linecap="round" stroke-dasharray="1" stroke-dashoffset="var(--remaining, 1)"></circle></svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"></path><path d="m5 12 7-7 7 7"></path></svg></button></body></html>

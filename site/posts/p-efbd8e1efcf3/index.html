@@ -1,0 +1,163 @@
+<!DOCTYPE html><html lang="zh-CN" data-avatar-mode="garden" data-overlayscrollbars-initialize><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="webfont" rel="stylesheet" href="https://npm.elemecdn.com/lxgw-wenkai-screen-webfont@1.7.0/lxgwwenkaiscreen.css" media="print"><noscript><link rel="stylesheet" href="https://npm.elemecdn.com/lxgw-wenkai-screen-webfont@1.7.0/lxgwwenkaiscreen.css"></noscript><meta name="robots" content="index, follow"><meta name="description" content="CLIP 由 OpenAI 开发，是一个 多模态（文本 + 图像）预训练模型，可以理解图像和文本之间的关联。它的核心思想是 通过对比学习（Contrastive Learning） 让模型学习 “文本 - 图像” 之间的匹配关系。"><meta name="keywords" content="技术, AI生成内容"><meta name="author" content="Lurkerlin"><meta name="theme-color" content="#f6efdf"><meta name="msapplication-TileColor" content="#f6efdf"><link rel="canonical" href="https://lurkerlin.com/posts/p-efbd8e1efcf3/"><link rel="icon" href="/favicon.ico"><link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="alternate" type="application/rss+xml" href="/rss.xml"><link rel="search" type="application/json" href="/index.json"><title>CLIP图文对比预训练 | Lurkerlin&#39;s Blog</title><meta property="og:url" content="https://lurkerlin.com/posts/p-efbd8e1efcf3/"><meta property="og:site_name" content="Lurkerlin's Blog"><meta property="og:title" content="CLIP图文对比预训练"><meta property="og:description" content="CLIP 由 OpenAI 开发，是一个 多模态（文本 + 图像）预训练模型，可以理解图像和文本之间的关联。它的核心思想是 通过对比学习（Contrastive Learning） 让模型学习 “文本 - 图像” 之间的匹配关系。"><meta property="og:locale" content="zh_CN"><meta property="og:type" content="article"><meta property="og:image" content="https://lurkerlin.com/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Lurkerlin's Blog — Ciallo～(∠・ω< )⌒★"><meta property="article:section" content="posts"><meta property="article:published_time" content="2025-03-13T09:36:20.000Z"><meta property="article:modified_time" content="2025-03-13T09:36:20.000Z"><meta property="article:tag" content="技术"><meta property="article:tag" content="AI生成内容"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="CLIP图文对比预训练"><meta name="twitter:description" content="CLIP 由 OpenAI 开发，是一个 多模态（文本 + 图像）预训练模型，可以理解图像和文本之间的关联。它的核心思想是 通过对比学习（Contrastive Learning） 让模型学习 “文本 - 图像” 之间的匹配关系。"><meta name="twitter:image" content="https://lurkerlin.com/og.png"><meta name="twitter:image:alt" content="Lurkerlin's Blog — Ciallo～(∠・ω< )⌒★"><meta name="referrer" content="no-referrer-when-downgrade"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"CLIP图文对比预训练","name":"CLIP图文对比预训练","description":"CLIP 由 OpenAI 开发，是一个 多模态（文本 + 图像）预训练模型，可以理解图像和文本之间的关联。它的核心思想是 通过对比学习（Contrastive Learning） 让模型学习 “文本 - 图像” 之间的匹配关系。","keywords":["技术","AI生成内容"],"wordCount":828,"inLanguage":"zh-CN","image":["https://lurkerlin.com/og.png"],"datePublished":"2025-03-13T09:36:20.000Z","dateModified":"2025-03-13T09:36:20.000Z","author":{"@type":"Person","name":"Lurkerlin"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://lurkerlin.com/posts/p-efbd8e1efcf3/"},"publisher":{"@type":"Organization","name":"Lurkerlin's Blog","logo":{"@type":"ImageObject","url":"https://lurkerlin.com/apple-touch-icon.png","width":180,"height":180}}}</script><script>(function(){const portraitStorageKey = "avatar-garden";
+const storedPortraits = {"garden":"garden","classic":"classic","crayon":"crayon","on":"garden","off":"classic"};
+
+  try {
+    const stored = localStorage.getItem(portraitStorageKey);
+    if (stored && Object.hasOwn(storedPortraits, stored)) {
+      document.documentElement.dataset.avatarMode = storedPortraits[stored];
+    }
+  } catch {
+    /* The switch still works when storage is blocked. */
+  }
+})();</script><script type="module" src="/_astro/AvatarGarden.astro_astro_type_script_index_0_lang.DXkhlzYH.js"></script><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/_astro/ClientRouter.astro_astro_type_script_index_0_lang.RRVCOuch.js"></script><script>
+      // Storage can throw (private mode, blocked cookies, embedded contexts).
+      // The theme still has to resolve before first paint, or the header renders
+      // both the sun and the moon.
+      let storedTheme = null;
+      try {
+        storedTheme = localStorage.getItem("theme");
+      } catch {
+        /* fall back to the OS preference */
+      }
+      const preferredTheme = window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+      document.documentElement.dataset.theme =
+        storedTheme === "light" || storedTheme === "dark" ? storedTheme : preferredTheme;
+
+      // The command palette shows ⌘K on Apple platforms and Ctrl K elsewhere.
+      const platform =
+        navigator.userAgentData?.platform || navigator.platform || navigator.userAgent;
+      document.documentElement.dataset.os = /mac|iphone|ipad|ipod/i.test(platform)
+        ? "mac"
+        : "other";
+    </script><script type="module" src="/_astro/DocumentLayout.astro_astro_type_script_index_0_lang.g69bo84c.js"></script><script type="module">var e=document.getElementById(`webfont`);if(e){let t=()=>{e.media=`all`};e.sheet?t():e.addEventListener(`load`,t,{once:!0})}</script><style>@keyframes astroFadeInOut{0%{opacity:1}to{opacity:0}}@keyframes astroFadeIn{0%{opacity:0;mix-blend-mode:plus-lighter}to{opacity:1;mix-blend-mode:plus-lighter}}@keyframes astroFadeOut{0%{opacity:1;mix-blend-mode:plus-lighter}to{opacity:0;mix-blend-mode:plus-lighter}}@keyframes astroSlideFromRight{0%{transform:translate(100%)}}@keyframes astroSlideFromLeft{0%{transform:translate(-100%)}}@keyframes astroSlideToRight{to{transform:translate(100%)}}@keyframes astroSlideToLeft{to{transform:translate(-100%)}}@media (prefers-reduced-motion){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*),[data-astro-transition-scope]{animation:none!important}}
+</style><link rel="stylesheet" href="/_astro/DocumentLayout.DCQH24OR.css"><script type="module" src="/_astro/page.Bx2KSkeL.js"></script><style>[data-astro-transition-scope="astro-vvmeq654-1"] { view-transition-name: site-content; }@layer astro { ::view-transition-old(site-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(site-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(site-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(site-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-vvmeq654-1"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-vvmeq654-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-vvmeq654-1"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-vvmeq654-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-vvmeq654-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-vvmeq654-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-vvmeq654-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-vvmeq654-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style></head><body data-overlayscrollbars-initialize><div class="site-shell"><a class="skip-link" href="#main-content" data-astro-reload>跳到正文</a><header class="site-header"><nav class="nav-wrap" aria-label="主导航"><div class="logo"><a class="brand" href="/"><img src="/apple-touch-icon.png" alt="" width="36" height="36"><span>Shell - 壳</span></a></div><div class="nav-right"><div id="site-navigation" class="nav-links" aria-label="站点导航"><div class="nav-drawer-head"><span class="nav-drawer-label">导航</span><button class="icon-button nav-close" type="button" aria-label="关闭导航" data-nav-close><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div><a href="/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 12 3l9 6.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>首页</span></a><a href="/posts/" aria-current="location"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H4z"/><path d="M20 4h-6a3 3 0 0 0-3 3v13a2.5 2.5 0 0 1 2.5-2.5H20z"/></svg><span>手记</span></a><a href="/timeline/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/><path d="M10 12h4"/></svg><span>时间轴</span></a><a href="/labs/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6.5L4.6 18A2 2 0 0 0 6.3 21h11.4a2 2 0 0 0 1.7-3L14 9.5V3"/><path d="M7 15h10"/></svg><span>玩意</span></a><a href="/gallery/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg><span>画廊</span></a><a href="/prompts/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 5 4h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0ZM5 13v7h14v-7M10 20v-5h4v5M9 10l1-6m5 6-1-6"/></svg><span>小卖部</span></a><a href="/about/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>关于</span></a></div><div class="nav-tools"><button type="button" class="search-trigger" data-search-open aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K" aria-label="打开搜索"><svg class="search-trigger-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="search-trigger-label">搜索</span><kbd class="kbd" aria-hidden="true"><span class="kbd-mac">⌘K</span><span class="kbd-other">Ctrl K</span></kbd></button><button id="theme-toggle" class="icon-button theme-toggle" type="button" aria-label="切换为深色主题"><span class="theme-icon" aria-hidden="true"><svg id="sun" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg><svg id="moon" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path></svg></span></button></div></div><button id="menu-toggle" class="icon-button menu-toggle" type="button" aria-label="展开导航" aria-controls="site-navigation" aria-expanded="false" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></button></nav><div class="nav-scrim" data-nav-scrim aria-hidden="true"></div></header><div data-astro-transition-scope="astro-vvmeq654-1" class="site-content"><main id="main-content" tabindex="-1" class="main page-main article-main"><article class="post"><a class="tw:inline-flex tw:items-center tw:gap-1.5 tw:mb-4 tw:text-muted tw:text-md tw:no-underline tw:hover:text-accent" href="/posts/" data-back="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>手记</a><header class="post-header"><h1>CLIP图文对比预训练</h1><p class="tw:m-0 tw:flex tw:flex-wrap tw:gap-y-1 tw:gap-x-1.5 tw:text-sm tw:text-muted"><time datetime="2025-03-13T09:36:20.000Z">2025年3月13日</time> <span> · 3 分钟</span> <span> · 828 字</span> <span> · Lurkerlin</span></p></header><div class="article-layout"><aside class="toc-rail tw:min-w-0 tw:col-start-2 tw:row-start-1 tw:self-stretch"><details class="toc-panel" open><summary class="toc-label" accesskey="c" title="(Alt + C)">目录</summary><nav aria-label="文章目录"><ol class="toc-list"><li class="toc-item toc-level-2"><a data-toc-link href="#clipcontrastive-language-image-pretraining">CLIP（Contrastive Language-Image Pretraining）</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#stable-diffusionsd如何使用-clip">Stable Diffusion（SD）如何使用 CLIP？</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#1-文本编码prompt-encoding">1. 文本编码（Prompt Encoding）</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#2-计算图像相似度image-similarity">2. 计算图像相似度（Image Similarity）</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#3-prompt-engineering提示词优化">3. Prompt Engineering（提示词优化）</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#t5text-to-text-transfer-transformer是什么">T5（Text-To-Text Transfer Transformer）是什么？</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#总结">总结</a></li></ol></nav></details></aside><div class="article-column tw:min-w-0 tw:col-start-1 tw:row-start-1"><details class="toc-mobile"><summary><span>本文目录</span><span class="tw:text-muted tw:text-xs tw:font-normal">7 节</span></summary><nav aria-label="文章目录"><ol class="toc-list"><li class="toc-item toc-level-2"><a data-toc-link href="#clipcontrastive-language-image-pretraining">CLIP（Contrastive Language-Image Pretraining）</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#stable-diffusionsd如何使用-clip">Stable Diffusion（SD）如何使用 CLIP？</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#1-文本编码prompt-encoding">1. 文本编码（Prompt Encoding）</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#2-计算图像相似度image-similarity">2. 计算图像相似度（Image Similarity）</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#3-prompt-engineering提示词优化">3. Prompt Engineering（提示词优化）</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#t5text-to-text-transfer-transformer是什么">T5（Text-To-Text Transfer Transformer）是什么？</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#总结">总结</a></li></ol></nav></details><div class="post-content" data-pagefind-body><h2 id="clipcontrastive-language-image-pretraining">CLIP（Contrastive Language-Image Pretraining）</h2>
+<p>CLIP 由 OpenAI 开发，是一个 <strong>多模态（文本 + 图像）预训练模型</strong>，可以理解图像和文本之间的关联。它的核心思想是 <strong>通过对比学习（Contrastive Learning）</strong> 让模型学习 <strong>“文本 - 图像” 之间的匹配关系</strong>。</p>
+<p>CLIP 的主要能力：</p>
+<ul>
+<li>直接从自然语言描述中理解图片内容（不需要传统的分类标签）。</li>
+<li>可以在 <strong>零样本（zero-shot）</strong> 条件下执行图像分类、风格匹配等任务。</li>
+<li>可以作为<strong>视觉编码器</strong>，为 Stable Diffusion（SD）等模型提供文本指导。
+CLIP 目前有多个版本，主要区别在于模型大小、训练数据量、以及不同的编码器架构：</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>版本</th>
+<th>视觉编码器</th>
+<th>文本编码器</th>
+<th>训练数据</th>
+<th>主要特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>CLIP ViT-B/32</strong></td>
+<td>ViT-B/32</td>
+<td>Transformer</td>
+<td>4 亿张图像</td>
+<td>计算快，精度中等</td>
+</tr>
+<tr>
+<td><strong>CLIP ViT-B/16</strong></td>
+<td>ViT-B/16</td>
+<td>Transformer</td>
+<td>4 亿张图像</td>
+<td>精度比 ViT-B/32 更高</td>
+</tr>
+<tr>
+<td><strong>CLIP ViT-L/14</strong></td>
+<td>ViT-L/14</td>
+<td>Transformer</td>
+<td>4 亿张图像</td>
+<td>精度更高，但计算更慢</td>
+</tr>
+<tr>
+<td><strong>CLIP ViT-H/14</strong></td>
+<td>ViT-H/14</td>
+<td>Transformer</td>
+<td>4 亿张图像</td>
+<td>最高精度，但计算成本最大</td>
+</tr>
+<tr>
+<td><strong>CLIP ResNet-50/101</strong></td>
+<td>ResNet-50/101</td>
+<td>Transformer</td>
+<td>4 亿张图像</td>
+<td>适用于传统 CNN 任务</td>
+</tr>
+<tr>
+<td><strong>OpenCLIP</strong>（Hugging Face 版）</td>
+<td>ViT 或 ResNet</td>
+<td>Transformer</td>
+<td>40 亿张图像</td>
+<td>训练数据更多，优化效果更好</td>
+</tr>
+</tbody>
+</table>
+<p>其中，<strong>ViT（Vision Transformer）系列的 CLIP 更受欢迎</strong>，因为它们比 CNN 版本（ResNet）在处理复杂图像时表现更强。</p>
+<h2 id="stable-diffusionsd如何使用-clip">Stable Diffusion（SD）如何使用 CLIP？</h2>
+<p>Stable Diffusion 主要使用 <strong>CLIP 的文本编码器（Text Encoder）</strong> 来处理用户输入的文本提示（prompt）。具体过程如下：</p>
+<h3 id="1-文本编码prompt-encoding">1. 文本编码（Prompt Encoding）</h3>
+<p>SD 使用 <strong>CLIP ViT-L/14</strong>（或 ViT-B/16）来将文本提示转换为 <strong>嵌入向量（Text Embedding）</strong>，这样 AI 能够理解语义。例如：</p>
+<p><code>"赛博朋克风格的夜晚城市" → CLIP → 向量表示</code></p>
+<p>这个向量会引导 SD 生成符合描述的图像。</p>
+<h3 id="2-计算图像相似度image-similarity">2. 计算图像相似度（Image Similarity）</h3>
+<p>如果你用 <strong>图生图（img2img）</strong> 或 <strong>风格迁移</strong>，CLIP 也会用来评估生成图像与输入文本的匹配程度，确保生成的图片符合描述。</p>
+<h3 id="3-prompt-engineering提示词优化">3. Prompt Engineering（提示词优化）</h3>
+<p>高级用户会使用一些 CLIP 相关技术，比如：</p>
+<ul>
+<li><strong>CLIP-Guided Prompting</strong>：用 CLIP 评估提示词的重要性，优化 Prompt 以提高 SD 生成质量。</li>
+<li><strong>Negative Prompting</strong>：通过 CLIP 计算哪些特征应该被避免，比如让图片减少噪点、避免某些元素。</li>
+</ul>
+<h2 id="t5text-to-text-transfer-transformer是什么">T5（Text-To-Text Transfer Transformer）是什么？</h2>
+<p>T5（Text-To-Text Transfer Transformer）是 Google 提出的 <strong>文本生成模型</strong>，它和 CLIP 不同，因为它是专门用来处理 <strong>自然语言任务</strong>（如翻译、摘要、问答）的。</p>
+<p><strong>SD 并没有直接使用 T5</strong>，但一些扩展模型可能会结合 T5 来增强 Prompt 处理，比如：</p>
+<ul>
+<li><strong>Prompt Generation</strong>：T5 可能用于 <strong>自动优化提示词</strong>，让用户输入的短文本转化为更清晰的 Prompt。</li>
+<li><strong>风格转换</strong>：T5 可能用于 <strong>改写 Prompt</strong>，比如把“动漫风格”转换成更详细的描述。</li>
+</ul>
+<h2 id="总结">总结</h2>
+<ul>
+<li><strong>CLIP 主要用于图像 - 文本对齐，SD 用它来解析 Prompt 并指导图像生成。</strong></li>
+<li><strong>CLIP 有多个版本，ViT-L/14 是 SD 里最常用的。</strong></li>
+<li><strong>T5 是 Google 开发的文本模型，SD 本身不直接使用它，但一些扩展工具可能会用 T5 来优化 Prompt。</strong></li>
+</ul>
+</div><ul class="post-tags tw:flex tw:flex-wrap tw:gap-2 tw:p-0 tw:list-none" aria-label="文章标签"><li><a href="/tags/t-59be0d7f810a/">技术</a></li><li><a href="/tags/t-2ea1b0a7fcf2/">AI生成内容</a></li></ul><nav class="paginav" aria-label="文章导航"><a class="prev" href="/posts/p-2450ef639e3e/" rel="prev"><span class="paginav-label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>上一篇</span><span class="paginav-title">交流-语义场</span></a><a class="next" href="/posts/p-236f86ece4ee/" rel="next"><span class="paginav-label">下一篇<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></span><span class="paginav-title">中文字体</span></a></nav></div></div></article></main></div><footer class="site-footer"><div class="footer-line">© 2026 <a href="/">Lurkerlin&#39;s Blog</a><span> · Powered by Astro</span></div></footer><div id="search-root"></div><script type="module" src="/_astro/SearchLauncher.astro_astro_type_script_index_0_lang.BuDRcZEr.js"></script></div><button type="button" id="top-link" class="top-link" aria-label="回到顶部" title="回到顶部"><svg class="top-link-ring" viewBox="0 0 44 44" fill="none" stroke-width="2" aria-hidden="true"><circle cx="22" cy="22" r="20" stroke="var(--line)"></circle><circle cx="22" cy="22" r="20" pathLength="1" transform="rotate(-90 22 22)" stroke="var(--accent)" stroke-linecap="round" stroke-dasharray="1" stroke-dashoffset="var(--remaining, 1)"></circle></svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"></path><path d="m5 12 7-7 7 7"></path></svg></button></body></html>

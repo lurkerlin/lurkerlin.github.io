@@ -1,0 +1,1 @@
+var e=`avatar-garden`,t={garden:{name:`温室`,next:`classic`},classic:{name:`亚克力`,next:`crayon`},crayon:{name:`手绘涂鸦`,next:`garden`}},n={garden:`garden`,classic:`classic`,crayon:`crayon`,on:`garden`,off:`classic`};function r(e){return!e||!Object.hasOwn(n,e)?`garden`:n[e]}function i(e){return`切换到${t[t[e].next].name}风格`}export{i,t as n,r,e as t};

@@ -1,0 +1,387 @@
+<!DOCTYPE html><html lang="zh-CN" data-avatar-mode="garden" data-overlayscrollbars-initialize><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="webfont" rel="stylesheet" href="https://npm.elemecdn.com/lxgw-wenkai-screen-webfont@1.7.0/lxgwwenkaiscreen.css" media="print"><noscript><link rel="stylesheet" href="https://npm.elemecdn.com/lxgw-wenkai-screen-webfont@1.7.0/lxgwwenkaiscreen.css"></noscript><meta name="robots" content="index, follow"><meta name="description" content="重装 VPS 后主机密钥变了，客户端在用户认证之前就断开。known_hosts 与 authorized_keys 守着相反的两个信任方向；一次登录签名，又只对当前这条连接有效。"><meta name="keywords" content="SSH, 密码学, Git, AI生成内容"><meta name="author" content="Lurkerlin"><meta name="theme-color" content="#f6efdf"><meta name="msapplication-TileColor" content="#f6efdf"><link rel="canonical" href="https://lurkerlin.com/posts/p-fa7f589b3be4/"><link rel="icon" href="/favicon.ico"><link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="alternate" type="application/rss+xml" href="/rss.xml"><link rel="search" type="application/json" href="/index.json"><title>服务器还认得我的公钥，SSH 为什么先断开？ | Lurkerlin&#39;s Blog</title><meta property="og:url" content="https://lurkerlin.com/posts/p-fa7f589b3be4/"><meta property="og:site_name" content="Lurkerlin's Blog"><meta property="og:title" content="服务器还认得我的公钥，SSH 为什么先断开？"><meta property="og:description" content="重装 VPS 后主机密钥变了，客户端在用户认证之前就断开。known_hosts 与 authorized_keys 守着相反的两个信任方向；一次登录签名，又只对当前这条连接有效。"><meta property="og:locale" content="zh_CN"><meta property="og:type" content="article"><meta property="og:image" content="https://lurkerlin.com/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Lurkerlin's Blog — Ciallo～(∠・ω< )⌒★"><meta property="article:section" content="posts"><meta property="article:published_time" content="2026-11-23T00:00:00.000Z"><meta property="article:modified_time" content="2026-11-26T00:00:00.000Z"><meta property="article:tag" content="SSH"><meta property="article:tag" content="密码学"><meta property="article:tag" content="Git"><meta property="article:tag" content="AI生成内容"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="服务器还认得我的公钥，SSH 为什么先断开？"><meta name="twitter:description" content="重装 VPS 后主机密钥变了，客户端在用户认证之前就断开。known_hosts 与 authorized_keys 守着相反的两个信任方向；一次登录签名，又只对当前这条连接有效。"><meta name="twitter:image" content="https://lurkerlin.com/og.png"><meta name="twitter:image:alt" content="Lurkerlin's Blog — Ciallo～(∠・ω< )⌒★"><meta name="referrer" content="no-referrer-when-downgrade"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"服务器还认得我的公钥，SSH 为什么先断开？","name":"服务器还认得我的公钥，SSH 为什么先断开？","description":"重装 VPS 后主机密钥变了，客户端在用户认证之前就断开。known_hosts 与 authorized_keys 守着相反的两个信任方向；一次登录签名，又只对当前这条连接有效。","keywords":["SSH","密码学","Git","AI生成内容"],"wordCount":3604,"inLanguage":"zh-CN","image":["https://lurkerlin.com/og.png"],"datePublished":"2026-11-23T00:00:00.000Z","dateModified":"2026-11-26T00:00:00.000Z","author":{"@type":"Person","name":"Lurkerlin"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://lurkerlin.com/posts/p-fa7f589b3be4/"},"publisher":{"@type":"Organization","name":"Lurkerlin's Blog","logo":{"@type":"ImageObject","url":"https://lurkerlin.com/apple-touch-icon.png","width":180,"height":180}}}</script><script>(function(){const portraitStorageKey = "avatar-garden";
+const storedPortraits = {"garden":"garden","classic":"classic","crayon":"crayon","on":"garden","off":"classic"};
+
+  try {
+    const stored = localStorage.getItem(portraitStorageKey);
+    if (stored && Object.hasOwn(storedPortraits, stored)) {
+      document.documentElement.dataset.avatarMode = storedPortraits[stored];
+    }
+  } catch {
+    /* The switch still works when storage is blocked. */
+  }
+})();</script><script type="module" src="/_astro/AvatarGarden.astro_astro_type_script_index_0_lang.DXkhlzYH.js"></script><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/_astro/ClientRouter.astro_astro_type_script_index_0_lang.RRVCOuch.js"></script><script>
+      // Storage can throw (private mode, blocked cookies, embedded contexts).
+      // The theme still has to resolve before first paint, or the header renders
+      // both the sun and the moon.
+      let storedTheme = null;
+      try {
+        storedTheme = localStorage.getItem("theme");
+      } catch {
+        /* fall back to the OS preference */
+      }
+      const preferredTheme = window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+      document.documentElement.dataset.theme =
+        storedTheme === "light" || storedTheme === "dark" ? storedTheme : preferredTheme;
+
+      // The command palette shows ⌘K on Apple platforms and Ctrl K elsewhere.
+      const platform =
+        navigator.userAgentData?.platform || navigator.platform || navigator.userAgent;
+      document.documentElement.dataset.os = /mac|iphone|ipad|ipod/i.test(platform)
+        ? "mac"
+        : "other";
+    </script><script type="module" src="/_astro/DocumentLayout.astro_astro_type_script_index_0_lang.g69bo84c.js"></script><script type="module">var e=document.getElementById(`webfont`);if(e){let t=()=>{e.media=`all`};e.sheet?t():e.addEventListener(`load`,t,{once:!0})}</script><style>@keyframes astroFadeInOut{0%{opacity:1}to{opacity:0}}@keyframes astroFadeIn{0%{opacity:0;mix-blend-mode:plus-lighter}to{opacity:1;mix-blend-mode:plus-lighter}}@keyframes astroFadeOut{0%{opacity:1;mix-blend-mode:plus-lighter}to{opacity:0;mix-blend-mode:plus-lighter}}@keyframes astroSlideFromRight{0%{transform:translate(100%)}}@keyframes astroSlideFromLeft{0%{transform:translate(-100%)}}@keyframes astroSlideToRight{to{transform:translate(100%)}}@keyframes astroSlideToLeft{to{transform:translate(-100%)}}@media (prefers-reduced-motion){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*),[data-astro-transition-scope]{animation:none!important}}
+</style><link rel="stylesheet" href="/_astro/DocumentLayout.DCQH24OR.css"><script type="module" src="/_astro/page.Bx2KSkeL.js"></script><style>[data-astro-transition-scope="astro-vvmeq654-1"] { view-transition-name: site-content; }@layer astro { ::view-transition-old(site-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(site-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(site-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(site-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-vvmeq654-1"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-vvmeq654-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-vvmeq654-1"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-vvmeq654-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-vvmeq654-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-vvmeq654-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-vvmeq654-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-vvmeq654-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style></head><body data-overlayscrollbars-initialize><div class="site-shell"><a class="skip-link" href="#main-content" data-astro-reload>跳到正文</a><header class="site-header"><nav class="nav-wrap" aria-label="主导航"><div class="logo"><a class="brand" href="/"><img src="/apple-touch-icon.png" alt="" width="36" height="36"><span>Shell - 壳</span></a></div><div class="nav-right"><div id="site-navigation" class="nav-links" aria-label="站点导航"><div class="nav-drawer-head"><span class="nav-drawer-label">导航</span><button class="icon-button nav-close" type="button" aria-label="关闭导航" data-nav-close><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div><a href="/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 12 3l9 6.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>首页</span></a><a href="/posts/" aria-current="location"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H4z"/><path d="M20 4h-6a3 3 0 0 0-3 3v13a2.5 2.5 0 0 1 2.5-2.5H20z"/></svg><span>手记</span></a><a href="/timeline/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/><path d="M10 12h4"/></svg><span>时间轴</span></a><a href="/labs/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6.5L4.6 18A2 2 0 0 0 6.3 21h11.4a2 2 0 0 0 1.7-3L14 9.5V3"/><path d="M7 15h10"/></svg><span>玩意</span></a><a href="/gallery/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg><span>画廊</span></a><a href="/prompts/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 5 4h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0ZM5 13v7h14v-7M10 20v-5h4v5M9 10l1-6m5 6-1-6"/></svg><span>小卖部</span></a><a href="/about/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>关于</span></a></div><div class="nav-tools"><button type="button" class="search-trigger" data-search-open aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K" aria-label="打开搜索"><svg class="search-trigger-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="search-trigger-label">搜索</span><kbd class="kbd" aria-hidden="true"><span class="kbd-mac">⌘K</span><span class="kbd-other">Ctrl K</span></kbd></button><button id="theme-toggle" class="icon-button theme-toggle" type="button" aria-label="切换为深色主题"><span class="theme-icon" aria-hidden="true"><svg id="sun" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg><svg id="moon" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path></svg></span></button></div></div><button id="menu-toggle" class="icon-button menu-toggle" type="button" aria-label="展开导航" aria-controls="site-navigation" aria-expanded="false" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></button></nav><div class="nav-scrim" data-nav-scrim aria-hidden="true"></div></header><div data-astro-transition-scope="astro-vvmeq654-1" class="site-content"><main id="main-content" tabindex="-1" class="main page-main article-main"><article class="post"><a class="tw:inline-flex tw:items-center tw:gap-1.5 tw:mb-4 tw:text-muted tw:text-md tw:no-underline tw:hover:text-accent" href="/posts/" data-back="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>手记</a><header class="post-header"><h1>服务器还认得我的公钥，SSH 为什么先断开？</h1><p class="tw:m-0 tw:flex tw:flex-wrap tw:gap-y-1 tw:gap-x-1.5 tw:text-sm tw:text-muted"><time datetime="2026-11-23T00:00:00.000Z">2026年11月23日</time> <span> · 10 分钟</span> <span> · 3604 字</span> <span> · Lurkerlin</span></p></header><div class="article-layout"><aside class="toc-rail tw:min-w-0 tw:col-start-2 tw:row-start-1 tw:self-stretch"><details class="toc-panel" open><summary class="toc-label" accesskey="c" title="(Alt + C)">目录</summary><nav aria-label="文章目录"><ol class="toc-list"><li class="toc-item toc-level-2"><a data-toc-link href="#主机密钥是在哪一步被拒绝的">主机密钥是在哪一步被拒绝的？</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#公钥里哪一段才是身份">公钥里，哪一段才是身份？</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#登录签名覆盖了哪些字节">登录签名覆盖了哪些字节？</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#服务器凭什么验签">服务器凭什么验签？</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#重装之后怎样恢复登录">重装之后，怎样恢复登录？</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#ssh-推上去的提交为什么没有-verified">SSH 推上去的提交，为什么没有 Verified？</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#一把主钥为什么有两个私钥文件">一把主钥，为什么有两个私钥文件？</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#两种信任四个问题">两种信任，四个问题</a></li></ol></nav></details></aside><div class="article-column tw:min-w-0 tw:col-start-1 tw:row-start-1"><details class="toc-mobile"><summary><span>本文目录</span><span class="tw:text-muted tw:text-xs tw:font-normal">8 节</span></summary><nav aria-label="文章目录"><ol class="toc-list"><li class="toc-item toc-level-2"><a data-toc-link href="#主机密钥是在哪一步被拒绝的">主机密钥是在哪一步被拒绝的？</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#公钥里哪一段才是身份">公钥里，哪一段才是身份？</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#登录签名覆盖了哪些字节">登录签名覆盖了哪些字节？</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#服务器凭什么验签">服务器凭什么验签？</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#重装之后怎样恢复登录">重装之后，怎样恢复登录？</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#ssh-推上去的提交为什么没有-verified">SSH 推上去的提交，为什么没有 Verified？</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#一把主钥为什么有两个私钥文件">一把主钥，为什么有两个私钥文件？</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#两种信任四个问题">两种信任，四个问题</a></li></ol></nav></details><div class="post-content" data-pagefind-body><p>重装一台 VPS。IP 没变，用户名没变，<code>~/.ssh/authorized_keys</code> 从备份原样恢复。敲下 <code>ssh lin@server.example</code>，连接在用户认证之前就断了：</p>
+<div class="expressive-code"><link rel="stylesheet" href="/_astro/ec.gedl3.css"><script type="module" src="/_astro/ec.0vx5m.js"></script><figure class="frame"><figcaption class="header"></figcaption><pre data-language="text"><code><div class="ec-line"><div class="code"><span style="--0:#cad3f5">@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@</span></div></div><div class="ec-line"><div class="code"><span style="--0:#cad3f5">@    WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!     @</span></div></div><div class="ec-line"><div class="code"><span style="--0:#cad3f5">@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@</span></div></div><div class="ec-line"><div class="code"><span style="--0:#cad3f5">...</span></div></div><div class="ec-line"><div class="code"><span style="--0:#cad3f5">Host key for server.example has changed and you have requested strict checking.</span></div></div><div class="ec-line"><div class="code"><span style="--0:#cad3f5">Host key verification failed.</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@    WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!     @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@...Host key for server.example has changed and you have requested strict checking.Host key verification failed."><div></div></button></div></figure></div>
+<p>服务器仍然认得我的公钥。它为什么连让我证明身份的机会都不给？</p>
+<p>因为叫停连接的不是服务器，是本机。<code>known_hosts</code> 里记着这台机器原来的主机公钥。重装后的服务器换了一把新密钥，用它给这次密钥交换签了名。签名本身能验过；客户端卡在验签之后：凭什么相信这把新公钥属于那台机器？</p>
+<p>SSH 有两个方向相反的信任：</p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>位置</th>
+<th>回答的问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>known_hosts</code></td>
+<td>客户端</td>
+<td>我要连的服务器，是不是真的那台？</td>
+</tr>
+<tr>
+<td><code>authorized_keys</code></td>
+<td>服务器</td>
+<td>这个账号准不准这把公钥登录？</td>
+</tr>
+</tbody>
+</table>
+<p>主机密钥检查在密钥交换阶段，用户公钥认证在其后。第一道过不去，第二道不会执行。</p>
+<p>验签通过只说明一个命题：这段字节确实由对应私钥签出。它不说明这把公钥属于谁，也不说明签名覆盖的是不是你以为的那段数据。重装服务器把两个问题一起摆到了台面上。</p>
+<h2 id="主机密钥是在哪一步被拒绝的">主机密钥是在哪一步被拒绝的？</h2>
+<p>SSH 建连时先做密钥交换。双方算出共享秘密和 exchange hash <code>H</code>，服务器用自己的主机私钥给 <code>H</code> 签名，把签名和主机公钥一起发过来。客户端做两件事：</p>
+<ol>
+<li>
+<p>用收到的公钥验签，确认对方持有对应私钥；</p>
+</li>
+<li>
+<p>到 <code>known_hosts</code> 里查这把公钥是否早就被记住。</p>
+</li>
+</ol>
+<p>第一件事只证明“对方有私钥”，第二件事才决定“要不要信它是 <code>server.example</code>”。签名完全可能验过：攻击者也能生成一对自己的钥匙，把两步都做对。</p>
+<p>主机公钥不止一把。同一台服务器通常给每种算法各备一把：<code>ssh-ed25519</code>、<code>ssh-rsa</code>、<code>ecdsa-sha2-nistp256</code>。<code>known_hosts</code> 里对应多行，重装后这些行全部失效。<code>ssh-keygen -R server.example</code> 删掉该主机的全部记录。</p>
+<p><code>StrictHostKeyChecking</code> 决定遇到未知或变化的主机时怎么办：</p>
+<table>
+<thead>
+<tr>
+<th>值</th>
+<th>新主机</th>
+<th>密钥变了的主机</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>yes</code></td>
+<td>拒绝</td>
+<td>拒绝</td>
+</tr>
+<tr>
+<td><code>ask</code>（默认）</td>
+<td>询问</td>
+<td>拒绝</td>
+</tr>
+<tr>
+<td><code>accept-new</code></td>
+<td>自动加入</td>
+<td>拒绝</td>
+</tr>
+<tr>
+<td><code>no</code></td>
+<td>自动加入</td>
+<td>允许连接，不改记录</td>
+</tr>
+</tbody>
+</table>
+<p><code>ask</code> 只对<strong>没见过</strong>的主机提问。密钥变了是硬失败，不会给你一个 yes/no。这个区别常被记成“默认会在变更时询问”，实际不会。</p>
+<p>首次连接同样是盲信。<code>known_hosts</code> 没有记录时，<code>ask</code> 把决定权交给用户，而多数人直接回车。这个模型叫 TOFU（trust on first use）：第一次记下什么，之后信什么。要对第一次连接建立信任，得核对指纹：</p>
+<div class="expressive-code"><figure class="frame is-terminal"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="sh"><code><div class="ec-line"><div class="code"><span style="--0:#979EBA;--0fs:italic"># 在服务器的控制台或带外通道执行</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">ssh-keygen</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">-lf</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">/etc/ssh/ssh_host_ed25519_key.pub</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub"><div></div></button></div></figure></div>
+<p>输出形如 <code>256 SHA256:... root@server (ED25519)</code>。把 <code>SHA256:</code> 后面那串和客户端提示里的指纹逐字比对。一致之后：</p>
+<div class="expressive-code"><figure class="frame is-terminal"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="sh"><code><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">ssh-keygen</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">-R</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">server.example</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">ssh</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">lin@server.example</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="ssh-keygen -R server.examplessh lin@server.example"><div></div></button></div></figure></div>
+<p>新的主机公钥这时才写进 <code>known_hosts</code>。</p>
+<p><code>-o StrictHostKeyChecking=no</code> 跳过的是第一道信任检查，不只是弹出那句警告。<code>ssh-keyscan</code> 只是去对方那里抓一份公钥，不验证它属于谁；它能省去手工粘贴，不能替代核对指纹。<a href="https://man.openbsd.org/ssh_config#StrictHostKeyChecking" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">ssh_config · StrictHostKeyChecking</a> · <a href="https://www.rfc-editor.org/rfc/rfc4253#section-8" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">RFC 4253 §8</a></p>
+<h2 id="公钥里哪一段才是身份">公钥里，哪一段才是身份？</h2>
+<p><code>.pub</code> 文件只有一行：</p>
+<div class="expressive-code"><figure class="frame"><figcaption class="header"></figcaption><pre data-language="text"><code><div class="ec-line"><div class="code"><span style="--0:#cad3f5">ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... lin@laptop</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... lin@laptop"><div></div></button></div></figure></div>
+<p>三列：算法名、Base64 编码的公钥、注释。注释可以随便写，服务器不读它。被比较的是第二列解码后的 blob：</p>
+<div class="expressive-code"><figure class="frame"><figcaption class="header"></figcaption><pre data-language="text"><code><div class="ec-line"><div class="code"><span style="--0:#cad3f5">00 00 00 0b | ssh-ed25519 | 00 00 00 20 | &lt;32 字节公钥&gt;</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#cad3f5">   </span></span><span style="--0:#cad3f5">4 字节       11 字节        4 字节          32 字节</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="00 00 00 0b | ssh-ed25519 | 00 00 00 20 | <32 字节公钥>   4 字节       11 字节        4 字节          32 字节"><div></div></button></div></figure></div>
+<p>每个字段都是“四字节长度 + 内容”。整块 51 字节，Base64 后 68 个字符，末尾不需要 <code>=</code>。</p>
+<p>常见前缀只说明容器和算法，不说明是哪把钥匙：</p>
+<table>
+<thead>
+<tr>
+<th>在哪里看到</th>
+<th>常见开头</th>
+<th>解码后能读出什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OpenSSH 私钥正文</td>
+<td><code>b3Bl</code></td>
+<td>格式名 <code>openssh-key-v1</code> 的前三个字节；RSA 和 Ed25519 私钥共用这个容器</td>
+</tr>
+<tr>
+<td>Ed25519 公钥第二列</td>
+<td><code>AAAAC3NzaC1lZDI1NTE5</code></td>
+<td>长度 11，随后是 <code>ssh-ed25519</code></td>
+</tr>
+<tr>
+<td>RSA 公钥第二列</td>
+<td><code>AAAAB3NzaC1yc2E</code></td>
+<td>长度 7，随后是 <code>ssh-rsa</code></td>
+</tr>
+<tr>
+<td>某些 PEM 正文</td>
+<td><code>MII...</code></td>
+<td>常见于以 <code>30 82</code> 开头的 DER 序列，证书也可能长这样</td>
+</tr>
+</tbody>
+</table>
+<p>以 <code>b3Bl</code> 为例，<code>ope</code> 的三个字节是 <code>6f 70 65</code>。把 24 位每 6 位切一刀，四个 Base64 字符就出来了：</p>
+<div class="expressive-code"><figure class="frame"><figcaption class="header"></figcaption><pre data-language="text"><code><div class="ec-line"><div class="code"><span style="--0:#cad3f5">011011  110111  000001  100101</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#cad3f5">    </span></span><span style="--0:#cad3f5">27      55       1      37    ← 字母表下标</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#cad3f5">     </span></span><span style="--0:#cad3f5">b       3       B       l</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="011011  110111  000001  100101    27      55       1      37    ← 字母表下标     b       3       B       l"><div></div></button></div></figure></div>
+<p>猜到 <code>b3Bl</code>，只说明这是 OpenSSH 私钥，跟认出 PNG 的文件头差不多。公钥也一样：前 19 个字节固定（长度、算法名、公钥长度），共 152 位；Base64 每 6 位一个字符，前 25 个字符必然是 <code>AAAAC3NzaC1lZDI1NTE5AAAAI</code>，第 26 个字符才混进公钥数据。前缀可以当暗号，不能当身份。</p>
+<p>要比较两把钥匙，用指纹：</p>
+<div class="expressive-code"><figure class="frame is-terminal"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="sh"><code><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">ssh-keygen</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">-lf</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">~/.ssh/id_ed25519.pub</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="ssh-keygen -lf ~/.ssh/id_ed25519.pub"><div></div></button></div></figure></div>
+<p>指纹是对公钥 blob 做 SHA-256 再 Base64。改注释、换文件名，指纹不变；给私钥换口令，指纹也不变。因为口令保护的是磁盘上的私钥数据块：OpenSSH 用 <code>bcrypt_pbkdf</code> 从口令派生密钥和 IV，再用 AES-256-CTR 加密，公钥部分和格式头保持明文。<a href="https://github.com/openssh/openssh-portable/blob/master/PROTOCOL.key" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">PROTOCOL.key</a></p>
+<p>做个小实验，三行依次算指纹、换口令、从刚改过的私钥重新导出公钥再算一次：</p>
+<div class="expressive-code"><figure class="frame is-terminal"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="sh"><code><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">ssh-keygen</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">-lf</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">~/.ssh/id_ed25519.pub</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">ssh-keygen</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">-p</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">-f</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">~/.ssh/id_ed25519</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">ssh-keygen</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">-y</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">-f</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">~/.ssh/id_ed25519</span><span style="--0:#CAD3F5"> </span><span style="--0:#8BD5CA">|</span><span style="--0:#CAD3F5"> </span><span style="--0:#8AADF4;--0fs:italic">ssh-keygen</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">-lf</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">-</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="ssh-keygen -lf ~/.ssh/id_ed25519.pubssh-keygen -p -f ~/.ssh/id_ed25519ssh-keygen -y -f ~/.ssh/id_ed25519 | ssh-keygen -lf -"><div></div></button></div></figure></div>
+<p>两次指纹相同。这也解释了“免密登录”：省掉的往往只是远端账号密码，本地私钥仍可以有口令，由 <code>ssh-agent</code> 代为签名。</p>
+<p>泄露场景里，这个区分决定处理方式。别人复制了私钥、也知道旧口令，你在自己的副本上执行 <code>ssh-keygen -p</code>，改不到他手里那份。正确的处理是生成新钥匙、部署新公钥、撤销旧公钥。<a href="https://man.openbsd.org/ssh-keygen" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">ssh-keygen 手册</a></p>
+<h2 id="登录签名覆盖了哪些字节">登录签名覆盖了哪些字节？</h2>
+<p>主机确认可信之后，才轮到用户认证。假设我的公钥已在 <code>lin</code> 的 <code>authorized_keys</code>，客户端要签的内容是：</p>
+<div class="expressive-code"><figure class="frame"><figcaption class="header"></figcaption><pre data-language="text"><code><div class="ec-line"><div class="code"><span style="--0:#cad3f5">string   session_id</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#cad3f5">byte     50                  # SSH_MSG_USERAUTH_REQUEST</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#cad3f5">string   lin</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#cad3f5">string   ssh-connection</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#cad3f5">string   publickey</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#cad3f5">boolean  TRUE                # 这次请求带签名</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#cad3f5">string   ssh-ed25519</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#cad3f5">string   公钥 blob</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="string   session_idbyte     50                  # SSH_MSG_USERAUTH_REQUESTstring   linstring   ssh-connectionstring   publickeyboolean  TRUE                # 这次请求带签名string   ssh-ed25519string   公钥 blob"><div></div></button></div></figure></div>
+<p><code>session_id</code> 是密钥交换的结果：首轮 KEX 的 exchange hash <code>H</code>。它由双方的随机数、算法协商结果等算出，每条连接不同。客户端把以上字段按 SSH 的编码规则拼起来，用自己的私钥签；服务器拿 <code>authorized_keys</code> 里的公钥验。</p>
+<p>签名因此和这条连接绑死：</p>
+<ul>
+<li>
+<p>断开重连，<code>session_id</code> 变，旧签名作废；</p>
+</li>
+<li>
+<p>用户名从 <code>lin</code> 改成 <code>root</code>，签名字段变，验不过；</p>
+</li>
+<li>
+<p>服务名从 <code>ssh-connection</code> 改成别的，同样验不过。</p>
+</li>
+</ul>
+<p>SSH 公钥认证不需要服务器另发随机数：会话标识本身就是一次性的，把旧签名搬到新连接没有意义。</p>
+<p>客户端可以先问服务器“这把钥匙认吗”，也可以直接提交签过名的请求。前一种问法能省掉一次无用的签名，硬件密钥尤其需要，省一次触摸。服务器随后做两个独立判断：这把公钥是否在 <code>authorized_keys</code> 中获准登录这个账号；签名是否匹配当前连接。前者是授权，后者是身份证明。签名有效但公钥不在文件里，仍然拒绝。<code>authorized_keys</code> 行首的选项（<code>command=</code>、<code>from=</code>、<code>restrict</code>）进一步限定这把钥匙能做什么。</p>
+<p>认证完成后，终端和文件传输由密钥交换协商出的对称密钥保护，例如 AES-GCM 或 ChaCha20-Poly1305；用户认证本身也在加密通道里。<a href="https://www.rfc-editor.org/rfc/rfc4252#section-7" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">RFC 4252 §7</a></p>
+<p>同一个“签名只对某件事有效”的问题，在其他协议里有不同写法：</p>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>签什么</th>
+<th>验证者还要检查</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SSH 公钥登录</td>
+<td>会话标识和上面那串认证字段</td>
+<td>当前连接、目标账号、授权公钥</td>
+</tr>
+<tr>
+<td>WebAuthn / Passkey</td>
+<td>认证器数据 + <code>SHA-256(clientDataJSON)</code></td>
+<td>challenge、origin、操作类型、RP ID 哈希和标志位</td>
+</tr>
+<tr>
+<td>以太坊钱包登录（SIWE）</td>
+<td>含域名、地址、URI、链 ID、nonce、签发时间的声明</td>
+<td>域名、nonce 是否由自己签发且未用过，成功后消费它</td>
+</tr>
+</tbody>
+</table>
+<p>钱包签名有效，网站若反复接受同一张旧票，重放仍然成立。防重放既靠签名覆盖哪些字节，也靠验证者记得检查它们。<a href="https://www.w3.org/TR/webauthn-3/" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">WebAuthn</a> · <a href="https://eips.ethereum.org/EIPS/eip-4361" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">EIP-4361</a></p>
+<h3 id="服务器凭什么验签">服务器凭什么验签？</h3>
+<p>RSA 私钥像一包咬合的零件。经典双素数 PKCS #1 结构里，除版本号外有八个整数：模数 <code>N</code>、公钥指数 <code>e</code>、私钥指数 <code>d</code>、两个质数 <code>p</code> 和 <code>q</code>，以及三个加速参数。知道 <code>p</code>、<code>q</code> 乘出 <code>N</code> 很容易；面对妥善生成的大模数，从 <code>N</code> 找回因子困难。</p>
+<p>签名先按规定哈希并编码消息，把结果当作整数 <code>m</code>，核心只有两行：</p>
+<div class="expressive-code"><figure class="frame"><figcaption class="header"></figcaption><pre data-language="text"><code><div class="ec-line"><div class="code"><span style="--0:#cad3f5">签名：s = mᵈ mod N</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#cad3f5">验签：v = sᵉ mod N</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="签名：s = mᵈ mod N验签：v = sᵉ mod N"><div></div></button></div></figure></div>
+<p>验签方还要检查 <code>v</code> 的编码是否与这条消息匹配。SSH 的 RSA-SHA2 使用 PKCS #1 v1.5 编码；把裸哈希直接套进上面两行，会把编码与校验规则一起丢掉。<a href="https://www.rfc-editor.org/rfc/rfc8017" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">RFC 8017</a> · <a href="https://www.rfc-editor.org/rfc/rfc8332" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">RFC 8332</a></p>
+<p>Ed25519 换了一套数学。私钥从一个 32 字节种子开始。SHA-512 展开后，前 32 字节钳位成标量 <code>a</code>，后 32 字节留作签名用的秘密前缀。公钥是曲线点 <code>A = aB</code>，<code>B</code> 是公开基点。</p>
+<p>签消息 <code>M</code> 时，签名方用前缀和 <code>M</code> 导出 <code>r</code>，算出 <code>R = rB</code>，把 <code>R</code>、<code>A</code>、<code>M</code> 一起哈希成 <code>h</code>，输出点 <code>R</code> 和数 <code>S = (r + h·a) mod L</code>，<code>L</code> 是基点的阶。验签方只需检查：</p>
+<div class="expressive-code"><figure class="frame"><figcaption class="header"></figcaption><pre data-language="text"><code><div class="ec-line"><div class="code"><span style="--0:#cad3f5">SB = (r + h·a)B = R + hA</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="SB = (r + h·a)B = R + hA"><div></div></button></div></figure></div>
+<p>等式右边只用到公开量。实际实现还要校验点编码、标量范围和余因子。<a href="https://www.rfc-editor.org/rfc/rfc8032#section-5.1" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">RFC 8032 §5.1</a></p>
+<table>
+<thead>
+<tr>
+<th>开发者关心的事</th>
+<th>Ed25519</th>
+<th>RSA，以 3072 位为例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>裸公钥与签名大小</td>
+<td>公钥 32 字节，签名 64 字节</td>
+<td>模数 384 字节，签名也是 384 字节</td>
+</tr>
+<tr>
+<td>签名与验签</td>
+<td>两边都适合日常登录</td>
+<td>私钥签名较重；常用小公钥指数让验签很快</td>
+</tr>
+<tr>
+<td>安全依据</td>
+<td>椭圆曲线离散对数，设计目标约 128 位</td>
+<td>大整数分解；3072 位常按约 128 位安全强度选型</td>
+</tr>
+</tbody>
+</table>
+<p>旧公钥文件里写着 <code>ssh-rsa</code>，不必急着删。它也可以是公钥的格式名；同一把 RSA 钥匙可以协商用 SHA-256 或 SHA-512 签名。停用 SHA-1 签名算法和淘汰这把钥匙是两件可独立操作的事。<a href="https://www.openssh.com/txt/release-8.8" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">OpenSSH 8.8 发布说明</a></p>
+<h2 id="重装之后怎样恢复登录">重装之后，怎样恢复登录？</h2>
+<p>用户认证这边简单：把备份的 <code>authorized_keys</code> 放回去，权限设对。</p>
+<div class="expressive-code"><figure class="frame is-terminal"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="sh"><code><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">chmod</span><span style="--0:#CAD3F5"> </span><span style="--0:#F5A97F">700</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">~/.ssh</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">chmod</span><span style="--0:#CAD3F5"> </span><span style="--0:#F5A97F">600</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">~/.ssh/authorized_keys</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="chmod 700 ~/.sshchmod 600 ~/.ssh/authorized_keys"><div></div></button></div></figure></div>
+<p>主机密钥有两条路：</p>
+<ol>
+<li>
+<p>重装前备份了 <code>/etc/ssh/ssh_host_*</code> 并在重装后原样恢复。客户端看到的公钥没变，<code>known_hosts</code> 不用动。代价是备份文件一旦泄露，别人可以冒充这台主机。</p>
+</li>
+<li>
+<p>让服务器生成新主机密钥，客户端核对指纹后删掉旧记录，按上一节的步骤重连。</p>
+</li>
+</ol>
+<p>平时轮换用户钥匙也走同一套核对流程。假设远端是你管理的 Linux 主机，账号是 <code>lin</code>。保留已登录的旧会话，在本机生成一把独立命名的新钥匙；同名文件已存在时换个名字。</p>
+<div class="expressive-code"><figure class="frame is-terminal"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="sh"><code><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">ssh-keygen</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">-t</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">ed25519</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">-f</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">~/.ssh/id_ed25519_blog</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">-C</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"lin@laptop"</span></div></div><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">ssh-copy-id</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">-i</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">~/.ssh/id_ed25519_blog.pub</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">lin@server.example</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519_blog -C &quot;lin@laptop&quot;ssh-copy-id -i ~/.ssh/id_ed25519_blog.pub lin@server.example"><div></div></button></div></figure></div>
+<p>Windows PowerShell 可直接调用 OpenSSH 客户端；远端用 <code>tr</code> 处理管道可能引入的回车：</p>
+<div class="expressive-code"><figure class="frame is-terminal"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="powershell"><code><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">ssh</span><span style="--0:#8BD5CA">-</span><span style="--0:#CAD3F5">keygen </span><span style="--0:#8BD5CA">-</span><span style="--0:#CAD3F5">t ed25519 </span><span style="--0:#8BD5CA">-f</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"</span><span style="--0:#CAD3F5">$</span><span style="--0:#A6DA95">HOME/.ssh/id_ed25519_blog"</span><span style="--0:#CAD3F5"> </span><span style="--0:#8BD5CA">-</span><span style="--0:#CAD3F5">C </span><span style="--0:#A6DA95">"lin@laptop"</span></div></div><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">Get-Content</span><span style="--0:#CAD3F5"> </span><span style="--0:#8BD5CA">-</span><span style="--0:#CAD3F5">Raw </span><span style="--0:#A6DA95">"</span><span style="--0:#CAD3F5">$</span><span style="--0:#A6DA95">HOME/.ssh/id_ed25519_blog.pub"</span><span style="--0:#CAD3F5"> </span><span style="--0:#8BD5CA">|</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#CAD3F5">  </span></span><span style="--0:#CAD3F5">ssh lin@server.example </span><span style="--0:#A6DA95">'umask 077 &amp;&amp; mkdir -p ~/.ssh &amp;&amp; { printf "\n"; tr -d "\r"; } &gt;&gt; ~/.ssh/authorized_keys'</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="ssh-keygen -t ed25519 -f &quot;$HOME/.ssh/id_ed25519_blog&quot; -C &quot;lin@laptop&quot;Get-Content -Raw &quot;$HOME/.ssh/id_ed25519_blog.pub&quot; |  ssh lin@server.example &#x27;umask 077 &amp;&amp; mkdir -p ~/.ssh &amp;&amp; { printf &quot;\n&quot;; tr -d &quot;\r&quot;; } >> ~/.ssh/authorized_keys&#x27;"><div></div></button></div></figure></div>
+<p>另开一个终端测试。指定新钥匙、禁用连接复用、只尝试公钥认证：</p>
+<div class="expressive-code"><figure class="frame is-terminal"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="sh"><code><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">ssh</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">-v</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">-S</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">none</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">-o</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">IdentitiesOnly=yes</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">-o</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">PreferredAuthentications=publickey</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">-i</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">~/.ssh/id_ed25519_blog</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">lin@server.example</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="ssh -v -S none -o IdentitiesOnly=yes -o PreferredAuthentications=publickey -i ~/.ssh/id_ed25519_blog lin@server.example"><div></div></button></div></figure></div>
+<p><code>-S none</code> 避免复用已有连接，否则一次“成功登录”可能根本没走认证。在 <code>-v</code> 输出里核对被接受的钥匙指纹；<code>ssh-keygen -lf ~/.ssh/id_ed25519_blog.pub</code> 给出预期值。确认新会话正常，再从 <code>authorized_keys</code> 删除旧公钥，保留其他设备和同事的条目。</p>
+<h2 id="ssh-推上去的提交为什么没有-verified">SSH 推上去的提交，为什么没有 Verified？</h2>
+<p><code>git push</code> 的 SSH 认证只回答“谁有权推这批对象”。一次推送可以带上几十个人的提交，服务器确认你有推送权限，无法据此断言每个对象都由你签名。提交对象自己的签名回答另一个问题：“这条提交由哪把密钥签的”。GitHub 分别验证这两件事。</p>
+<p>Git 支持 SSH 和 OpenPGP 签名。下面走一遍 OpenPGP：</p>
+<div class="expressive-code"><figure class="frame is-terminal"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="sh"><code><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">gpg</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--full-generate-key</span></div></div><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">gpg</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--list-secret-keys</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--keyid-format=long</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--with-fingerprint</span></div></div><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">gpg</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--armor</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--export</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">YOUR_FINGERPRINT</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="gpg --full-generate-keygpg --list-secret-keys --keyid-format=long --with-fingerprintgpg --armor --export YOUR_FINGERPRINT"><div></div></button></div></figure></div>
+<p>生成时选择支持签名的 ECC 选项（例如 ECC sign and encrypt、Curve 25519），填写已在 GitHub 验证的邮箱。想隐藏私人地址，可以用账号设置里的 <code>ID+username@users.noreply.github.com</code>。把导出的整段公钥加到 <strong>Settings → SSH and GPG keys → New GPG key</strong>，然后进入目标仓库设置签名身份：</p>
+<div class="expressive-code"><figure class="frame is-terminal"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="sh"><code><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">git</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">config</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">user.email</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"YOUR_VERIFIED_EMAIL"</span></div></div><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">git</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">config</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">gpg.format</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">openpgp</span></div></div><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">git</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">config</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">user.signingkey</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">YOUR_FINGERPRINT</span></div></div><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">git</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">config</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">commit.gpgsign</span><span style="--0:#CAD3F5"> </span><span style="--0:#F5A97F">true</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="git config user.email &quot;YOUR_VERIFIED_EMAIL&quot;git config gpg.format openpgpgit config user.signingkey YOUR_FINGERPRINTgit config commit.gpgsign true"><div></div></button></div></figure></div>
+<p>这里用仓库级配置，个人项目和工作项目可以各用各的身份。提交并验证：</p>
+<div class="expressive-code"><figure class="frame is-terminal"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="sh"><code><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">git</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">var</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">GIT_COMMITTER_IDENT</span></div></div><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">git</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">commit</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">-S</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">-m</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"记录这次改动"</span></div></div><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">git</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">verify-commit</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">HEAD</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="git var GIT_COMMITTER_IDENTgit commit -S -m &quot;记录这次改动&quot;git verify-commit HEAD"><div></div></button></div></figure></div>
+<p>本地验过、推上去却没亮，先核对三处是否对得上同一个地址：这条提交的 committer 邮箱、GPG 密钥身份里的邮箱、GitHub 账号已验证的邮箱。cherry-pick 别人的提交时，committer 会变成执行者，作者和提交者可能不是同一个人。<a href="https://docs.github.com/en/authentication/troubleshooting-commit-signature-verification/using-a-verified-email-address-in-your-gpg-key" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">GitHub 的邮箱匹配规则</a> · <a href="https://docs.github.com/en/authentication/managing-commit-signature-verification/telling-git-about-your-signing-key" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">Git 签名密钥配置</a></p>
+<p>签名跟着提交对象走。验证通过只表示被签内容和签名身份符合规则；代码写得对不对，仍然得看 review。</p>
+<h2 id="一把主钥为什么有两个私钥文件">一把主钥，为什么有两个私钥文件？</h2>
+<p><code>gpg --full-generate-key</code> 选 ECC 时，GPG 会生成 Ed25519 主钥和 cv25519 子钥，放进同一份证书。导出的公钥是一块，本机 <code>private-keys-v1.d/</code> 里却有两份 <code>&lt;keygrip&gt;.key</code>。</p>
+<div class="expressive-code"><figure class="frame is-terminal"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="sh"><code><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">gpg</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--list-secret-keys</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--with-subkey-fingerprint</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--with-keygrip</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">YOUR_FINGERPRINT</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="gpg --list-secret-keys --with-subkey-fingerprint --with-keygrip YOUR_FINGERPRINT"><div></div></button></div></figure></div>
+<table>
+<thead>
+<tr>
+<th>记录</th>
+<th>用途</th>
+<th>对应文件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sec ed25519 [SC]</code></td>
+<td>主钥，签名并认证子钥</td>
+<td>该行下的 keygrip</td>
+</tr>
+<tr>
+<td><code>ssb cv25519 [E]</code></td>
+<td>加密子钥</td>
+<td>自己的 keygrip，另一份文件</td>
+</tr>
+</tbody>
+</table>
+<p>导出公钥后可以直接看包结构：</p>
+<div class="expressive-code"><figure class="frame is-terminal"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="sh"><code><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">gpg</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--output</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">public-key.pgp</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--export</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">YOUR_FINGERPRINT</span></div></div><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">gpg</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--list-packets</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">public-key.pgp</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="gpg --output public-key.pgp --export YOUR_FINGERPRINTgpg --list-packets public-key.pgp"><div></div></button></div></figure></div>
+<p>里面依次是主钥、用户 ID、自签名、子钥和绑定签名。绑定签名是主钥对子钥的授权：它说明“这把子钥属于我”。它不说明“这把主钥属于谁”；后者仍要靠指纹、面对面核对或平台账号绑定。</p>
+<p>OpenPGP 的字节布局和 SSH 完全不同。常见导出以 <code>mQIN</code> 开头，解出来是 <code>99 02 0d</code>：旧格式公钥包的包头，包体 525 字节。读完这四个字符，还没碰到算法字段。<a href="https://www.rfc-editor.org/rfc/rfc9580.html#section-4.2" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">OpenPGP 包头</a></p>
+<p>备份要带上子钥，输出位置换成自己控制的加密存储；这个文件含私钥材料：</p>
+<div class="expressive-code"><figure class="frame is-terminal"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="sh"><code><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">gpg</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--armor</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--output</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"PRIVATE_BACKUP_PATH.asc"</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--export-secret-keys</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">YOUR_FINGERPRINT</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="gpg --armor --output &quot;PRIVATE_BACKUP_PATH.asc&quot; --export-secret-keys YOUR_FINGERPRINT"><div></div></button></div></figure></div>
+<p>恢复时换一个空的 GnuPG 主目录验证，避免原钥匙串里已有的私钥让不完整的备份显得可用：</p>
+<div class="expressive-code"><figure class="frame is-terminal"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="sh"><code><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">gpg</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--homedir</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"EMPTY_PRIVATE_DIR"</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--import</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"PRIVATE_BACKUP_PATH.asc"</span></div></div><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">gpg</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--homedir</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"EMPTY_PRIVATE_DIR"</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--list-secret-keys</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--with-subkey-fingerprint</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="gpg --homedir &quot;EMPTY_PRIVATE_DIR&quot; --import &quot;PRIVATE_BACKUP_PATH.asc&quot;gpg --homedir &quot;EMPTY_PRIVATE_DIR&quot; --list-secret-keys --with-subkey-fingerprint"><div></div></button></div></figure></div>
+<p>两条指纹都对上后，在这个目录里签一份测试文件、解开一份旧密文，分别用到主钥和子钥。硬件令牌里的不可导出私钥无法靠这份备份恢复，得另做安排。<a href="https://www.gnupg.org/documentation/manuals/gnupg/Operational-GPG-Commands.html" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">GnuPG 手册</a></p>
+<h2 id="两种信任四个问题">两种信任，四个问题</h2>
+<table>
+<thead>
+<tr>
+<th>机制</th>
+<th>它回答的问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>known_hosts</code></td>
+<td>这台服务器是不是我以为的那台？</td>
+</tr>
+<tr>
+<td><code>authorized_keys</code></td>
+<td>这把用户公钥能不能登录这个账号？</td>
+</tr>
+<tr>
+<td>登录签名</td>
+<td>对方是否持有私钥，且签的是当前这条连接？</td>
+</tr>
+<tr>
+<td>提交签名与 Verified</td>
+<td>这条提交由哪把密钥签的，密钥是否绑定到该账号？</td>
+</tr>
+</tbody>
+</table>
+<p>验签只回答“这串字节是否由对应私钥产生”。它不回答该信哪把公钥，也不回答签名覆盖的究竟是不是你要的那件事。重装服务器把两件事同时摆了出来：公钥还在，但客户端记住的是另一把主机公钥。</p>
+</div><ul class="post-tags tw:flex tw:flex-wrap tw:gap-2 tw:p-0 tw:list-none" aria-label="文章标签"><li><a href="/tags/t-97f9bf19fa5b/">SSH</a></li><li><a href="/tags/t-7262b8d55d67/">密码学</a></li><li><a href="/tags/t-eb1483199886/">Git</a></li><li><a href="/tags/t-2ea1b0a7fcf2/">AI生成内容</a></li></ul><nav class="paginav" aria-label="文章导航"><a class="prev" href="/posts/p-3b127b35e0e3/" rel="prev"><span class="paginav-label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>上一篇</span><span class="paginav-title">同一张偏好表，为什么有两种稳定配对？</span></a><a class="next" href="/posts/p-babbe3d9193c/" rel="next"><span class="paginav-label">下一篇<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></span><span class="paginav-title">一万名玩家抽完一百次，还有多少人没见过 SSR？</span></a></nav></div></div></article></main></div><footer class="site-footer"><div class="footer-line">© 2026 <a href="/">Lurkerlin&#39;s Blog</a><span> · Powered by Astro</span></div></footer><div id="search-root"></div><script type="module" src="/_astro/SearchLauncher.astro_astro_type_script_index_0_lang.BuDRcZEr.js"></script></div><button type="button" id="top-link" class="top-link" aria-label="回到顶部" title="回到顶部"><svg class="top-link-ring" viewBox="0 0 44 44" fill="none" stroke-width="2" aria-hidden="true"><circle cx="22" cy="22" r="20" stroke="var(--line)"></circle><circle cx="22" cy="22" r="20" pathLength="1" transform="rotate(-90 22 22)" stroke="var(--accent)" stroke-linecap="round" stroke-dasharray="1" stroke-dashoffset="var(--remaining, 1)"></circle></svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"></path><path d="m5 12 7-7 7 7"></path></svg></button></body></html>

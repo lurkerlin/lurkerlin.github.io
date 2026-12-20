@@ -1,0 +1,1 @@
+import"./button.DiS1_5_4.js";import{t as e}from"./jsx-runtime.DeJmsdMv.js";var t=e();function n({className:e,...n}){return(0,t.jsx)(`input`,{...n,className:e?`ui-input ${e}`:`ui-input`})}export{n as t};

@@ -1,0 +1,196 @@
+<!DOCTYPE html><html lang="zh-CN" data-avatar-mode="garden" data-overlayscrollbars-initialize><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="webfont" rel="stylesheet" href="https://npm.elemecdn.com/lxgw-wenkai-screen-webfont@1.7.0/lxgwwenkaiscreen.css" media="print"><noscript><link rel="stylesheet" href="https://npm.elemecdn.com/lxgw-wenkai-screen-webfont@1.7.0/lxgwwenkaiscreen.css"></noscript><meta name="robots" content="index, follow"><meta name="description" content="418 行核心的 Pi 与约 8 万行 Rust 的 OMP，对同一个问题给出了相反的回答：harness 该做多厚。Hashline 编辑格式的实验显示，同一模型在 React 任务上的成功率可以从 6.7% 变成 68.3%。"><meta name="keywords" content="技术, AI, AI生成内容"><meta name="author" content="Lurkerlin"><meta name="theme-color" content="#f6efdf"><meta name="msapplication-TileColor" content="#f6efdf"><link rel="canonical" href="https://lurkerlin.com/posts/p-f878a8ccd32a/"><link rel="icon" href="/favicon.ico"><link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="alternate" type="application/rss+xml" href="/rss.xml"><link rel="search" type="application/json" href="/index.json"><title>模型是护城河，harness 是桥梁：Pi 与 OMP 的两种答案 | Lurkerlin&#39;s Blog</title><meta property="og:url" content="https://lurkerlin.com/posts/p-f878a8ccd32a/"><meta property="og:site_name" content="Lurkerlin's Blog"><meta property="og:title" content="模型是护城河，harness 是桥梁：Pi 与 OMP 的两种答案"><meta property="og:description" content="418 行核心的 Pi 与约 8 万行 Rust 的 OMP，对同一个问题给出了相反的回答：harness 该做多厚。Hashline 编辑格式的实验显示，同一模型在 React 任务上的成功率可以从 6.7% 变成 68.3%。"><meta property="og:locale" content="zh_CN"><meta property="og:type" content="article"><meta property="og:image" content="https://lurkerlin.com/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Lurkerlin's Blog — Ciallo～(∠・ω< )⌒★"><meta property="article:section" content="posts"><meta property="article:published_time" content="2026-11-17T16:51:15.000Z"><meta property="article:modified_time" content="2026-11-17T17:22:04.000Z"><meta property="article:tag" content="技术"><meta property="article:tag" content="AI"><meta property="article:tag" content="AI生成内容"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="模型是护城河，harness 是桥梁：Pi 与 OMP 的两种答案"><meta name="twitter:description" content="418 行核心的 Pi 与约 8 万行 Rust 的 OMP，对同一个问题给出了相反的回答：harness 该做多厚。Hashline 编辑格式的实验显示，同一模型在 React 任务上的成功率可以从 6.7% 变成 68.3%。"><meta name="twitter:image" content="https://lurkerlin.com/og.png"><meta name="twitter:image:alt" content="Lurkerlin's Blog — Ciallo～(∠・ω< )⌒★"><meta name="referrer" content="no-referrer-when-downgrade"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"模型是护城河，harness 是桥梁：Pi 与 OMP 的两种答案","name":"模型是护城河，harness 是桥梁：Pi 与 OMP 的两种答案","description":"418 行核心的 Pi 与约 8 万行 Rust 的 OMP，对同一个问题给出了相反的回答：harness 该做多厚。Hashline 编辑格式的实验显示，同一模型在 React 任务上的成功率可以从 6.7% 变成 68.3%。","keywords":["技术","AI","AI生成内容"],"wordCount":1975,"inLanguage":"zh-CN","image":["https://lurkerlin.com/og.png"],"datePublished":"2026-11-17T16:51:15.000Z","dateModified":"2026-11-17T17:22:04.000Z","author":{"@type":"Person","name":"Lurkerlin"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://lurkerlin.com/posts/p-f878a8ccd32a/"},"publisher":{"@type":"Organization","name":"Lurkerlin's Blog","logo":{"@type":"ImageObject","url":"https://lurkerlin.com/apple-touch-icon.png","width":180,"height":180}}}</script><script>(function(){const portraitStorageKey = "avatar-garden";
+const storedPortraits = {"garden":"garden","classic":"classic","crayon":"crayon","on":"garden","off":"classic"};
+
+  try {
+    const stored = localStorage.getItem(portraitStorageKey);
+    if (stored && Object.hasOwn(storedPortraits, stored)) {
+      document.documentElement.dataset.avatarMode = storedPortraits[stored];
+    }
+  } catch {
+    /* The switch still works when storage is blocked. */
+  }
+})();</script><script type="module" src="/_astro/AvatarGarden.astro_astro_type_script_index_0_lang.DXkhlzYH.js"></script><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/_astro/ClientRouter.astro_astro_type_script_index_0_lang.RRVCOuch.js"></script><script>
+      // Storage can throw (private mode, blocked cookies, embedded contexts).
+      // The theme still has to resolve before first paint, or the header renders
+      // both the sun and the moon.
+      let storedTheme = null;
+      try {
+        storedTheme = localStorage.getItem("theme");
+      } catch {
+        /* fall back to the OS preference */
+      }
+      const preferredTheme = window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+      document.documentElement.dataset.theme =
+        storedTheme === "light" || storedTheme === "dark" ? storedTheme : preferredTheme;
+
+      // The command palette shows ⌘K on Apple platforms and Ctrl K elsewhere.
+      const platform =
+        navigator.userAgentData?.platform || navigator.platform || navigator.userAgent;
+      document.documentElement.dataset.os = /mac|iphone|ipad|ipod/i.test(platform)
+        ? "mac"
+        : "other";
+    </script><script type="module" src="/_astro/DocumentLayout.astro_astro_type_script_index_0_lang.g69bo84c.js"></script><script type="module">var e=document.getElementById(`webfont`);if(e){let t=()=>{e.media=`all`};e.sheet?t():e.addEventListener(`load`,t,{once:!0})}</script><style>@keyframes astroFadeInOut{0%{opacity:1}to{opacity:0}}@keyframes astroFadeIn{0%{opacity:0;mix-blend-mode:plus-lighter}to{opacity:1;mix-blend-mode:plus-lighter}}@keyframes astroFadeOut{0%{opacity:1;mix-blend-mode:plus-lighter}to{opacity:0;mix-blend-mode:plus-lighter}}@keyframes astroSlideFromRight{0%{transform:translate(100%)}}@keyframes astroSlideFromLeft{0%{transform:translate(-100%)}}@keyframes astroSlideToRight{to{transform:translate(100%)}}@keyframes astroSlideToLeft{to{transform:translate(-100%)}}@media (prefers-reduced-motion){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*),[data-astro-transition-scope]{animation:none!important}}
+</style><link rel="stylesheet" href="/_astro/DocumentLayout.DCQH24OR.css"><script type="module" src="/_astro/page.Bx2KSkeL.js"></script><style>[data-astro-transition-scope="astro-vvmeq654-1"] { view-transition-name: site-content; }@layer astro { ::view-transition-old(site-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(site-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(site-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(site-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-vvmeq654-1"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-vvmeq654-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-vvmeq654-1"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-vvmeq654-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-vvmeq654-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-vvmeq654-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-vvmeq654-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-vvmeq654-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style></head><body data-overlayscrollbars-initialize><div class="site-shell"><a class="skip-link" href="#main-content" data-astro-reload>跳到正文</a><header class="site-header"><nav class="nav-wrap" aria-label="主导航"><div class="logo"><a class="brand" href="/"><img src="/apple-touch-icon.png" alt="" width="36" height="36"><span>Shell - 壳</span></a></div><div class="nav-right"><div id="site-navigation" class="nav-links" aria-label="站点导航"><div class="nav-drawer-head"><span class="nav-drawer-label">导航</span><button class="icon-button nav-close" type="button" aria-label="关闭导航" data-nav-close><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div><a href="/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 12 3l9 6.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>首页</span></a><a href="/posts/" aria-current="location"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H4z"/><path d="M20 4h-6a3 3 0 0 0-3 3v13a2.5 2.5 0 0 1 2.5-2.5H20z"/></svg><span>手记</span></a><a href="/timeline/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/><path d="M10 12h4"/></svg><span>时间轴</span></a><a href="/labs/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6.5L4.6 18A2 2 0 0 0 6.3 21h11.4a2 2 0 0 0 1.7-3L14 9.5V3"/><path d="M7 15h10"/></svg><span>玩意</span></a><a href="/gallery/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg><span>画廊</span></a><a href="/prompts/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 5 4h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0ZM5 13v7h14v-7M10 20v-5h4v5M9 10l1-6m5 6-1-6"/></svg><span>小卖部</span></a><a href="/about/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>关于</span></a></div><div class="nav-tools"><button type="button" class="search-trigger" data-search-open aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K" aria-label="打开搜索"><svg class="search-trigger-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="search-trigger-label">搜索</span><kbd class="kbd" aria-hidden="true"><span class="kbd-mac">⌘K</span><span class="kbd-other">Ctrl K</span></kbd></button><button id="theme-toggle" class="icon-button theme-toggle" type="button" aria-label="切换为深色主题"><span class="theme-icon" aria-hidden="true"><svg id="sun" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg><svg id="moon" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path></svg></span></button></div></div><button id="menu-toggle" class="icon-button menu-toggle" type="button" aria-label="展开导航" aria-controls="site-navigation" aria-expanded="false" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></button></nav><div class="nav-scrim" data-nav-scrim aria-hidden="true"></div></header><div data-astro-transition-scope="astro-vvmeq654-1" class="site-content"><main id="main-content" tabindex="-1" class="main page-main article-main"><article class="post"><a class="tw:inline-flex tw:items-center tw:gap-1.5 tw:mb-4 tw:text-muted tw:text-md tw:no-underline tw:hover:text-accent" href="/posts/" data-back="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>手记</a><header class="post-header"><h1>模型是护城河，harness 是桥梁：<span class="post-title-tail">Pi 与 OMP 的两种答案</span></h1><p class="tw:m-0 tw:flex tw:flex-wrap tw:gap-y-1 tw:gap-x-1.5 tw:text-sm tw:text-muted"><time datetime="2026-11-17T16:51:15.000Z">2026年11月18日</time> <span> · 5 分钟</span> <span> · 1975 字</span> <span> · Lurkerlin</span></p></header><div class="article-layout"><aside class="toc-rail tw:min-w-0 tw:col-start-2 tw:row-start-1 tw:self-stretch"><details class="toc-panel" open><summary class="toc-label" accesskey="c" title="(Alt + C)">目录</summary><nav aria-label="文章目录"><ol class="toc-list"><li class="toc-item toc-level-2"><a data-toc-link href="#pi把框架做薄">Pi：把框架做薄</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#omp把常用能力搬进框架">OMP：把常用能力搬进框架</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#hashline编辑格式比工具数量更重要">Hashline：编辑格式比工具数量更重要</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#两笔不同的账">两笔不同的账</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#和-claude-code-比">和 Claude Code 比</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#我的判断">我的判断</a></li></ol></nav></details></aside><div class="article-column tw:min-w-0 tw:col-start-1 tw:row-start-1"><details class="toc-mobile"><summary><span>本文目录</span><span class="tw:text-muted tw:text-xs tw:font-normal">6 节</span></summary><nav aria-label="文章目录"><ol class="toc-list"><li class="toc-item toc-level-2"><a data-toc-link href="#pi把框架做薄">Pi：把框架做薄</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#omp把常用能力搬进框架">OMP：把常用能力搬进框架</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#hashline编辑格式比工具数量更重要">Hashline：编辑格式比工具数量更重要</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#两笔不同的账">两笔不同的账</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#和-claude-code-比">和 Claude Code 比</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#我的判断">我的判断</a></li></ol></nav></details><div class="post-content" data-pagefind-body><h1 id="模型是护城河harness-是桥梁pi-与-omp-的两种答案">模型是护城河，harness 是桥梁：Pi 与 OMP 的两种答案</h1>
+<p>三个数字放在一起，能说明这轮终端 agent 讨论的焦点。</p>
+<p>第一个是 418。Pi（pi-coding-agent）的核心 agent 循环只有 418 行 TypeScript，系统提示加工具定义不到 1000 token，默认工具只有 read、write、edit、bash 四个。</p>
+<p>第二个是 8 万。OMP（Oh My Pi）是 Pi 的 fork，把 ripgrep、glob、搜索这些重操作重写成 Rust 原生实现，底层约 8 万行；内置 31 个工具，还带 LSP、DAP、子 agent 与按角色分配模型的路由。</p>
+<p>第三个是 6.7% 到 68.3%。同一组 React 任务、同一个模型，只把文件编辑的输出格式从「重写原文」换成「引用行签名」，成功率相差十倍。</p>
+<p>前两个数字是两种产品哲学，第三个数字说明这种哲学不是口味问题：harness 的设计会实打实地改变模型的表现。</p>
+<h2 id="pi把框架做薄">Pi：把框架做薄</h2>
+<p>Pi 的起点是对主流工具的不满。Mario Zechner（libGDX 的作者）写过，Claude Code 已经变成一艘宇宙飞船，80% 的功能他用不上，而系统提示和工具定义每次发布都在变，把工作流弄坏。于是 Pi 的原则变成一句很硬的话：不需要的东西就不造。</p>
+<p>这套极简依赖一个假设：前沿模型经过大量 RL 训练，本身就知道什么是编码代理，harness 不需要反复教它。Pi 只保留最小可用的工具集，把省下来的 token 与注意力留给任务本身。</p>
+<p>能力并没有消失，只是换了位置：</p>
+<ul>
+<li><strong>Extensions</strong>：TypeScript 模块，可以访问工具、命令、快捷键、事件和完整 TUI；</li>
+<li><strong>Skills</strong>：按需加载的能力包，指令加工具；</li>
+<li><strong>Prompt Templates</strong>：用 <code>/name</code> 展开的可复用提示；</li>
+<li><strong>Pi Packages</strong>：通过 npm 或 git 分发扩展，官方给了 50 多个例子，从子代理到权限门控到沙箱。</li>
+</ul>
+<p>底层则分成四层，自底向上零依赖：<code>pi-ai</code> 把 OpenAI Completions、OpenAI Responses、Anthropic Messages、Google Generative AI 四种协议归一成统一事件流，支持 15 个以上 provider 和 300 多个模型，还能在会话中切换模型并携带上下文；<code>pi-agent-core</code> 是那 418 行的双循环，没有最大步数限制，模型、工具、系统提示可以运行时替换，用户能在工具执行期间发「转向消息」，代理完成当前工具后立即响应；<code>pi-coding-agent</code> 是终端应用，提供交互、<code>-p</code> 打印、JSON 事件流、RPC 和 SDK 几种用法。</p>
+<p>极简的代价很明确：没有内置子 agent，没有 Plan Mode，没有权限确认流程。这些都要自己装。</p>
+<h2 id="omp把常用能力搬进框架">OMP：把常用能力搬进框架</h2>
+<p>OMP 由 Can Bölük 开发，是 Pi 的官方 fork。名字致敬 Oh My Zsh，思路也类似：内核保持轻，外面套一套默认可用、可再配置的体验。</p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Pi</th>
+<th>OMP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>核心</td>
+<td>418 行 TypeScript</td>
+<td>约 8 万行 Rust</td>
+</tr>
+<tr>
+<td>内置工具</td>
+<td>4 个</td>
+<td>31 个</td>
+</tr>
+<tr>
+<td>初始 context</td>
+<td>很小</td>
+<td>明显更大</td>
+</tr>
+<tr>
+<td>provider</td>
+<td>15 个以上，300 多个模型</td>
+<td>60 个以上，可复用 Claude Pro 或 ChatGPT Plus 订阅</td>
+</tr>
+<tr>
+<td>语义工具</td>
+<td>通过扩展实现</td>
+<td>内置 LSP 与 DAP</td>
+</tr>
+<tr>
+<td>并行</td>
+<td>第三方扩展</td>
+<td>内置子 agent，隔离 worktree</td>
+</tr>
+<tr>
+<td>模型路由</td>
+<td>无内置</td>
+<td>PLAN、TASK、VISION 分角色</td>
+</tr>
+</tbody>
+</table>
+<p>OMP 最有说服力的内置能力是 LSP 与 DAP。重命名一个函数时，LSP 会更新所有引用、barrel 文件和 re-export，而不是做字符串替换；调试时可以通过 <code>dlv</code>、<code>debugpy</code>、<code>lldb-dap</code> 附加到运行中的进程，设断点、单步、看变量。这两件事在 Pi 里需要扩展，而扩展的质量和维护状态不由使用者控制。</p>
+<p>代价同样写在这张表里：31 个工具、子 agent、LSP、DAP 的描述都要进系统提示，每次会话开始就有一笔固定 token 开销。</p>
+<h2 id="hashline编辑格式比工具数量更重要">Hashline：编辑格式比工具数量更重要</h2>
+<p>传统 agent 改文件时，要模型把修改连同足够多的原文一起输出，系统再靠字符串匹配定位。模型多打一个空格、把 tab 换成空格，替换就失败；文件在读取后被改过，也可能改到错误的位置。</p>
+<p>OMP 的做法是 Hashline：读取文件时给每一行生成一个 2 到 3 个字符的内容签名，编辑时只写「替换签名 2:f1 这一行」，不重写原文。签名与当前文件不匹配就拒绝替换，既减少输出量，也避免在文件已经变化时盲改。</p>
+<p>Can Bölük 在 180 个 React 任务上跑了 16 个模型，每个任务 3 次：</p>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>传统编辑格式</th>
+<th>Hashline</th>
+<th>变化</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Grok Code Fast 1</td>
+<td>6.7%</td>
+<td>68.3%</td>
+<td>10.2 倍</td>
+</tr>
+<tr>
+<td>MiniMax M2.1</td>
+<td>基线</td>
+<td>基线</td>
+<td>2.1 倍</td>
+</tr>
+<tr>
+<td>Claude Sonnet 4.5</td>
+<td>基线</td>
+<td>基线</td>
+<td>提升 14.4 个百分点</td>
+</tr>
+<tr>
+<td>Grok 4 Fast</td>
+<td>基线</td>
+<td>基线</td>
+<td>token 减少 61%</td>
+</tr>
+</tbody>
+</table>
+<p>16 个模型平均提升约 15 个百分点。这个实验真正的价值在于它把问题指了出来：编辑是 agent 链路里最脆弱的一环，而这一环的失败，往往不是模型不会写代码，是格式没给它可定位的锚点。</p>
+<p>用 Bölük 的话说，模型是护城河，harness 是桥梁。模型的上限由它自己决定，但使用者能不能走到那个上限，取决于桥怎么修。</p>
+<h2 id="两笔不同的账">两笔不同的账</h2>
+<p>一位开发者在两周的对比里使用同样的模型（DeepSeek V4 Flash 与 Pro），发现 OMP 的 token 消耗是 Pi 的一到两倍。这是一个人的测试，不是基准，但方向符合两边的设计：Pi 用更小的初始 context 换更低的持续开销，功能自己装；OMP 用更大的初始 context 换开箱即用，每次会话付一笔固定成本。</p>
+<p>对每天跑十小时的人，固定成本会累积，Pi 的账更漂亮。对每周用两次、需要语义重构和断点调试的人，自己拼装扩展的时间更贵，OMP 更省事。</p>
+<h2 id="和-claude-code-比">和 Claude Code 比</h2>
+<p>Standard Compute 对 OMP 与 Claude Code 做过六维评测：Claude Code 在输出质量、自主性、可靠性、易用性上领先，OMP 在速度与性价比上领先。这组数字并不意味着谁更好，它对应的是三条并存的路线：闭源一体化产品、极简可塑的开源内核、把常见需求全部内置的增强 fork。</p>
+<h2 id="我的判断">我的判断</h2>
+<p>我在这台机器上用的是 OMP。留下它的原因很具体：重命名时 LSP 会更新引用和 re-export，排查 runtime 问题时能挂调试器，子 agent 可以并行拆任务。这些能力换成 Pi 都要靠扩展拼，而扩展由别人维护。</p>
+<p>但 Hashline 给我的启发与工具数量无关。如果只能从这两个项目里拿走一件事，我会拿走编辑格式：让模型引用锚点，而不是重写原文。这一条对任何 harness 都成立，包括自己写的。</p>
+<p>选型上，我的标准只有两个问题：你每天用它多久，以及你愿不愿意维护一套扩展组合。每天高频、愿意折腾，Pi 的长期账更好看；偶尔用、需要语义工具，OMP 把时间还给你。</p>
+<p>两种回答没有对错。Pi 押注「模型已经够聪明，框架越薄越好」，OMP 押注「模型够聪明，但工具链的摩擦仍然要由框架吸收」。第三个数字说明，两者都还有很大空间：如果换一种编辑格式就能让成功率翻十倍，那现在大多数 agent 的失败，恐怕不能只怪模型。</p>
+<blockquote>
+<p>参考：
+<a href="https://torchtree.com/post/pi-coding-agent/" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">Pi Coding Agent：一个 418 行代码的终端 AI 编码代理</a>（火炬树，2026-04-29）
+<a href="https://torchtree.com/post/pi-vs-omp/" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">Pi Agent vs OMP：同一个模型，换个编辑格式成功率翻10倍</a>（火炬树，2026-08-26）</p>
+</blockquote>
+</div><ul class="post-tags tw:flex tw:flex-wrap tw:gap-2 tw:p-0 tw:list-none" aria-label="文章标签"><li><a href="/tags/t-59be0d7f810a/">技术</a></li><li><a href="/tags/t-09085b07b5a0/">AI</a></li><li><a href="/tags/t-2ea1b0a7fcf2/">AI生成内容</a></li></ul><nav class="paginav" aria-label="文章导航"><a class="prev" href="/posts/p-8c288b7918c4/" rel="prev"><span class="paginav-label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>上一篇</span><span class="paginav-title">AI 对劳动力市场的影响：一个新指标与早期证据</span></a><a class="next" href="/posts/p-3b127b35e0e3/" rel="next"><span class="paginav-label">下一篇<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></span><span class="paginav-title">同一张偏好表，为什么有两种稳定配对？</span></a></nav></div></div></article></main></div><footer class="site-footer"><div class="footer-line">© 2026 <a href="/">Lurkerlin&#39;s Blog</a><span> · Powered by Astro</span></div></footer><div id="search-root"></div><script type="module" src="/_astro/SearchLauncher.astro_astro_type_script_index_0_lang.BuDRcZEr.js"></script></div><button type="button" id="top-link" class="top-link" aria-label="回到顶部" title="回到顶部"><svg class="top-link-ring" viewBox="0 0 44 44" fill="none" stroke-width="2" aria-hidden="true"><circle cx="22" cy="22" r="20" stroke="var(--line)"></circle><circle cx="22" cy="22" r="20" pathLength="1" transform="rotate(-90 22 22)" stroke="var(--accent)" stroke-linecap="round" stroke-dasharray="1" stroke-dashoffset="var(--remaining, 1)"></circle></svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"></path><path d="m5 12 7-7 7 7"></path></svg></button></body></html>

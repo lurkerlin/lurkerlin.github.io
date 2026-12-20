@@ -1,0 +1,37 @@
+Cloud Atlas / 云图 — field recordings
+
+Edited for this soundscape: excerpts, filtering, levels, seamless crossfades, and MP3 encoding. The scene mix, mountain reflections, wind sweeps and lightning timing are generated in the browser.
+
+Creative Commons Zero 1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+
+wind.mp3 — Wind blowing in a field in Texas, USA, felix.blume
+https://freesound.org/people/felix.blume/sounds/217506/
+
+birds.mp3 — Birds, kvgarlic
+https://freesound.org/people/kvgarlic/sounds/156826/
+
+cicadas.mp3 — Cicada sounds, syncopika
+https://opengameart.org/content/cicada-sounds
+
+thunder.mp3, roll.mp3 — Thunder excerpts from Rain + Long Thunder, WuxiaScrub
+https://opengameart.org/content/rain-long-thunder
+
+purr.mp3 — Cat's short purr, fthgurdy
+https://freesound.org/people/fthgurdy/sounds/528949/
+
+chirp.mp3 — cricket chirping (slow), _sinny_
+https://freesound.org/people/_sinny_/sounds/822935/
+
+bee.mp3 — Bee flyby LkMboro June 19 2026, kvgarlic
+https://freesound.org/people/kvgarlic/sounds/859690/
+
+owl.mp3 — Owl Hoot, Breviceps
+https://freesound.org/people/Breviceps/sounds/465697/
+
+Public domain
+
+night.mp3 — Crickets Chirping At Night, Lisa Redfern
+https://soundbible.com/2083-Crickets-Chirping-At-Night.html
+
+Wind and birds (edited by Porrumentzio) and summer night sourced through Blanket:
+https://github.com/rafaelmardojai/blanket/blob/master/SOUNDS_LICENSING.md

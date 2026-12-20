@@ -1,0 +1,807 @@
+<!DOCTYPE html><html lang="zh-CN" data-avatar-mode="garden" data-overlayscrollbars-initialize><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="webfont" rel="stylesheet" href="https://npm.elemecdn.com/lxgw-wenkai-screen-webfont@1.7.0/lxgwwenkaiscreen.css" media="print"><noscript><link rel="stylesheet" href="https://npm.elemecdn.com/lxgw-wenkai-screen-webfont@1.7.0/lxgwwenkaiscreen.css"></noscript><meta name="robots" content="index, follow"><meta name="description" content="在一台 16 核 Windows/MSVC 机器上，用真实 crate（du-dust，74 个依赖）做 3 次重复冷编译测量，逐项验证 LTO、codegen-units、thin LTO、rust-lld、nightly 并行前端、Cranelift、strip、panic=abort 对编译速度与 exe 体积的影响，并给出完整实验流程、原始数据、踩坑记录与可复现脚本。"><meta name="keywords" content="技术, AI生成内容"><meta name="author" content="Lurkerlin"><meta name="theme-color" content="#f6efdf"><meta name="msapplication-TileColor" content="#f6efdf"><link rel="canonical" href="https://lurkerlin.com/posts/p-8f4a701898ba/"><link rel="icon" href="/favicon.ico"><link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="alternate" type="application/rss+xml" href="/rss.xml"><link rel="search" type="application/json" href="/index.json"><title>Rust 编译加速与产物体积优化：一份可复现的实测报告 | Lurkerlin&#39;s Blog</title><meta property="og:url" content="https://lurkerlin.com/posts/p-8f4a701898ba/"><meta property="og:site_name" content="Lurkerlin's Blog"><meta property="og:title" content="Rust 编译加速与产物体积优化：一份可复现的实测报告"><meta property="og:description" content="在一台 16 核 Windows/MSVC 机器上，用真实 crate（du-dust，74 个依赖）做 3 次重复冷编译测量，逐项验证 LTO、codegen-units、thin LTO、rust-lld、nightly 并行前端、Cranelift、strip、panic=abort 对编译速度与 exe 体积的影响，并给出完整实验流程、原始数据、踩坑记录与可复现脚本。"><meta property="og:locale" content="zh_CN"><meta property="og:type" content="article"><meta property="og:image" content="https://lurkerlin.com/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Lurkerlin's Blog — Ciallo～(∠・ω< )⌒★"><meta property="article:section" content="posts"><meta property="article:published_time" content="2026-09-30T16:33:10.000Z"><meta property="article:modified_time" content="2026-11-01T03:11:22.000Z"><meta property="article:tag" content="技术"><meta property="article:tag" content="AI生成内容"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Rust 编译加速与产物体积优化：一份可复现的实测报告"><meta name="twitter:description" content="在一台 16 核 Windows/MSVC 机器上，用真实 crate（du-dust，74 个依赖）做 3 次重复冷编译测量，逐项验证 LTO、codegen-units、thin LTO、rust-lld、nightly 并行前端、Cranelift、strip、panic=abort 对编译速度与 exe 体积的影响，并给出完整实验流程、原始数据、踩坑记录与可复现脚本。"><meta name="twitter:image" content="https://lurkerlin.com/og.png"><meta name="twitter:image:alt" content="Lurkerlin's Blog — Ciallo～(∠・ω< )⌒★"><meta name="referrer" content="no-referrer-when-downgrade"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Rust 编译加速与产物体积优化：一份可复现的实测报告","name":"Rust 编译加速与产物体积优化：一份可复现的实测报告","description":"在一台 16 核 Windows/MSVC 机器上，用真实 crate（du-dust，74 个依赖）做 3 次重复冷编译测量，逐项验证 LTO、codegen-units、thin LTO、rust-lld、nightly 并行前端、Cranelift、strip、panic=abort 对编译速度与 exe 体积的影响，并给出完整实验流程、原始数据、踩坑记录与可复现脚本。","keywords":["技术","AI生成内容"],"wordCount":3968,"inLanguage":"zh-CN","image":["https://lurkerlin.com/og.png"],"datePublished":"2026-09-30T16:33:10.000Z","dateModified":"2026-11-01T03:11:22.000Z","author":{"@type":"Person","name":"Lurkerlin"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://lurkerlin.com/posts/p-8f4a701898ba/"},"publisher":{"@type":"Organization","name":"Lurkerlin's Blog","logo":{"@type":"ImageObject","url":"https://lurkerlin.com/apple-touch-icon.png","width":180,"height":180}}}</script><script>(function(){const portraitStorageKey = "avatar-garden";
+const storedPortraits = {"garden":"garden","classic":"classic","crayon":"crayon","on":"garden","off":"classic"};
+
+  try {
+    const stored = localStorage.getItem(portraitStorageKey);
+    if (stored && Object.hasOwn(storedPortraits, stored)) {
+      document.documentElement.dataset.avatarMode = storedPortraits[stored];
+    }
+  } catch {
+    /* The switch still works when storage is blocked. */
+  }
+})();</script><script type="module" src="/_astro/AvatarGarden.astro_astro_type_script_index_0_lang.DXkhlzYH.js"></script><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/_astro/ClientRouter.astro_astro_type_script_index_0_lang.RRVCOuch.js"></script><link rel="stylesheet" href="/_astro/katex.min.Cp-YI5mj.css"><script>
+      // Storage can throw (private mode, blocked cookies, embedded contexts).
+      // The theme still has to resolve before first paint, or the header renders
+      // both the sun and the moon.
+      let storedTheme = null;
+      try {
+        storedTheme = localStorage.getItem("theme");
+      } catch {
+        /* fall back to the OS preference */
+      }
+      const preferredTheme = window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+      document.documentElement.dataset.theme =
+        storedTheme === "light" || storedTheme === "dark" ? storedTheme : preferredTheme;
+
+      // The command palette shows ⌘K on Apple platforms and Ctrl K elsewhere.
+      const platform =
+        navigator.userAgentData?.platform || navigator.platform || navigator.userAgent;
+      document.documentElement.dataset.os = /mac|iphone|ipad|ipod/i.test(platform)
+        ? "mac"
+        : "other";
+    </script><script type="module" src="/_astro/DocumentLayout.astro_astro_type_script_index_0_lang.g69bo84c.js"></script><script type="module">var e=document.getElementById(`webfont`);if(e){let t=()=>{e.media=`all`};e.sheet?t():e.addEventListener(`load`,t,{once:!0})}</script><style>@keyframes astroFadeInOut{0%{opacity:1}to{opacity:0}}@keyframes astroFadeIn{0%{opacity:0;mix-blend-mode:plus-lighter}to{opacity:1;mix-blend-mode:plus-lighter}}@keyframes astroFadeOut{0%{opacity:1;mix-blend-mode:plus-lighter}to{opacity:0;mix-blend-mode:plus-lighter}}@keyframes astroSlideFromRight{0%{transform:translate(100%)}}@keyframes astroSlideFromLeft{0%{transform:translate(-100%)}}@keyframes astroSlideToRight{to{transform:translate(100%)}}@keyframes astroSlideToLeft{to{transform:translate(-100%)}}@media (prefers-reduced-motion){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*),[data-astro-transition-scope]{animation:none!important}}
+</style><link rel="stylesheet" href="/_astro/DocumentLayout.DCQH24OR.css"><script type="module" src="/_astro/page.Bx2KSkeL.js"></script><style>[data-astro-transition-scope="astro-vvmeq654-1"] { view-transition-name: site-content; }@layer astro { ::view-transition-old(site-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(site-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(site-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(site-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-vvmeq654-1"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-vvmeq654-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-vvmeq654-1"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-vvmeq654-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-vvmeq654-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-vvmeq654-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-vvmeq654-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-vvmeq654-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style></head><body data-overlayscrollbars-initialize><div class="site-shell"><a class="skip-link" href="#main-content" data-astro-reload>跳到正文</a><header class="site-header"><nav class="nav-wrap" aria-label="主导航"><div class="logo"><a class="brand" href="/"><img src="/apple-touch-icon.png" alt="" width="36" height="36"><span>Shell - 壳</span></a></div><div class="nav-right"><div id="site-navigation" class="nav-links" aria-label="站点导航"><div class="nav-drawer-head"><span class="nav-drawer-label">导航</span><button class="icon-button nav-close" type="button" aria-label="关闭导航" data-nav-close><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div><a href="/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 12 3l9 6.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>首页</span></a><a href="/posts/" aria-current="location"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H4z"/><path d="M20 4h-6a3 3 0 0 0-3 3v13a2.5 2.5 0 0 1 2.5-2.5H20z"/></svg><span>手记</span></a><a href="/timeline/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/><path d="M10 12h4"/></svg><span>时间轴</span></a><a href="/labs/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6.5L4.6 18A2 2 0 0 0 6.3 21h11.4a2 2 0 0 0 1.7-3L14 9.5V3"/><path d="M7 15h10"/></svg><span>玩意</span></a><a href="/gallery/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg><span>画廊</span></a><a href="/prompts/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 5 4h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0ZM5 13v7h14v-7M10 20v-5h4v5M9 10l1-6m5 6-1-6"/></svg><span>小卖部</span></a><a href="/about/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>关于</span></a></div><div class="nav-tools"><button type="button" class="search-trigger" data-search-open aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K" aria-label="打开搜索"><svg class="search-trigger-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="search-trigger-label">搜索</span><kbd class="kbd" aria-hidden="true"><span class="kbd-mac">⌘K</span><span class="kbd-other">Ctrl K</span></kbd></button><button id="theme-toggle" class="icon-button theme-toggle" type="button" aria-label="切换为深色主题"><span class="theme-icon" aria-hidden="true"><svg id="sun" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg><svg id="moon" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path></svg></span></button></div></div><button id="menu-toggle" class="icon-button menu-toggle" type="button" aria-label="展开导航" aria-controls="site-navigation" aria-expanded="false" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></button></nav><div class="nav-scrim" data-nav-scrim aria-hidden="true"></div></header><div data-astro-transition-scope="astro-vvmeq654-1" class="site-content"><main id="main-content" tabindex="-1" class="main page-main article-main"><article class="post"><a class="tw:inline-flex tw:items-center tw:gap-1.5 tw:mb-4 tw:text-muted tw:text-md tw:no-underline tw:hover:text-accent" href="/posts/" data-back="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>手记</a><header class="post-header"><h1>Rust 编译加速与产物体积优化：<span class="post-title-tail">一份可复现的实测报告</span></h1><p class="tw:m-0 tw:flex tw:flex-wrap tw:gap-y-1 tw:gap-x-1.5 tw:text-sm tw:text-muted"><time datetime="2026-09-30T16:33:10.000Z">2026年10月1日</time> <span> · 10 分钟</span> <span> · 3968 字</span> <span> · Lurkerlin</span></p></header><div class="article-layout"><aside class="toc-rail tw:min-w-0 tw:col-start-2 tw:row-start-1 tw:self-stretch"><details class="toc-panel" open><summary class="toc-label" accesskey="c" title="(Alt + C)">目录</summary><nav aria-label="文章目录"><ol class="toc-list"><li class="toc-item toc-level-2"><a data-toc-link href="#一测试环境">一、测试环境</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#二实验设计">二、实验设计</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#21-被测对象">2.1 被测对象</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#22-冷编译的定义与测量方法">2.2 冷编译的定义与测量方法</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#23-重复测量与匹配对照">2.3 重复测量与匹配对照</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#三实验-a编译速度">三、实验 A：编译速度</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#a1-五个配置--三次冷编译">A1. 五个配置 × 三次冷编译</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#a2-热编译与改一行release-没有增量">A2. 热编译与&quot;改一行&quot;：release 没有增量</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#a3-为什么-release-无法复用缓存证据">A3. 为什么 release 无法复用缓存：证据</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#a4-链接器rust-lld-在这个项目上零收益">A4. 链接器：rust-lld 在这个项目上零收益</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#a5-nightly-并行前端flag-名有坑">A5. nightly 并行前端：flag 名有坑</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#a6-cranelift-后端快但产物不可接受">A6. Cranelift 后端：快，但产物不可接受</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#a7-一个环境坑msys-bash-无法直接执行产物">A7. 一个环境坑：MSYS bash 无法直接执行产物</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#四实验-bexe-体积的逐项消融">四、实验 B：exe 体积的逐项消融</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#b1-设计">B1. 设计</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#b2-结果">B2. 结果</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#b3-重点windows-上-strip-是无效操作">B3. 重点：Windows 上 strip 是无效操作</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#b4-pdb-才是体积大头">B4. .pdb 才是体积大头</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#五实验-ccargo-缓存勘察">五、实验 C：Cargo 缓存勘察</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#六结论与证据索引">六、结论与证据索引</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#七局限">七、局限</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#八复现脚本">八、复现脚本</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#九可以直接抄的配置">九、可以直接抄的配置</a></li></ol></nav></details></aside><div class="article-column tw:min-w-0 tw:col-start-1 tw:row-start-1"><details class="toc-mobile"><summary><span>本文目录</span><span class="tw:text-muted tw:text-xs tw:font-normal">23 节</span></summary><nav aria-label="文章目录"><ol class="toc-list"><li class="toc-item toc-level-2"><a data-toc-link href="#一测试环境">一、测试环境</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#二实验设计">二、实验设计</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#21-被测对象">2.1 被测对象</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#22-冷编译的定义与测量方法">2.2 冷编译的定义与测量方法</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#23-重复测量与匹配对照">2.3 重复测量与匹配对照</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#三实验-a编译速度">三、实验 A：编译速度</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#a1-五个配置--三次冷编译">A1. 五个配置 × 三次冷编译</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#a2-热编译与改一行release-没有增量">A2. 热编译与&quot;改一行&quot;：release 没有增量</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#a3-为什么-release-无法复用缓存证据">A3. 为什么 release 无法复用缓存：证据</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#a4-链接器rust-lld-在这个项目上零收益">A4. 链接器：rust-lld 在这个项目上零收益</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#a5-nightly-并行前端flag-名有坑">A5. nightly 并行前端：flag 名有坑</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#a6-cranelift-后端快但产物不可接受">A6. Cranelift 后端：快，但产物不可接受</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#a7-一个环境坑msys-bash-无法直接执行产物">A7. 一个环境坑：MSYS bash 无法直接执行产物</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#四实验-bexe-体积的逐项消融">四、实验 B：exe 体积的逐项消融</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#b1-设计">B1. 设计</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#b2-结果">B2. 结果</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#b3-重点windows-上-strip-是无效操作">B3. 重点：Windows 上 strip 是无效操作</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#b4-pdb-才是体积大头">B4. .pdb 才是体积大头</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#五实验-ccargo-缓存勘察">五、实验 C：Cargo 缓存勘察</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#六结论与证据索引">六、结论与证据索引</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#七局限">七、局限</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#八复现脚本">八、复现脚本</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#九可以直接抄的配置">九、可以直接抄的配置</a></li></ol></nav></details><div class="post-content" data-pagefind-body><p>这是一份实验报告，不是“最佳实践清单”。我想知道的是：网上流传的那些 Rust 编译提速与减体积建议，在这台机器上到底各自值多少。所以每一项都做了控制变量的实测，每个关键配置重复 3 次，报告原始数据而不只是结论。</p>
+<p>最重要的两个发现提前说：</p>
+<ol>
+<li><strong>日常开发要提速，靠的是别用 release 迭代，旗子的作用有限。</strong> 改一行代码，<code>dev</code> profile 重编译 1.19 秒；开了 <code>lto = true</code> 的 <code>release</code> 要 18.27 秒，和“完全没改过”的 18.17 秒几乎一样，也就是 release 根本没有增量编译可用。</li>
+<li><strong>Windows 上 <code>strip = "symbols"</code> 是完全的无效操作。</strong> 开与关，exe 和 <code>.pdb</code> 的字节数一模一样。</li>
+</ol>
+<p>下面是完整过程。</p>
+<h2 id="一测试环境">一、测试环境</h2>
+<div class="expressive-code"><link rel="stylesheet" href="/_astro/ec.gedl3.css"><script type="module" src="/_astro/ec.0vx5m.js"></script><figure class="frame is-terminal"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="bash"><code><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">rustc</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">-vV</span></div></div><div class="ec-line"><div class="code"><span style="--0:#979EBA;--0fs:italic"># rustc 1.98.1 (48a229cea 2026-09-01)</span></div></div><div class="ec-line"><div class="code"><span style="--0:#979EBA;--0fs:italic"># host: x86_64-pc-windows-msvc</span></div></div><div class="ec-line"><div class="code"><span style="--0:#979EBA;--0fs:italic"># LLVM version: 22.1.8</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">cargo</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--version</span><span style="--0:#CAD3F5">   </span><span style="--0:#979EBA;--0fs:italic"># cargo 1.98.1 (797e8a9bc 2026-08-05)</span></div></div><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">rustc</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">+nightly</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--version</span></div></div><div class="ec-line"><div class="code"><span style="--0:#979EBA;--0fs:italic"># rustc 1.100.0-nightly (feaadeeac 2026-09-19)</span></div></div><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">cargo</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">+nightly</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--version</span></div></div><div class="ec-line"><div class="code"><span style="--0:#979EBA;--0fs:italic"># cargo 1.100.0-nightly (495c385d9 2026-09-16)</span></div></div><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">rustup</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--version</span><span style="--0:#CAD3F5">  </span><span style="--0:#979EBA;--0fs:italic"># rustup 1.29.1 (d95a37b6a 2026-08-13)</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">nproc</span><span style="--0:#CAD3F5">             </span><span style="--0:#979EBA;--0fs:italic"># 16</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="rustc -vVcargo --version   # cargo 1.98.1 (797e8a9bc 2026-08-05)rustc +nightly --versioncargo +nightly --versionrustup --version  # rustup 1.29.1 (d95a37b6a 2026-08-13)nproc             # 16"><div></div></button></div></figure></div>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>操作系统</td>
+<td>Windows 10.0.19045 (x64)</td>
+</tr>
+<tr>
+<td>CPU</td>
+<td>16 个逻辑核</td>
+</tr>
+<tr>
+<td>工具链</td>
+<td>stable 1.98.1 + nightly 1.100.0</td>
+</tr>
+<tr>
+<td>后端</td>
+<td>LLVM 22.1.8</td>
+</tr>
+<tr>
+<td>磁盘</td>
+<td>C: 301 GB，测试期间剩余 93 GB</td>
+</tr>
+</tbody>
+</table>
+<p>环境勘察还确认了三件对实验有影响的事：</p>
+<div class="expressive-code"><figure class="frame is-terminal"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="bash"><code><div class="ec-line"><div class="code"><span style="--0:#979EBA;--0fs:italic"># 1. rust-lld 已经随 rustup 装在 sysroot 里，但不在 PATH 上</span></div></div><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">rustc</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--print</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">sysroot</span></div></div><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">ls</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"</span><span style="--0:#979EBA">$(</span><span style="--0:#8AADF4;--0fs:italic">rustc</span><span style="--0:#A6DA95"> --print sysroot</span><span style="--0:#979EBA">)</span><span style="--0:#A6DA95">/lib/rustlib/x86_64-pc-windows-msvc/bin"</span></div></div><div class="ec-line"><div class="code"><span style="--0:#979EBA;--0fs:italic"># gcc-ld  rust-lld.exe  rust-objcopy.exe  wasm-component-ld.exe  ...</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#979EBA;--0fs:italic"># 2. 系统 PATH 里没有 lld-link（VS 的 LLVM 组件没装）</span></div></div><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">where</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">lld-link</span><span style="--0:#CAD3F5">   </span><span style="--0:#979EBA;--0fs:italic"># not on PATH</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#979EBA;--0fs:italic"># 3. 全局 Cargo 配置是空的，本实验不受既有配置污染</span></div></div><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">ls</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">~/.cargo/config.toml</span><span style="--0:#CAD3F5">   </span><span style="--0:#979EBA;--0fs:italic"># (no such file)</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="rustc --print sysrootls &quot;$(rustc --print sysroot)/lib/rustlib/x86_64-pc-windows-msvc/bin&quot;where lld-link   # not on PATHls ~/.cargo/config.toml   # (no such file)"><div></div></button></div></figure></div>
+<h2 id="二实验设计">二、实验设计</h2>
+<h3 id="21-被测对象">2.1 被测对象</h3>
+<table>
+<thead>
+<tr>
+<th>用途</th>
+<th>项目</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>编译速度</td>
+<td>du-dust 1.2.6（<code>dust</code>）</td>
+<td>真实项目、74 个依赖、自带 <code>[profile.release] lto=true, codegen-units=1, strip=true</code>，正好能对比“项目自带的重优化 profile”和“关掉优化的 profile”；源码已在本地 registry 缓存里，可离线复现</td>
+</tr>
+<tr>
+<td>产物体积</td>
+<td>自建单 crate（纯 std、零依赖）</td>
+<td>体积实验需要隔离单个开关的影响。真实项目的 profile 是一整套，分不清哪个开关贡献了多少</td>
+</tr>
+</tbody>
+</table>
+<p>du-dust 的 release profile 原文（来自 crate 里的 <code>Cargo.toml</code>）：</p>
+<div class="expressive-code"><figure class="frame"><figcaption class="header"></figcaption><pre data-language="toml"><code><div class="ec-line"><div class="code"><span style="--0:#979EBA">[</span><span style="--0:#CAD3F5">profile.release</span><span style="--0:#979EBA">]</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">lto </span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5"> </span><span style="--0:#F5A97F">true</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">codegen-units </span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5"> </span><span style="--0:#F5A97F">1</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">strip </span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5"> </span><span style="--0:#F5A97F">true</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="[profile.release]lto = truecodegen-units = 1strip = true"><div></div></button></div></figure></div>
+<p>源码副本的获取方式（不污染 registry，改完即弃）：</p>
+<div class="expressive-code"><figure class="frame is-terminal"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="bash"><code><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">cp</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">-r</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">~/.cargo/registry/src/index.crates.io-</span><span style="--0:#CAD3F5">*</span><span style="--0:#A6DA95">/du-dust-1.2.6</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">dust2</span></div></div><div class="ec-line"><div class="code"><span style="--0:#ED8796;--0fs:italic">cd</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">dust2</span><span style="--0:#CAD3F5"> </span><span style="--0:#979EBA">&amp;&amp;</span><span style="--0:#CAD3F5"> </span><span style="--0:#8AADF4;--0fs:italic">rm</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">-f</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">Cargo.lock</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="cp -r ~/.cargo/registry/src/index.crates.io-*/du-dust-1.2.6 dust2cd dust2 &amp;&amp; rm -f Cargo.lock"><div></div></button></div></figure></div>
+<p>删掉 <code>Cargo.lock</code> 是为了让 Cargo 在本地重新解析依赖，避免继承打包时的锁文件造成不可预期的差异。</p>
+<h3 id="22-冷编译的定义与测量方法">2.2 冷编译的定义与测量方法</h3>
+<ul>
+<li><strong>冷编译</strong>＝用一个全新的 <code>--target-dir</code> 编译，所有依赖从零构建。每测一轮先 <code>rm -rf</code> 该目录，确保不是复用了上一轮的产物。</li>
+<li><strong>计时来源</strong>＝Cargo 自己打印的 <code>Finished ... in Xs</code>，不自己写秒表。原因很实际：我最初用 <code>date +%s%3N</code> 做 shell 计时，在这套 MSYS 环境下取值异常（差值算出了 1.6e18 ms 这种数字），而 Cargo 的输出精度到 10 ms，够用且没有 shell 层噪声。</li>
+<li><strong>每档 3 次</strong>，报告 <strong>中位数</strong>（抗离群值）与<strong>极差</strong>（观察稳定性）。单次测量在这类“几十秒级、受 OS 文件缓存和杀软影响”的基准上不足以支撑结论。</li>
+<li><strong>控制变量</strong>：测量期间不跑其它编译任务；所有命令带 <code>--offline</code>，杜绝网络抖动；每档独立 target 目录，避免互相污染指纹。</li>
+</ul>
+<h3 id="23-重复测量与匹配对照">2.3 重复测量与匹配对照</h3>
+<p>需要注意一处设计缺陷并说明我的补测方法：<strong>nightly 与 stable 是不同版本</strong>，直接比较「stable 默认 41.66s vs nightly 并行 30.43s」会把“版本差异”算进“并行前端”的功劳。所以我额外补了 pairing 对照：在<strong>同一个 nightly 版本</strong>上分别测“不开并行前端”和“开并行前端”，只有这组对比才能归因给 <code>-Zthreads</code>。</p>
+<h2 id="三实验-a编译速度">三、实验 A：编译速度</h2>
+<h3 id="a1-五个配置--三次冷编译">A1. 五个配置 × 三次冷编译</h3>
+<div class="expressive-code"><figure class="frame is-terminal"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="bash"><code><div class="ec-line"><div class="code"><span style="--0:#979EBA;--0fs:italic"># 默认（项目自带 lto=true, cgu=1, strip=true）</span></div></div><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">cargo</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">build</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--release</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--offline</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--target-dir</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">tA</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#979EBA;--0fs:italic"># 关掉 LTO，放开 codegen-units</span></div></div><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">cargo</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">build</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--release</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--offline</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--target-dir</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">tB</span><span style="--0:#CAD3F5"> </span><span style="--0:#F5BDE6">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#A6DA95">--config</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">profile.release.lto=</span><span style="--0:#F5A97F">false</span><span style="--0:#CAD3F5"> </span><span style="--0:#F5BDE6">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#A6DA95">--config</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">profile.release.codegen-units=</span><span style="--0:#F5A97F">16</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#979EBA;--0fs:italic"># thin LTO + 放开 codegen-units</span></div></div><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">cargo</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">build</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--release</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--offline</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--target-dir</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">tC</span><span style="--0:#CAD3F5"> </span><span style="--0:#F5BDE6">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#A6DA95">--config</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">'profile.release.lto="thin"'</span><span style="--0:#CAD3F5"> </span><span style="--0:#F5BDE6">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#A6DA95">--config</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">profile.release.codegen-units=</span><span style="--0:#F5A97F">16</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#979EBA;--0fs:italic"># nightly 并行前端</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">RUSTFLAGS</span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5">-Zthreads</span><span style="--0:#8BD5CA">=</span><span style="--0:#A6DA95">16</span><span style="--0:#CAD3F5"> </span><span style="--0:#8AADF4;--0fs:italic">cargo</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">+nightly</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">build</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--release</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--offline</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--target-dir</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">tD</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#979EBA;--0fs:italic"># 只检查类型，不产码</span></div></div><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">cargo</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">check</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--release</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--offline</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--target-dir</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">tE</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="cargo build --release --offline --target-dir tAcargo build --release --offline --target-dir tB \  --config profile.release.lto=false \  --config profile.release.codegen-units=16cargo build --release --offline --target-dir tC \  --config &#x27;profile.release.lto=&quot;thin&quot;&#x27; \  --config profile.release.codegen-units=16RUSTFLAGS=-Zthreads=16 cargo +nightly build --release --offline --target-dir tDcargo check --release --offline --target-dir tE"><div></div></button></div></figure></div>
+<p>原始数据（单位：秒）：</p>
+<table>
+<thead>
+<tr>
+<th>配置</th>
+<th>第 1 次</th>
+<th>第 2 次</th>
+<th>第 3 次</th>
+<th><strong>中位数</strong></th>
+<th>极差</th>
+<th>相对默认</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>stable 默认（fat LTO, cgu=1）</td>
+<td>41.62</td>
+<td>42.44</td>
+<td>41.66</td>
+<td><strong>41.66</strong></td>
+<td>0.82</td>
+<td>—</td>
+</tr>
+<tr>
+<td>stable <code>lto=false, cgu=16</code></td>
+<td>26.48</td>
+<td>27.75</td>
+<td>26.45</td>
+<td><strong>26.48</strong></td>
+<td>1.30</td>
+<td><strong>−36.4%</strong></td>
+</tr>
+<tr>
+<td>stable <code>lto="thin", cgu=16</code></td>
+<td>27.92</td>
+<td>26.60</td>
+<td>26.57</td>
+<td><strong>26.60</strong></td>
+<td>1.35</td>
+<td><strong>−36.2%</strong></td>
+</tr>
+<tr>
+<td>nightly 默认（并行关闭）</td>
+<td>39.64</td>
+<td>39.61</td>
+<td>40.77</td>
+<td><strong>39.64</strong></td>
+<td>1.16</td>
+<td>−4.8%(跨版本)</td>
+</tr>
+<tr>
+<td>nightly <code>-Zthreads=16</code></td>
+<td>31.14</td>
+<td>30.39</td>
+<td>30.43</td>
+<td><strong>30.43</strong></td>
+<td>0.75</td>
+<td>−26.9%(跨版本)</td>
+</tr>
+<tr>
+<td>stable <code>cargo check</code></td>
+<td>19.33</td>
+<td>18.83</td>
+<td>18.92</td>
+<td><strong>18.92</strong></td>
+<td>0.50</td>
+<td><strong>−54.6%</strong></td>
+</tr>
+</tbody>
+</table>
+<p>产物大小（三个版本各自 3 次<strong>完全一致</strong>，这是个很好的可复现性证据）：</p>
+<table>
+<thead>
+<tr>
+<th>配置</th>
+<th>exe 字节数</th>
+<th>可读</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>默认</td>
+<td>2,884,096</td>
+<td>2.75 MiB</td>
+</tr>
+<tr>
+<td><code>lto=false, cgu=16</code></td>
+<td>3,146,752</td>
+<td>3.00 MiB</td>
+</tr>
+<tr>
+<td><code>thin, cgu=16</code></td>
+<td>3,253,760</td>
+<td>3.10 MiB</td>
+</tr>
+<tr>
+<td>nightly <code>-Zthreads=16</code></td>
+<td>2,892,288</td>
+<td>2.76 MiB</td>
+</tr>
+</tbody>
+</table>
+<p><strong>配对结论（同类项对比）</strong>：</p>
+<ul>
+<li>同版本内，nightly 开并行前端 39.64s → 30.43s = <strong>−23.2%</strong>，这才是 <code>-Zthreads</code> 的真实收益。</li>
+<li>stable 内，关掉 fat LTO 26.48s vs 默认 41.66s = <strong>−36.4%</strong>，代价是 exe 从 2.75 MiB 涨到 3.00 MiB（+9.1%）。</li>
+<li>thin LTO 与“完全关掉 LTO”几乎打平（26.60 vs 26.48，落在极差内），但产物反而<strong>大 3.4%</strong>（3.10 MiB vs 3.00 MiB）。也就是说在这个项目上，thin LTO 既没换来编译速度，也没换来体积，是纯亏的选项。这条与“thin 是速度与体积的良好折中”的流行说法相反，我按原始数据记录。</li>
+<li><code>cargo check</code> 只花 18.92s，比完整 release 快 54.6%，足够过类型系统与借用检查。</li>
+</ul>
+<h3 id="a2-热编译与改一行release-没有增量">A2. 热编译与“改一行”：release 没有增量</h3>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>第 1 次</th>
+<th>第 2 次</th>
+<th>第 3 次</th>
+<th>中位数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>release，源码无改动，重复 build</td>
+<td>18.72</td>
+<td>18.17</td>
+<td>18.15</td>
+<td><strong>18.17</strong></td>
+</tr>
+<tr>
+<td>release，<code>touch src/main.rs</code> 后 build</td>
+<td>18.27</td>
+<td>18.40</td>
+<td>18.23</td>
+<td><strong>18.27</strong></td>
+</tr>
+<tr>
+<td>dev，源码无改动，重复 build</td>
+<td>1.08</td>
+<td>1.11</td>
+<td>1.13</td>
+<td><strong>1.11</strong></td>
+</tr>
+<tr>
+<td>dev，<code>touch src/main.rs</code> 后 build</td>
+<td>1.17</td>
+<td>2.00</td>
+<td>1.19</td>
+<td><strong>1.19</strong></td>
+</tr>
+</tbody>
+</table>
+<p>「改一行」相对「什么都没改」的代价：</p>
+<ul>
+<li>release：+0.10s（+0.5%）</li>
+<li>dev：+0.08s（+7%）</li>
+</ul>
+<p>release 的这两个数字在噪声内无法区分。含义很直接：<strong>release 构建没有“增量”这回事，每次都是全量重链</strong>，你改 <code>main.rs</code> 里的一个数字，和什么都不改，付出的时间一样多（约 18 秒）。dev 侧则是 1.1 秒级的真增量（其中一次 2.00s 是离群值，可能是杀软扫描新生成的 exe）。</p>
+<p>dev 的产物是 7,168,000 字节（6.84 MiB），release 默认档是 2,884,096 字节（2.75 MiB），差 2.5 倍。</p>
+<h3 id="a3-为什么-release-无法复用缓存证据">A3. 为什么 release 无法复用缓存：证据</h3>
+<p>用 <code>-v</code> 打开详细输出，在一个“什么都没改”的 release 构建上观察：</p>
+<div class="expressive-code"><figure class="frame is-terminal"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="bash"><code><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">cargo</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">build</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--release</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--offline</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--target-dir</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">tA</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">-v</span></div></div><div class="ec-line"><div class="code"><span style="--0:#979EBA;--0fs:italic"># ...</span></div></div><div class="ec-line"><div class="code"><span style="--0:#979EBA;--0fs:italic"># Running `...\tA\release\build\du-dust-c2b9546718135350\build-script-build`</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="cargo build --release --offline --target-dir tA -v"><div></div></button></div></figure></div>
+<p>即使零改动，日志里依然出现 <code>Running ...build-script-build</code>。这是 Cargo 的保守行为：<code>build.rs</code> 如果没有输出 <code>cargo:rerun-if-changed=...</code> 声明自己的输入，Cargo 只好每次都重跑它。</p>
+<p>于是链条是这样的：</p>
+<ol>
+<li><code>build.rs</code> 每次重跑 → 触发下游重新判定；</li>
+<li>项目 profile 里有 <code>lto = true</code> + <code>codegen-units = 1</code>，最终二进制必须重新做跨 crate 优化并重新链接 → 依赖的 <code>.rlib</code> 虽然命中缓存，但最后一步省不掉。</li>
+</ol>
+<p>两者叠加，得到 18 秒的“改一行”。这不是 Cargo 退化，是 LTO 的固有代价。想保留秒级迭代，选择只有两个：用 <code>dev</code>，或者把 release 的 <code>lto</code> 换成 <code>thin</code>／<code>false</code>。</p>
+<h3 id="a4-链接器rust-lld-在这个项目上零收益">A4. 链接器：rust-lld 在这个项目上零收益</h3>
+<p><code>rust-lld.exe</code> 就在 sysroot 里，rustc 能按名字找到它，实测两种写法都能工作：</p>
+<div class="expressive-code"><figure class="frame is-terminal"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="bash"><code><div class="ec-line"><div class="code"><span style="--0:#979EBA;--0fs:italic"># 写法一：按名字（rustc 自己在 sysroot 里查）</span></div></div><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">cargo</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">build</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--release</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--offline</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--target-dir</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">t-lld</span><span style="--0:#CAD3F5"> </span><span style="--0:#F5BDE6">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#A6DA95">--config</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">'target.x86_64-pc-windows-msvc.linker="rust-lld"'</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#979EBA;--0fs:italic"># 写法二：绝对路径</span></div></div><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">cargo</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">build</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--release</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--offline</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--target-dir</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">tl2</span><span style="--0:#CAD3F5"> </span><span style="--0:#F5BDE6">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#A6DA95">--config</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"target.x86_64-pc-windows-msvc.linker=</span><span style="--0:#F5BDE6">\"</span><span style="--0:#979EBA">$(</span><span style="--0:#8AADF4;--0fs:italic">cygpath</span><span style="--0:#A6DA95"> -m "</span><span style="--0:#979EBA">$(</span><span style="--0:#8AADF4;--0fs:italic">rustc</span><span style="--0:#A6DA95"> --print sysroot</span><span style="--0:#979EBA">)</span><span style="--0:#A6DA95">"</span><span style="--0:#979EBA">)</span><span style="--0:#A6DA95">/lib/rustlib/x86_64-pc-windows-msvc/bin/rust-lld.exe</span><span style="--0:#F5BDE6">\"</span><span style="--0:#A6DA95">"</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="cargo build --release --offline --target-dir t-lld \  --config &#x27;target.x86_64-pc-windows-msvc.linker=&quot;rust-lld&quot;&#x27;cargo build --release --offline --target-dir tl2 \  --config &quot;target.x86_64-pc-windows-msvc.linker=\&quot;$(cygpath -m &quot;$(rustc --print sysroot)&quot;)/lib/rustlib/x86_64-pc-windows-msvc/bin/rust-lld.exe\&quot;&quot;"><div></div></button></div></figure></div>
+<p>结果：</p>
+<table>
+<thead>
+<tr>
+<th>配置</th>
+<th>冷编译</th>
+<th>产物</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>默认 profile</td>
+<td>41.66s（3 次中位）</td>
+<td>2,884,096 B</td>
+</tr>
+<tr>
+<td>默认 profile + rust-lld</td>
+<td>42.35s（单次）</td>
+<td>2,881,536 B</td>
+</tr>
+</tbody>
+</table>
+<p>差异 +1.7%，落在测量噪声里，<strong>没有收益</strong>。产物大小也对得上（差 2,560 字节，属于链接器版本差异）。</p>
+<p>原因不难理解：这个项目只有<strong>一个</strong>最终二进制，74 个依赖全部以 <code>.rlib</code> 参与，几乎不调用系统链接器。rust-lld 的收益场景是“链接阶段占大头”的工程，比如大量 <code>[[bin]]</code>、大量测试目标、<code>build.rs</code> 生成多个可执行文件的项目。判断方法：看构建日志里链接阶段的占比，或者数一数项目里有多少个 bin/test 目标。</p>
+<h3 id="a5-nightly-并行前端flag-名有坑">A5. nightly 并行前端：flag 名有坑</h3>
+<div class="expressive-code"><figure class="frame is-terminal"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="bash"><code><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">RUSTFLAGS</span><span style="--0:#8BD5CA">=</span><span style="--0:#A6DA95">"-Zthreads=16"</span><span style="--0:#CAD3F5"> </span><span style="--0:#8AADF4;--0fs:italic">cargo</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">+nightly</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">build</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--release</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="RUSTFLAGS=&quot;-Zthreads=16&quot; cargo +nightly build --release"><div></div></button></div></figure></div>
+<p>收益已在上文配对给出：<strong>−23.2%</strong>。</p>
+<p>但这里有个坑。在 1.100-nightly 上，<code>-Z help</code> 会提示该选项已改名：</p>
+<div class="expressive-code"><figure class="frame"><figcaption class="header"></figcaption><pre data-language="plaintext"><code><div class="ec-line"><div class="code"><span style="--0:#cad3f5">-Z threads=val -- use `--jobs-frontend` instead</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="-Z threads=val -- use &#x60;--jobs-frontend&#x60; instead"><div></div></button></div></figure></div>
+<p>照着提示写会<strong>直接构建失败</strong>，而且失败点很反直觉，卡在探测阶段，编译本身并不报错：</p>
+<div class="expressive-code"><figure class="frame"><figcaption class="header"></figcaption><pre data-language="plaintext"><code><div class="ec-line"><div class="code"><span style="--0:#cad3f5">error: failed to run `rustc` to learn about target-specific information</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#cad3f5">Caused by:</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#cad3f5">  </span></span><span style="--0:#cad3f5">process didn't exit successfully: `rustc.exe - --crate-name ___ --print=file-names</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#cad3f5">     </span></span><span style="--0:#cad3f5">-Zjobs-frontend=16 --crate-type bin ...` (exit code: 1)</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#cad3f5">  </span></span><span style="--0:#cad3f5">--- stderr</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#cad3f5">  </span></span><span style="--0:#cad3f5">error: unknown unstable option: `jobs-frontend`</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="error: failed to run &#x60;rustc&#x60; to learn about target-specific informationCaused by:  process didn&#x27;t exit successfully: &#x60;rustc.exe - --crate-name ___ --print=file-names     -Zjobs-frontend=16 --crate-type bin ...&#x60; (exit code: 1)  --- stderr  error: unknown unstable option: &#x60;jobs-frontend&#x60;"><div></div></button></div></figure></div>
+<p>正确写法只有两种：</p>
+<div class="expressive-code"><figure class="frame is-terminal"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="bash"><code><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">RUSTFLAGS</span><span style="--0:#8BD5CA">=</span><span style="--0:#A6DA95">"-Zthreads=16"</span><span style="--0:#CAD3F5">                          </span><span style="--0:#979EBA;--0fs:italic"># 旧名仍可用，实测有效</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">RUSTFLAGS</span><span style="--0:#8BD5CA">=</span><span style="--0:#A6DA95">"-Zunstable-options --jobs-frontend=16"</span><span style="--0:#CAD3F5">  </span><span style="--0:#979EBA;--0fs:italic"># 新名，但必须同时给 -Zunstable-options</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="RUSTFLAGS=&quot;-Zthreads=16&quot;                          # 旧名仍可用，实测有效RUSTFLAGS=&quot;-Zunstable-options --jobs-frontend=16&quot;  # 新名，但必须同时给 -Zunstable-options"><div></div></button></div></figure></div>
+<p>另需注意：并行前端是<strong>单个 crate 内部</strong>的前端工作并行，而 Cargo 本来就会并行编译多个 crate。所以在“依赖多、单个 crate 小”的项目上收益有限，收益最大的是“依赖很少但单个 crate 巨大”的项目。</p>
+<h3 id="a6-cranelift-后端快但产物不可接受">A6. Cranelift 后端：快，但产物不可接受</h3>
+<div class="expressive-code"><figure class="frame is-terminal"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="bash"><code><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">rustup</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">component</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">add</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">rustc-codegen-cranelift</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--toolchain</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">nightly</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">RUSTFLAGS</span><span style="--0:#8BD5CA">=</span><span style="--0:#A6DA95">"-Zcodegen-backend=cranelift"</span><span style="--0:#CAD3F5"> </span><span style="--0:#8AADF4;--0fs:italic">cargo</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">+nightly</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">build</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--release</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--offline</span><span style="--0:#CAD3F5"> </span><span style="--0:#F5BDE6">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#A6DA95">--target-dir</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">t-cranelift</span><span style="--0:#CAD3F5"> </span><span style="--0:#F5BDE6">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#A6DA95">--config</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">profile.release.lto=</span><span style="--0:#F5A97F">false</span><span style="--0:#CAD3F5"> </span><span style="--0:#F5BDE6">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#A6DA95">--config</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">profile.release.codegen-units=</span><span style="--0:#F5A97F">16</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="rustup component add rustc-codegen-cranelift --toolchain nightlyRUSTFLAGS=&quot;-Zcodegen-backend=cranelift&quot; cargo +nightly build --release --offline \  --target-dir t-cranelift \  --config profile.release.lto=false \  --config profile.release.codegen-units=16"><div></div></button></div></figure></div>
+<table>
+<thead>
+<tr>
+<th>配置</th>
+<th>冷编译</th>
+<th>产物</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nightly + LLVM（<code>lto=off, cgu=16</code>）</td>
+<td>26.48s（3 次中位）</td>
+<td>3,146,752 B（3.00 MiB）</td>
+</tr>
+<tr>
+<td>nightly + Cranelift（同配置）</td>
+<td><strong>23.68s</strong>（单次）</td>
+<td><strong>8,399,360 B（8.01 MiB）</strong></td>
+</tr>
+</tbody>
+</table>
+<p>编译快 <strong>10.6%</strong>（单次测量，仅供参考），产物体积 <strong>2.7 倍</strong>。</p>
+<p>产物做了功能验证（这一步不能省，“能编译”不等于“能跑”）：</p>
+<div class="expressive-code"><figure class="frame is-terminal"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="bash"><code><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">cmd.exe</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">/c</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"t-cranelift\release\dust.exe --version"</span></div></div><div class="ec-line"><div class="code"><span style="--0:#979EBA;--0fs:italic"># Dust 1.2.6</span></div></div><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">cmd.exe</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">/c</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"t-cranelift\release\dust.exe -n 1 src"</span></div></div><div class="ec-line"><div class="code"><span style="--0:#979EBA;--0fs:italic"># 128Ki ┌─┴ src  ...</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="cmd.exe /c &quot;t-cranelift\release\dust.exe --version&quot;cmd.exe /c &quot;t-cranelift\release\dust.exe -n 1 src&quot;"><div></div></button></div></figure></div>
+<p>能正常工作。但 8 MiB 的二进制换 10% 编译时间，只适合 CI 里的快速编译校验，不适合出包。</p>
+<h3 id="a7-一个环境坑msys-bash-无法直接执行产物">A7. 一个环境坑：MSYS bash 无法直接执行产物</h3>
+<p>实测中我发现无法用相对或绝对路径执行刚编出来的 exe：</p>
+<div class="expressive-code"><figure class="frame is-terminal"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="bash"><code><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">./t-base/release/dust.exe</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--version</span></div></div><div class="ec-line"><div class="code"><span style="--0:#979EBA;--0fs:italic"># error: command not found: ./t-base/release/dust.exe   (rc=127)</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">/c/Users/.../t-base/release/dust.exe</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--version</span></div></div><div class="ec-line"><div class="code"><span style="--0:#979EBA;--0fs:italic"># error: command not found                                   (rc=127)</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="./t-base/release/dust.exe --version/c/Users/.../t-base/release/dust.exe --version"><div></div></button></div></figure></div>
+<p>但走 PATH 或 <code>cmd.exe</code> 就正常：</p>
+<div class="expressive-code"><figure class="frame is-terminal"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="bash"><code><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">PATH</span><span style="--0:#8BD5CA">=</span><span style="--0:#A6DA95">"</span><span style="--0:#CAD3F5">$PWD</span><span style="--0:#A6DA95">/t-base/release:</span><span style="--0:#CAD3F5">$PATH</span><span style="--0:#A6DA95">"</span><span style="--0:#CAD3F5"> </span><span style="--0:#8AADF4;--0fs:italic">dust.exe</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--version</span></div></div><div class="ec-line"><div class="code"><span style="--0:#979EBA;--0fs:italic"># Dust 1.2.6</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">cmd.exe</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">/c</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"t-base\release\dust.exe --version"</span></div></div><div class="ec-line"><div class="code"><span style="--0:#979EBA;--0fs:italic"># Dust 1.2.6</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="PATH=&quot;$PWD/t-base/release:$PATH&quot; dust.exe --versioncmd.exe /c &quot;t-base\release\dust.exe --version&quot;"><div></div></button></div></figure></div>
+<p>文件本身是合法的 <code>PE32+ executable ... x86-64</code>（<code>file</code> 确认），所以产物没问题，是这套 MSYS 环境对带路径的 exe 执行有限制。如果你复现时遇到同样的 <code>rc=127</code>，别怀疑编译，换 PATH 或 <code>cmd.exe</code> 调用即可。</p>
+<h2 id="四实验-bexe-体积的逐项消融">四、实验 B：exe 体积的逐项消融</h2>
+<h3 id="b1-设计">B1. 设计</h3>
+<p>真实项目的 release profile 是一整套开关，无法回答“每个开关各值多少”。所以另建一个零依赖的单 crate，用多个继承自 <code>release</code> 的 profile，每次只动一个变量：</p>
+<div class="expressive-code"><figure class="frame"><figcaption class="header"></figcaption><pre data-language="toml"><code><div class="ec-line"><div class="code"><span style="--0:#979EBA">[</span><span style="--0:#CAD3F5">package</span><span style="--0:#979EBA">]</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">name </span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"size-bench"</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">version </span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"0.1.0"</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">edition </span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"2021"</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#979EBA">[</span><span style="--0:#CAD3F5">profile.release</span><span style="--0:#979EBA">]</span><span style="--0:#CAD3F5">                   </span><span style="--0:#979EBA;--0fs:italic"># 默认：opt-level 3, cgu 16, 无 LTO, unwind, 不 strip</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#979EBA">[</span><span style="--0:#CAD3F5">profile.p-lto</span><span style="--0:#979EBA">]</span><span style="--0:#CAD3F5">                     </span><span style="--0:#979EBA;--0fs:italic"># 只加 LTO</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">inherits </span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"release"</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">lto </span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"fat"</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#979EBA">[</span><span style="--0:#CAD3F5">profile.p-cgu</span><span style="--0:#979EBA">]</span><span style="--0:#CAD3F5">                     </span><span style="--0:#979EBA;--0fs:italic"># 只加 codegen-units=1</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">inherits </span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"release"</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">codegen-units </span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5"> </span><span style="--0:#F5A97F">1</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#979EBA">[</span><span style="--0:#CAD3F5">profile.p-abort</span><span style="--0:#979EBA">]</span><span style="--0:#CAD3F5">                   </span><span style="--0:#979EBA;--0fs:italic"># 只加 panic=abort</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">inherits </span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"release"</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">panic </span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"abort"</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#979EBA">[</span><span style="--0:#CAD3F5">profile.p-strip</span><span style="--0:#979EBA">]</span><span style="--0:#CAD3F5">                   </span><span style="--0:#979EBA;--0fs:italic"># 只加 strip</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">inherits </span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"release"</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">strip </span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"symbols"</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#979EBA">[</span><span style="--0:#CAD3F5">profile.p-full</span><span style="--0:#979EBA">]</span><span style="--0:#CAD3F5">                    </span><span style="--0:#979EBA;--0fs:italic"># 四项全上</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">inherits </span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"release"</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">lto </span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"fat"</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">codegen-units </span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5"> </span><span style="--0:#F5A97F">1</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">panic </span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"abort"</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">strip </span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"symbols"</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#979EBA">[</span><span style="--0:#CAD3F5">profile.p-nostrip</span><span style="--0:#979EBA">]</span><span style="--0:#CAD3F5">                 </span><span style="--0:#979EBA;--0fs:italic"># 与 p-full 相同但 strip=none（用于隔离 strip）</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">inherits </span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"release"</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">lto </span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"fat"</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">codegen-units </span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5"> </span><span style="--0:#F5A97F">1</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">panic </span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"abort"</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">strip </span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"none"</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#979EBA">[</span><span style="--0:#CAD3F5">profile.p-sizez</span><span style="--0:#979EBA">]</span><span style="--0:#CAD3F5">                   </span><span style="--0:#979EBA;--0fs:italic"># 全套 + opt-level=z</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">inherits </span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"release"</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">opt-level </span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"z"</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">lto </span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"fat"</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">codegen-units </span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5"> </span><span style="--0:#F5A97F">1</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">panic </span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"abort"</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">strip </span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"symbols"</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#979EBA">[</span><span style="--0:#CAD3F5">profile.p-sizez-dbg</span><span style="--0:#979EBA">]</span><span style="--0:#CAD3F5">               </span><span style="--0:#979EBA;--0fs:italic"># 全套 + opt-level=z + debug=1</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">inherits </span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"release"</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">opt-level </span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"z"</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">lto </span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"fat"</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">codegen-units </span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5"> </span><span style="--0:#F5A97F">1</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">panic </span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"abort"</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">strip </span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"none"</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">debug </span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5"> </span><span style="--0:#F5A97F">1</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="[package]name = &quot;size-bench&quot;version = &quot;0.1.0&quot;edition = &quot;2021&quot;[profile.release]                   # 默认：opt-level 3, cgu 16, 无 LTO, unwind, 不 strip[profile.p-lto]                     # 只加 LTOinherits = &quot;release&quot;lto = &quot;fat&quot;[profile.p-cgu]                     # 只加 codegen-units=1inherits = &quot;release&quot;codegen-units = 1[profile.p-abort]                   # 只加 panic=abortinherits = &quot;release&quot;panic = &quot;abort&quot;[profile.p-strip]                   # 只加 stripinherits = &quot;release&quot;strip = &quot;symbols&quot;[profile.p-full]                    # 四项全上inherits = &quot;release&quot;lto = &quot;fat&quot;codegen-units = 1panic = &quot;abort&quot;strip = &quot;symbols&quot;[profile.p-nostrip]                 # 与 p-full 相同但 strip=none（用于隔离 strip）inherits = &quot;release&quot;lto = &quot;fat&quot;codegen-units = 1panic = &quot;abort&quot;strip = &quot;none&quot;[profile.p-sizez]                   # 全套 + opt-level=zinherits = &quot;release&quot;opt-level = &quot;z&quot;lto = &quot;fat&quot;codegen-units = 1panic = &quot;abort&quot;strip = &quot;symbols&quot;[profile.p-sizez-dbg]               # 全套 + opt-level=z + debug=1inherits = &quot;release&quot;opt-level = &quot;z&quot;lto = &quot;fat&quot;codegen-units = 1panic = &quot;abort&quot;strip = &quot;none&quot;debug = 1"><div></div></button></div></figure></div>
+<p>被测代码是纯 std 的字符串/哈希表/格式化小程序（约 60 行），刻意包含格式化、<code>HashMap</code>、<code>panic!</code> 路径和 <code>#[inline(never)]</code> 函数，让各优化等级有可区分的产物。</p>
+<p>构建与测量：</p>
+<div class="expressive-code"><figure class="frame is-terminal"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="bash"><code><div class="ec-line"><div class="code"><span style="--0:#C6A0F6">for</span><span style="--0:#CAD3F5"> p </span><span style="--0:#C6A0F6">in</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">release</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">p-lto</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">p-cgu</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">p-abort</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">p-strip</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">p-full</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">p-nostrip</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">p-sizez</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">p-sizez-dbg</span><span style="--0:#979EBA">;</span><span style="--0:#CAD3F5"> </span><span style="--0:#C6A0F6">do</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#8AADF4;--0fs:italic">cargo</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">build</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--profile</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"</span><span style="--0:#CAD3F5">$p</span><span style="--0:#A6DA95">"</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#ED8796;--0fs:italic">stat</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">-c</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">'%s %n'</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"target/</span><span style="--0:#CAD3F5">$p</span><span style="--0:#A6DA95">/size-bench.exe"</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#ED8796;--0fs:italic">stat</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">-c</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">'%s %n'</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"target/</span><span style="--0:#CAD3F5">$p</span><span style="--0:#A6DA95">/size_bench.pdb"</span><span style="--0:#CAD3F5"> </span><span style="--0:#8BD5CA">2&gt;</span><span style="--0:#A6DA95">/dev/null</span></div></div><div class="ec-line"><div class="code"><span style="--0:#C6A0F6">done</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="for p in release p-lto p-cgu p-abort p-strip p-full p-nostrip p-sizez p-sizez-dbg; do  cargo build --profile &quot;$p&quot;  stat -c &#x27;%s %n&#x27; &quot;target/$p/size-bench.exe&quot;  stat -c &#x27;%s %n&#x27; &quot;target/$p/size_bench.pdb&quot; 2>/dev/nulldone"><div></div></button></div></figure></div>
+<h3 id="b2-结果">B2. 结果</h3>
+<table>
+<thead>
+<tr>
+<th>profile</th>
+<th>exe（字节）</th>
+<th>exe（KiB）</th>
+<th>相对默认</th>
+<th>该档编译耗时</th>
+<th>pdb（字节）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>release 默认</td>
+<td>156,672</td>
+<td>153.0</td>
+<td>—</td>
+<td>0.49s</td>
+<td>1,331,200</td>
+</tr>
+<tr>
+<td><code>+ lto = "fat"</code></td>
+<td>143,360</td>
+<td>140.0</td>
+<td>−8.5%</td>
+<td>1.33s</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>+ codegen-units = 1</code></td>
+<td>155,136</td>
+<td>151.5</td>
+<td>−1.0%</td>
+<td>0.54s</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>+ panic = "abort"</code></td>
+<td>151,040</td>
+<td>147.5</td>
+<td>−3.6%</td>
+<td>0.44s</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>+ strip = "symbols"</code></td>
+<td>156,672</td>
+<td>153.0</td>
+<td><strong>0.0%</strong></td>
+<td>0.45s</td>
+<td>—</td>
+</tr>
+<tr>
+<td>四项全上（<code>p-full</code>）</td>
+<td>135,168</td>
+<td>132.0</td>
+<td>−13.7%</td>
+<td>1.39s</td>
+<td>897,024</td>
+</tr>
+<tr>
+<td>四项全上但 <code>strip="none"</code>（<code>p-nostrip</code>）</td>
+<td>135,168</td>
+<td>132.0</td>
+<td>−13.7%</td>
+<td>1.40s</td>
+<td>897,024</td>
+</tr>
+<tr>
+<td>全套 + <code>opt-level = "z"</code>（<code>p-sizez</code>）</td>
+<td>128,000</td>
+<td>125.0</td>
+<td><strong>−18.3%</strong></td>
+<td>1.26s</td>
+<td>888,832</td>
+</tr>
+<tr>
+<td>全套 + <code>opt-level="z"</code> + <code>debug=1</code></td>
+<td>128,512</td>
+<td>125.5</td>
+<td>−18.0%</td>
+<td>1.30s</td>
+<td>987,136</td>
+</tr>
+</tbody>
+</table>
+<p>性价比排序：<code>lto</code>（−8.5%）&gt; <code>panic=abort</code>（−3.6%）&gt; <code>codegen-units=1</code>（−1.0%）&gt; <code>strip</code>（0.0%）。再加上 <code>opt-level="z"</code> 才能把总收益推到 −18.3%。</p>
+<p>代价用编译时间衡量：默认档 0.49s，上了 LTO 后 1.33～1.40s，<strong>2.7 倍</strong>。小 crate 上不明显，真实项目里这就是 A1 表里那 15 秒的差距。</p>
+<h3 id="b3-重点windows-上-strip-是无效操作">B3. 重点：Windows 上 <code>strip</code> 是无效操作</h3>
+<p>这一项我做了最严格的对照：两个 profile 除 <code>strip</code> 外完全相同（都是 <code>lto=fat, codegen-units=1, panic=abort</code>）：</p>
+<table>
+<thead>
+<tr>
+<th>配置</th>
+<th>exe</th>
+<th>pdb</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>strip = "symbols"</code>（<code>p-full</code>）</td>
+<td>135,168 B</td>
+<td>897,024 B</td>
+</tr>
+<tr>
+<td><code>strip = "none"</code>（<code>p-nostrip</code>）</td>
+<td>135,168 B</td>
+<td>897,024 B</td>
+</tr>
+</tbody>
+</table>
+<p><strong>字节数完全相同，连 <code>.pdb</code> 都没变。</strong></p>
+<p>原因：MSVC 目标下的调试信息与符号由 <code>link.exe</code> 决定，写进<strong>独立的 <code>.pdb</code> 文件</strong>，而 rustc 的 <code>strip</code> 走 LLVM objcopy 路径。面对 PE/COFF 产物，绝大多数符号本来就不在 exe 里，strip 没有东西可剥。</p>
+<p>所以你不需要为 strip 反复调参。这条结论只适用于 <code>*-pc-windows-msvc</code>；Linux ELF 和 macOS Mach-O 上 strip 是真实有效的（符号表内嵌在可执行文件里），别把 Windows 的结论外推。</p>
+<h3 id="b4-pdb-才是体积大头">B4. <code>.pdb</code> 才是体积大头</h3>
+<table>
+<thead>
+<tr>
+<th>产物</th>
+<th>exe</th>
+<th>pdb</th>
+<th>比例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>小 crate，release 默认</td>
+<td>153.0 KiB</td>
+<td>1.27 MiB</td>
+<td>8.5×</td>
+</tr>
+<tr>
+<td>小 crate，四项全上</td>
+<td>132.0 KiB</td>
+<td>876 KiB</td>
+<td>6.6×</td>
+</tr>
+<tr>
+<td>小 crate，<code>opt-level="z"</code> 全套</td>
+<td>125.0 KiB</td>
+<td>868 KiB</td>
+<td>6.9×</td>
+</tr>
+<tr>
+<td>小 crate，<code>debug=1</code> 不 strip</td>
+<td>125.5 KiB</td>
+<td>964 KiB</td>
+<td>7.7×</td>
+</tr>
+<tr>
+<td>du-dust，默认 profile</td>
+<td>2.75 MiB</td>
+<td>1.50 MiB</td>
+<td>0.55×</td>
+</tr>
+</tbody>
+</table>
+<p>在 exe 上抠 8.5% 的同时，旁边躺着一个比它大 6～8 倍的 <code>.pdb</code>。发布时把 <code>.pdb</code> 单独归档、不随分发包发出去，收益远大于继续调优化等级。</p>
+<p>顺带一个反直觉点：<code>debug = 1</code> 在这一档里几乎没让 exe 变大（125.5 vs 125.0 KiB，+0.4%），但 pdb 从 868 KiB 涨到 964 KiB。Windows 的调试信息进 pdb 不进 exe，所以“加调试信息会不会让发布体积变大”这个担心，在 MSVC 上基本不成立。</p>
+<h2 id="五实验-ccargo-缓存勘察">五、实验 C：Cargo 缓存勘察</h2>
+<div class="expressive-code"><figure class="frame is-terminal"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="bash"><code><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">du</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">-sh</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">~/.cargo/registry/cache</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">~/.cargo/registry/src</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">~/.cargo/registry/index</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">~/.cargo/git</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">~/.cargo/bin</span></div></div><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">du</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">-sh</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">~/.rustup</span></div></div><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">du</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">-sh</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"</span><span style="--0:#CAD3F5">$TEMP</span><span style="--0:#A6DA95">"/proc-macro-srv</span><span style="--0:#CAD3F5">*</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="du -sh ~/.cargo/registry/cache ~/.cargo/registry/src ~/.cargo/registry/index ~/.cargo/git ~/.cargo/bindu -sh ~/.rustupdu -sh &quot;$TEMP&quot;/proc-macro-srv*"><div></div></button></div></figure></div>
+<table>
+<thead>
+<tr>
+<th>位置</th>
+<th>实测大小</th>
+<th>删掉的代价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>项目 <code>target/</code>（本实验各档）</td>
+<td>217 MB ～ 677 MB 每档</td>
+<td>全量重编</td>
+</tr>
+<tr>
+<td><code>~/.cargo/registry/src</code></td>
+<td>642 MB</td>
+<td>重新解压已下载的包</td>
+</tr>
+<tr>
+<td><code>~/.cargo/registry/cache</code></td>
+<td>281 MB</td>
+<td>重新下载 <code>.crate</code></td>
+</tr>
+<tr>
+<td><code>~/.cargo/registry/index</code></td>
+<td>73 MB</td>
+<td>重新拉索引</td>
+</tr>
+<tr>
+<td><code>~/.cargo/git</code></td>
+<td>17 MB</td>
+<td>重新 clone git 依赖</td>
+</tr>
+<tr>
+<td><code>~/.cargo/bin</code></td>
+<td>20 MB</td>
+<td><code>cargo install</code> 装的东西全没</td>
+</tr>
+<tr>
+<td><code>~/.rustup</code>（stable + nightly）</td>
+<td>3.2 GB</td>
+<td>重新下载工具链（各 1.6 GB）</td>
+</tr>
+<tr>
+<td><code>%TEMP%\proc-macro-srv*</code></td>
+<td><strong>794 MB / 10 份</strong></td>
+<td>无需代价，纯残留</td>
+</tr>
+</tbody>
+</table>
+<p>各档 target 目录的实际占用（这也是为什么实验后要清理）：</p>
+<table>
+<thead>
+<tr>
+<th>目录</th>
+<th>大小</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>t-dev（dev profile）</td>
+<td>677 MB</td>
+</tr>
+<tr>
+<td>t-thin</td>
+<td>442 MB</td>
+</tr>
+<tr>
+<td>t-fast / t-raw</td>
+<td>440 MB</td>
+</tr>
+<tr>
+<td>t-base / t-lld</td>
+<td>435 MB</td>
+</tr>
+<tr>
+<td>t-check</td>
+<td>217 MB</td>
+</tr>
+</tbody>
+</table>
+<p>（<code>cargo check</code> 的目录只有 217 MB，不到完整 build 的一半。）</p>
+<p><code>%TEMP%</code> 下的 <code>proc-macro-srv*</code> 值得单独说：</p>
+<div class="expressive-code"><figure class="frame"><figcaption class="header"></figcaption><pre data-language="plaintext"><code><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#cad3f5">  </span></span><span style="--0:#cad3f5">23 MB  proc-macro-srv5b44-0      172 MB  proc-macro-srv74cc-0</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#cad3f5"> </span></span><span style="--0:#cad3f5">111 MB  proc-macro-srv754c-0      172 MB  proc-macro-srv77e0-0</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#cad3f5"> </span></span><span style="--0:#cad3f5">111 MB  proc-macro-srv77e0-1       23 MB  proc-macro-srv7dec-0</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#cad3f5">  </span></span><span style="--0:#cad3f5">69 MB  proc-macro-srv8410-0       23 MB  proc-macro-srva90c-0</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#cad3f5">  </span></span><span style="--0:#cad3f5">69 MB  proc-macro-srvaf88-0       23 MB  proc-macro-srvb998-0</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="  23 MB  proc-macro-srv5b44-0      172 MB  proc-macro-srv74cc-0 111 MB  proc-macro-srv754c-0      172 MB  proc-macro-srv77e0-0 111 MB  proc-macro-srv77e0-1       23 MB  proc-macro-srv7dec-0  69 MB  proc-macro-srv8410-0       23 MB  proc-macro-srva90c-0  69 MB  proc-macro-srvaf88-0       23 MB  proc-macro-srvb998-0"><div></div></button></div></figure></div>
+<p>共 10 个目录、约 794 MB。这是 rust-analyzer 为每个工具链解压的 proc-macro server 副本，进程退出后不清理，日积月累。确认没有 rust-analyzer 在跑后可以直接删：</p>
+<div class="expressive-code"><figure class="frame is-terminal"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="bash"><code><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">rm</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">-rf</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"</span><span style="--0:#CAD3F5">$TEMP</span><span style="--0:#A6DA95">"/proc-macro-srv</span><span style="--0:#CAD3F5">*</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="rm -rf &quot;$TEMP&quot;/proc-macro-srv*"><div></div></button></div></figure></div>
+<p>清理命令清单：</p>
+<div class="expressive-code"><figure class="frame is-terminal"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="bash"><code><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">cargo</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">clean</span><span style="--0:#CAD3F5">                     </span><span style="--0:#979EBA;--0fs:italic"># 清当前项目 target（通常是最大头）</span></div></div><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">cargo</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">cache</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">-a</span><span style="--0:#CAD3F5">                  </span><span style="--0:#979EBA;--0fs:italic"># cargo-cache 插件，清 registry 里的陈旧版本</span></div></div><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">cargo</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">cache</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--autoclean</span><span style="--0:#CAD3F5">         </span><span style="--0:#979EBA;--0fs:italic"># 自动清理</span></div></div><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">rm</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">-rf</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">~/.cargo/registry/src</span><span style="--0:#CAD3F5">    </span><span style="--0:#979EBA;--0fs:italic"># 清源码缓存，下次自动重新解压</span></div></div><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">rm</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">-rf</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"</span><span style="--0:#CAD3F5">$TEMP</span><span style="--0:#A6DA95">"/proc-macro-srv</span><span style="--0:#CAD3F5">*</span><span style="--0:#CAD3F5">  </span><span style="--0:#979EBA;--0fs:italic"># 794 MB 残留</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="cargo clean                     # 清当前项目 target（通常是最大头）cargo cache -a                  # cargo-cache 插件，清 registry 里的陈旧版本cargo cache --autoclean         # 自动清理rm -rf ~/.cargo/registry/src    # 清源码缓存，下次自动重新解压rm -rf &quot;$TEMP&quot;/proc-macro-srv*  # 794 MB 残留"><div></div></button></div></figure></div>
+<p>另外这台机器<strong>没有</strong> <code>~/.cargo/config.toml</code>，全局配置为空。跨项目、跨机器的产物级缓存要靠 <code>sccache</code>（<code>cargo install sccache</code> + <code>RUSTC_WRAPPER=sccache</code>），这部分我没有实测，不写结论。</p>
+<h2 id="六结论与证据索引">六、结论与证据索引</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>结论</th>
+<th>支撑数据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>日常用 <code>dev</code> 迭代，别用 <code>release</code></td>
+<td>dev 改一行 1.19s vs release 改一行 18.27s</td>
+</tr>
+<tr>
+<td>2</td>
+<td>release 没有增量编译</td>
+<td>release 无改动 18.17s，改一行 18.27s，差 0.1s</td>
+</tr>
+<tr>
+<td>3</td>
+<td>根因是 build script 每次重跑 + LTO 全量重链</td>
+<td><code>-v</code> 日志出现 <code>Running ...build-script-build</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>cargo check</code> 是第二便宜的手段</td>
+<td>18.92s，比 release build 快 54.6%</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>lto</code> 是编译时间的最大变量，也是体积的最大杠杆</td>
+<td>关掉 LTO 省 36.4% 时间，代价 exe +9.1%</td>
+</tr>
+<tr>
+<td>6</td>
+<td>thin LTO 在此项目上双输</td>
+<td>26.60s（≈关闭 LTO 的 26.48s），但体积大 3.4%</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>strip</code> 在 Windows/MSVC 上完全无效</td>
+<td>strip 开/关：exe 均 135,168 B，pdb 均 897,024 B</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>.pdb</code> 比 exe 大 6～8 倍，应单独归档</td>
+<td>小 crate：132 KiB exe / 876 KiB pdb</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>opt-level="z"</code> 是体积的最后一档</td>
+<td>−18.3%（全套基础上再降）</td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>rust-lld</code> 对单二进制项目零收益</td>
+<td>42.35s vs 41.66s（噪声内）</td>
+</tr>
+<tr>
+<td>11</td>
+<td>单二进制项目用不到 lld 的原因：无链接阶段</td>
+<td>74 个依赖全为 <code>.rlib</code></td>
+</tr>
+<tr>
+<td>12</td>
+<td>nightly 并行前端真实收益 −23.2%</td>
+<td>同版本配对：39.64s → 30.43s</td>
+</tr>
+<tr>
+<td>13</td>
+<td><code>-Zjobs-frontend=N</code> 会直接构建失败</td>
+<td><code>error: unknown unstable option: jobs-frontend</code></td>
+</tr>
+<tr>
+<td>14</td>
+<td>Cranelift 编译快 10.6%，产物 2.7 倍</td>
+<td>23.68s / 8.01 MiB vs 26.48s / 3.00 MiB</td>
+</tr>
+<tr>
+<td>15</td>
+<td><code>panic="abort"</code> 体积收益 3.6%</td>
+<td>147.5 KiB vs 153.0 KiB</td>
+</tr>
+<tr>
+<td>16</td>
+<td><code>codegen-units=1</code> 体积收益仅 1.0%</td>
+<td>151.5 KiB vs 153.0 KiB</td>
+</tr>
+<tr>
+<td>17</td>
+<td>缓存占用最大的是 <code>.rustup</code> 与 <code>registry/src</code></td>
+<td>3.2 GB / 642 MB</td>
+</tr>
+<tr>
+<td>18</td>
+<td><code>%TEMP%</code> 有 794 MB rust-analyzer 残留</td>
+<td>10 个 <code>proc-macro-srv*</code> 目录</td>
+</tr>
+<tr>
+<td>19</td>
+<td>MSYS 下必须走 PATH 或 cmd.exe 执行产物</td>
+<td>直接调用 rc=127，走 PATH 输出 <code>Dust 1.2.6</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="七局限">七、局限</h2>
+<p>诚实地列出这份报告的外推边界：</p>
+<ul>
+<li><strong>单机单项目。</strong> 只有一台 16 核机器、一个真实项目。各档的百分比与项目规模、依赖数量、单 crate 体量强相关，别把「−36.4%」「−23.2%」当成通用常数。</li>
+<li><strong>每档 3 次，未做统计检验。</strong> 报的是中位数与极差，用来观察稳定性够用，但不构成显著性结论。极差在 0.5～1.35s，与部分配置间的差距（如 thin 26.60 vs lto=off 26.48）同量级，所以<strong>这几档之间的差异不能被判定为真实差异</strong>，我据实写出而不做强结论。</li>
+<li><strong>跨版本比较已单独标注。</strong> nightly 1.100 与 stable 1.98 的差异（约 −4.8%）混在“版本升级”里，只有同版本配对数据用于归因。</li>
+<li><strong><code>rust-lld</code> 与 Cranelift 是单次测量。</strong> 这两项没做 3 次重复，报告里已注明，它们的差额（+1.7% 与 −10.6%）比重复测量的噪声更接近临界。</li>
+<li><strong>体积实验用的是小 crate。</strong> 小 crate 的符号/对齐占比与大项目不同，绝对 KiB 数不可直接套用，但开关之间的<strong>相对贡献</strong>（lto ≫ abort &gt; cgu &gt; strip=0）具有参考价值。</li>
+<li><strong><code>strip</code> 的结论仅限 MSVC。</strong> ELF/Mach-O 上结论会不同。</li>
+<li><strong>未测项</strong>：<code>sccache</code>、<code>-Zbuild-std</code>、<code>mold</code> 链接器（Linux）、<code>debug = "line-tables-only"</code>、增量编译在 release 下强制开启（<code>incremental = true</code>）的效果。这些都可能显著改变结论，本报告不涉及。</li>
+</ul>
+<h2 id="八复现脚本">八、复现脚本</h2>
+<div class="expressive-code"><figure class="frame"><figcaption class="header"></figcaption><pre data-language="bash"><code><div class="ec-line"><div class="code"><span style="--0:#F5BDE6;--0fs:italic">#!/usr/bin/env bash</span></div></div><div class="ec-line"><div class="code"><span style="--0:#979EBA;--0fs:italic"># 复现本报告的编译速度实验（需要网络或用 --offline + 本地 registry 缓存）</span></div></div><div class="ec-line"><div class="code"><span style="--0:#ED8796;--0fs:italic">set</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">-u</span></div></div><div class="ec-line"><div class="code"><span style="--0:#C6A0F6">export</span><span style="--0:#CAD3F5"> CARGO_TERM_COLOR</span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5">never</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#979EBA;--0fs:italic"># 1. 准备源码副本</span></div></div><div class="ec-line"><div class="code"><span style="--0:#ED8796;--0fs:italic">cd</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">/path/to/workdir</span></div></div><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">cp</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">-r</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">~/.cargo/registry/src/index.crates.io-</span><span style="--0:#CAD3F5">*</span><span style="--0:#A6DA95">/du-dust-1.2.6</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">dust2</span></div></div><div class="ec-line"><div class="code"><span style="--0:#ED8796;--0fs:italic">cd</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">dust2</span><span style="--0:#CAD3F5"> </span><span style="--0:#979EBA">&amp;&amp;</span><span style="--0:#CAD3F5"> </span><span style="--0:#8AADF4;--0fs:italic">rm</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">-f</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">Cargo.lock</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#979EBA;--0fs:italic"># 2. 工具函数：从 Cargo 输出里取耗时（Cargo 输出 "Finished ... in X.XXs"）</span></div></div><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">tm</span><span style="--0:#979EBA">()</span><span style="--0:#CAD3F5"> </span><span style="--0:#979EBA">{</span><span style="--0:#CAD3F5"> </span><span style="--0:#8AADF4;--0fs:italic">grep</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">-o</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"in [0-9.]*s"</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">/tmp/r.log</span><span style="--0:#CAD3F5"> </span><span style="--0:#8BD5CA">|</span><span style="--0:#CAD3F5"> </span><span style="--0:#8AADF4;--0fs:italic">sed</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">-n</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">'$p'</span><span style="--0:#CAD3F5"> </span><span style="--0:#8BD5CA">|</span><span style="--0:#CAD3F5"> </span><span style="--0:#8AADF4;--0fs:italic">grep</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">-o</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"[0-9.]*"</span><span style="--0:#979EBA">;</span><span style="--0:#CAD3F5"> </span><span style="--0:#979EBA">}</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#979EBA;--0fs:italic"># 3. 单档测量：删掉 target 目录保证冷编译</span></div></div><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">one</span><span style="--0:#979EBA">()</span><span style="--0:#CAD3F5"> </span><span style="--0:#979EBA">{</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#C6A0F6">local</span><span style="--0:#CAD3F5"> label</span><span style="--0:#8BD5CA">=</span><span style="--0:#A6DA95">"</span><span style="--0:#EE99A0;--0fs:italic">$1</span><span style="--0:#A6DA95">"</span><span style="--0:#CAD3F5"> tdir</span><span style="--0:#8BD5CA">=</span><span style="--0:#A6DA95">"</span><span style="--0:#EE99A0;--0fs:italic">$2</span><span style="--0:#A6DA95">"</span><span style="--0:#979EBA">;</span><span style="--0:#CAD3F5"> </span><span style="--0:#ED8796;--0fs:italic">shift</span><span style="--0:#CAD3F5"> </span><span style="--0:#F5A97F">2</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#8AADF4;--0fs:italic">rm</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">-rf</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"</span><span style="--0:#CAD3F5">$tdir</span><span style="--0:#A6DA95">"</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#8AADF4;--0fs:italic">"</span><span style="--0:#EE99A0;--0fs:italic">$@</span><span style="--0:#8AADF4;--0fs:italic">"</span><span style="--0:#CAD3F5"> </span><span style="--0:#8BD5CA">&gt;</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">/tmp/r.log</span><span style="--0:#CAD3F5"> </span><span style="--0:#8BD5CA">2&gt;&amp;1</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#C6A0F6">local</span><span style="--0:#CAD3F5"> rc</span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5">$?</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#C6A0F6">local</span><span style="--0:#CAD3F5"> secs</span><span style="--0:#979EBA">;</span><span style="--0:#CAD3F5"> secs</span><span style="--0:#8BD5CA">=</span><span style="--0:#979EBA">$(</span><span style="--0:#8AADF4;--0fs:italic">tm</span><span style="--0:#979EBA">)</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#C6A0F6">local</span><span style="--0:#CAD3F5"> exe</span><span style="--0:#979EBA">;</span><span style="--0:#CAD3F5"> exe</span><span style="--0:#8BD5CA">=</span><span style="--0:#979EBA">$(</span><span style="--0:#ED8796;--0fs:italic">stat</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">-c</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">%s</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"</span><span style="--0:#CAD3F5">$tdir</span><span style="--0:#A6DA95">/release/dust.exe"</span><span style="--0:#CAD3F5"> </span><span style="--0:#8BD5CA">2&gt;</span><span style="--0:#A6DA95">/dev/null</span><span style="--0:#CAD3F5"> </span><span style="--0:#8BD5CA">||</span><span style="--0:#CAD3F5"> </span><span style="--0:#ED8796;--0fs:italic">echo</span><span style="--0:#CAD3F5"> </span><span style="--0:#F5A97F">0</span><span style="--0:#979EBA">)</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#ED8796;--0fs:italic">echo</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"</span><span style="--0:#CAD3F5">$label</span><span style="--0:#A6DA95"> | </span><span style="--0:#CAD3F5">${secs}</span><span style="--0:#A6DA95">s | rc=</span><span style="--0:#CAD3F5">$rc</span><span style="--0:#A6DA95"> | exe=</span><span style="--0:#CAD3F5">${exe}</span><span style="--0:#A6DA95">B"</span></div></div><div class="ec-line"><div class="code"><span style="--0:#979EBA">}</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#979EBA;--0fs:italic"># 4. 五个配置 × 3 次</span></div></div><div class="ec-line"><div class="code"><span style="--0:#C6A0F6">for</span><span style="--0:#CAD3F5"> i </span><span style="--0:#C6A0F6">in</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">1</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">2</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">3</span><span style="--0:#979EBA">;</span><span style="--0:#CAD3F5"> </span><span style="--0:#C6A0F6">do</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#ED8796;--0fs:italic">echo</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"=== round </span><span style="--0:#CAD3F5">$i</span><span style="--0:#A6DA95"> ==="</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#8AADF4;--0fs:italic">one</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"default        "</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">tA</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">cargo</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">build</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--release</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--offline</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--target-dir</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">tA</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#8AADF4;--0fs:italic">one</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"lto=off cgu16  "</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">tB</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">cargo</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">build</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--release</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--offline</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--target-dir</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">tB</span><span style="--0:#CAD3F5"> </span><span style="--0:#F5BDE6">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">      </span><span style="--0:#A6DA95">--config</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">profile.release.lto=</span><span style="--0:#F5A97F">false</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--config</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">profile.release.codegen-units=</span><span style="--0:#F5A97F">16</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#8AADF4;--0fs:italic">one</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"thin cgu16     "</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">tC</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">cargo</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">build</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--release</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--offline</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--target-dir</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">tC</span><span style="--0:#CAD3F5"> </span><span style="--0:#F5BDE6">\</span></div></div><div class="ec-line"><div class="code"><span class="indent">      </span><span style="--0:#A6DA95">--config</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">'profile.release.lto="thin"'</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--config</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">profile.release.codegen-units=</span><span style="--0:#F5A97F">16</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#8AADF4;--0fs:italic">one</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"nightly thr16  "</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">tD</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">env</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">RUSTFLAGS=-Zthreads=</span><span style="--0:#F5A97F">16</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">cargo</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">+nightly</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">build</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--release</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--offline</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--target-dir</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">tD</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#8AADF4;--0fs:italic">one</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"cargo check    "</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">tE</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">cargo</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">check</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--release</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--offline</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--target-dir</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">tE</span></div></div><div class="ec-line"><div class="code"><span style="--0:#C6A0F6">done</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#979EBA;--0fs:italic"># 5. 热编译 vs 改一行</span></div></div><div class="ec-line"><div class="code"><span style="--0:#C6A0F6">for</span><span style="--0:#CAD3F5"> i </span><span style="--0:#C6A0F6">in</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">1</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">2</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">3</span><span style="--0:#979EBA">;</span><span style="--0:#CAD3F5"> </span><span style="--0:#C6A0F6">do</span><span style="--0:#CAD3F5"> </span><span style="--0:#8AADF4;--0fs:italic">one</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"release warm  #</span><span style="--0:#CAD3F5">$i</span><span style="--0:#A6DA95">"</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">tA</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">cargo</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">build</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--release</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--offline</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--target-dir</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">tA</span><span style="--0:#979EBA">;</span><span style="--0:#CAD3F5"> </span><span style="--0:#C6A0F6">done</span></div></div><div class="ec-line"><div class="code"><span style="--0:#C6A0F6">for</span><span style="--0:#CAD3F5"> i </span><span style="--0:#C6A0F6">in</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">1</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">2</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">3</span><span style="--0:#979EBA">;</span><span style="--0:#CAD3F5"> </span><span style="--0:#C6A0F6">do</span><span style="--0:#CAD3F5"> </span><span style="--0:#8AADF4;--0fs:italic">touch</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">src/main.rs</span><span style="--0:#979EBA">;</span><span style="--0:#CAD3F5"> </span><span style="--0:#8AADF4;--0fs:italic">one</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"release touch #</span><span style="--0:#CAD3F5">$i</span><span style="--0:#A6DA95">"</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">tA</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">cargo</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">build</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--release</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--offline</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--target-dir</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">tA</span><span style="--0:#979EBA">;</span><span style="--0:#CAD3F5"> </span><span style="--0:#C6A0F6">done</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#979EBA;--0fs:italic"># 6. dev 侧对照</span></div></div><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">rm</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">-rf</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">tDev</span></div></div><div class="ec-line"><div class="code"><span style="--0:#8AADF4;--0fs:italic">one</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"dev cold"</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">tDev</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">cargo</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">build</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--offline</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--target-dir</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">tDev</span></div></div><div class="ec-line"><div class="code"><span style="--0:#C6A0F6">for</span><span style="--0:#CAD3F5"> i </span><span style="--0:#C6A0F6">in</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">1</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">2</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">3</span><span style="--0:#979EBA">;</span><span style="--0:#CAD3F5"> </span><span style="--0:#C6A0F6">do</span><span style="--0:#CAD3F5"> </span><span style="--0:#8AADF4;--0fs:italic">one</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"dev warm  #</span><span style="--0:#CAD3F5">$i</span><span style="--0:#A6DA95">"</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">tDev</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">cargo</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">build</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--offline</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--target-dir</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">tDev</span><span style="--0:#979EBA">;</span><span style="--0:#CAD3F5"> </span><span style="--0:#C6A0F6">done</span></div></div><div class="ec-line"><div class="code"><span style="--0:#C6A0F6">for</span><span style="--0:#CAD3F5"> i </span><span style="--0:#C6A0F6">in</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">1</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">2</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">3</span><span style="--0:#979EBA">;</span><span style="--0:#CAD3F5"> </span><span style="--0:#C6A0F6">do</span><span style="--0:#CAD3F5"> </span><span style="--0:#8AADF4;--0fs:italic">touch</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">src/main.rs</span><span style="--0:#979EBA">;</span><span style="--0:#CAD3F5"> </span><span style="--0:#8AADF4;--0fs:italic">one</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"dev touch #</span><span style="--0:#CAD3F5">$i</span><span style="--0:#A6DA95">"</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">tDev</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">cargo</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">build</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--offline</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">--target-dir</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">tDev</span><span style="--0:#979EBA">;</span><span style="--0:#CAD3F5"> </span><span style="--0:#C6A0F6">done</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="#!/usr/bin/env bash# 复现本报告的编译速度实验（需要网络或用 --offline + 本地 registry 缓存）set -uexport CARGO_TERM_COLOR=never# 1. 准备源码副本cd /path/to/workdircp -r ~/.cargo/registry/src/index.crates.io-*/du-dust-1.2.6 dust2cd dust2 &amp;&amp; rm -f Cargo.lock# 2. 工具函数：从 Cargo 输出里取耗时（Cargo 输出 &quot;Finished ... in X.XXs&quot;）tm() { grep -o &quot;in [0-9.]*s&quot; /tmp/r.log | sed -n &#x27;$p&#x27; | grep -o &quot;[0-9.]*&quot;; }# 3. 单档测量：删掉 target 目录保证冷编译one() {  local label=&quot;$1&quot; tdir=&quot;$2&quot;; shift 2  rm -rf &quot;$tdir&quot;  &quot;$@&quot; > /tmp/r.log 2>&amp;1  local rc=$?  local secs; secs=$(tm)  local exe; exe=$(stat -c %s &quot;$tdir/release/dust.exe&quot; 2>/dev/null || echo 0)  echo &quot;$label | ${secs}s | rc=$rc | exe=${exe}B&quot;}# 4. 五个配置 × 3 次for i in 1 2 3; do  echo &quot;=== round $i ===&quot;  one &quot;default        &quot; tA cargo build --release --offline --target-dir tA  one &quot;lto=off cgu16  &quot; tB cargo build --release --offline --target-dir tB \      --config profile.release.lto=false --config profile.release.codegen-units=16  one &quot;thin cgu16     &quot; tC cargo build --release --offline --target-dir tC \      --config &#x27;profile.release.lto=&quot;thin&quot;&#x27; --config profile.release.codegen-units=16  one &quot;nightly thr16  &quot; tD env RUSTFLAGS=-Zthreads=16 cargo +nightly build --release --offline --target-dir tD  one &quot;cargo check    &quot; tE cargo check --release --offline --target-dir tEdone# 5. 热编译 vs 改一行for i in 1 2 3; do one &quot;release warm  #$i&quot; tA cargo build --release --offline --target-dir tA; donefor i in 1 2 3; do touch src/main.rs; one &quot;release touch #$i&quot; tA cargo build --release --offline --target-dir tA; done# 6. dev 侧对照rm -rf tDevone &quot;dev cold&quot; tDev cargo build --offline --target-dir tDevfor i in 1 2 3; do one &quot;dev warm  #$i&quot; tDev cargo build --offline --target-dir tDev; donefor i in 1 2 3; do touch src/main.rs; one &quot;dev touch #$i&quot; tDev cargo build --offline --target-dir tDev; done"><div></div></button></div></figure></div>
+<h2 id="九可以直接抄的配置">九、可以直接抄的配置</h2>
+<p><code>~/.cargo/config.toml</code>：</p>
+<div class="expressive-code"><figure class="frame"><figcaption class="header"></figcaption><pre data-language="toml"><code><div class="ec-line"><div class="code"><span style="--0:#979EBA">[</span><span style="--0:#CAD3F5">target.x86_64-pc-windows-msvc</span><span style="--0:#979EBA">]</span></div></div><div class="ec-line"><div class="code"><span style="--0:#979EBA;--0fs:italic"># 实测对单二进制项目无收益（42.35s vs 41.66s），</span></div></div><div class="ec-line"><div class="code"><span style="--0:#979EBA;--0fs:italic"># 多 bin / 大量测试目标的项目才值得开</span></div></div><div class="ec-line"><div class="code"><span style="--0:#979EBA;--0fs:italic"># linker = "rust-lld"</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#979EBA">[</span><span style="--0:#CAD3F5">net</span><span style="--0:#979EBA">]</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">retry </span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5"> </span><span style="--0:#F5A97F">3</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">git-fetch-with-cli </span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5"> </span><span style="--0:#F5A97F">true</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="[target.x86_64-pc-windows-msvc]# 实测对单二进制项目无收益（42.35s vs 41.66s），# 多 bin / 大量测试目标的项目才值得开# linker = &quot;rust-lld&quot;[net]retry = 3git-fetch-with-cli = true"><div></div></button></div></figure></div>
+<p>项目 <code>Cargo.toml</code>：</p>
+<div class="expressive-code"><figure class="frame"><figcaption class="header"></figcaption><pre data-language="toml"><code><div class="ec-line"><div class="code"><span style="--0:#979EBA">[</span><span style="--0:#CAD3F5">profile.dev</span><span style="--0:#979EBA">]</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">debug </span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5"> </span><span style="--0:#F5A97F">1</span><span style="--0:#CAD3F5">            </span><span style="--0:#979EBA;--0fs:italic"># 默认 2；降到 1 能减小 target/ 并加快链接，断点仍可用</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#979EBA">[</span><span style="--0:#CAD3F5">profile.release</span><span style="--0:#979EBA">]</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">opt-level </span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"z"</span><span style="--0:#CAD3F5">      </span><span style="--0:#979EBA;--0fs:italic"># 体积优先（实测 −18.3%）；要运行速度就写 3</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">lto </span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"fat"</span><span style="--0:#CAD3F5">          </span><span style="--0:#979EBA;--0fs:italic"># 追求最小体积。想省编译时间就用 false（−36.4%），</span></div></div><div class="ec-line"><div class="code"><span class="indent">                     </span><span style="--0:#979EBA;--0fs:italic"># 不建议 "thin"：本项目上它与 false 打平但产物更大</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">codegen-units </span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5"> </span><span style="--0:#F5A97F">1</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">panic </span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5"> </span><span style="--0:#A6DA95">"abort"</span><span style="--0:#CAD3F5">      </span><span style="--0:#979EBA;--0fs:italic"># −3.6%；会禁用 catch_unwind，测试 profile 别继承</span></div></div><div class="ec-line"><div class="code"><span style="--0:#979EBA;--0fs:italic"># strip = "symbols"  # Windows 上无效；Linux/macOS 上保留</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#979EBA">[</span><span style="--0:#CAD3F5">profile.release.package."*"</span><span style="--0:#979EBA">]</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">opt-level </span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5"> </span><span style="--0:#F5A97F">2</span><span style="--0:#CAD3F5">        </span><span style="--0:#979EBA;--0fs:italic"># 依赖不必做极致优化，省下大量编译时间</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="[profile.dev]debug = 1            # 默认 2；降到 1 能减小 target/ 并加快链接，断点仍可用[profile.release]opt-level = &quot;z&quot;      # 体积优先（实测 −18.3%）；要运行速度就写 3lto = &quot;fat&quot;          # 追求最小体积。想省编译时间就用 false（−36.4%），                     # 不建议 &quot;thin&quot;：本项目上它与 false 打平但产物更大codegen-units = 1panic = &quot;abort&quot;      # −3.6%；会禁用 catch_unwind，测试 profile 别继承# strip = &quot;symbols&quot;  # Windows 上无效；Linux/macOS 上保留[profile.release.package.&quot;*&quot;]opt-level = 2        # 依赖不必做极致优化，省下大量编译时间"><div></div></button></div></figure></div>
+<p>仅 nightly 可用的一条（实测 −23.2%）：</p>
+<div class="expressive-code"><figure class="frame"><figcaption class="header"></figcaption><pre data-language="toml"><code><div class="ec-line"><div class="code"><span style="--0:#979EBA">[</span><span style="--0:#CAD3F5">build</span><span style="--0:#979EBA">]</span></div></div><div class="ec-line"><div class="code"><span style="--0:#CAD3F5">rustflags </span><span style="--0:#8BD5CA">=</span><span style="--0:#CAD3F5"> </span><span style="--0:#979EBA">[</span><span style="--0:#A6DA95">"-Zthreads=16"</span><span style="--0:#979EBA">]</span><span style="--0:#CAD3F5">   </span><span style="--0:#979EBA;--0fs:italic"># stable 上会直接报错，别写进全局配置</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="[build]rustflags = [&quot;-Zthreads=16&quot;]   # stable 上会直接报错，别写进全局配置"><div></div></button></div></figure></div>
+<p><code>panic = "abort"</code> 会改变 <code>cargo test</code> 的 panic 行为（无法捕获展开），若测试也走 release profile，务必确认后再开。</p>
+</div><ul class="post-tags tw:flex tw:flex-wrap tw:gap-2 tw:p-0 tw:list-none" aria-label="文章标签"><li><a href="/tags/t-59be0d7f810a/">技术</a></li><li><a href="/tags/t-2ea1b0a7fcf2/">AI生成内容</a></li></ul><nav class="paginav" aria-label="文章导航"><a class="prev" href="/posts/p-16c12424675d/" rel="prev"><span class="paginav-label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>上一篇</span><span class="paginav-title">互联网产品-社会行为再编程</span></a><a class="next" href="/posts/p-10d20918a4ba/" rel="next"><span class="paginav-label">下一篇<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></span><span class="paginav-title">Pi Durable 技术博客</span></a></nav></div></div></article></main></div><footer class="site-footer"><div class="footer-line">© 2026 <a href="/">Lurkerlin&#39;s Blog</a><span> · Powered by Astro</span></div></footer><div id="search-root"></div><script type="module" src="/_astro/SearchLauncher.astro_astro_type_script_index_0_lang.BuDRcZEr.js"></script></div><button type="button" id="top-link" class="top-link" aria-label="回到顶部" title="回到顶部"><svg class="top-link-ring" viewBox="0 0 44 44" fill="none" stroke-width="2" aria-hidden="true"><circle cx="22" cy="22" r="20" stroke="var(--line)"></circle><circle cx="22" cy="22" r="20" pathLength="1" transform="rotate(-90 22 22)" stroke="var(--accent)" stroke-linecap="round" stroke-dasharray="1" stroke-dashoffset="var(--remaining, 1)"></circle></svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"></path><path d="m5 12 7-7 7 7"></path></svg></button></body></html>

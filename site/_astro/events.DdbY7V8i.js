@@ -1,0 +1,1 @@
+var e=`search:open`,t=`[data-search-open]`;export{t as n,e as t};

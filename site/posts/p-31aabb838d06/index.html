@@ -1,0 +1,428 @@
+<!DOCTYPE html><html lang="zh-CN" data-avatar-mode="garden" data-overlayscrollbars-initialize><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="webfont" rel="stylesheet" href="https://npm.elemecdn.com/lxgw-wenkai-screen-webfont@1.7.0/lxgwwenkaiscreen.css" media="print"><noscript><link rel="stylesheet" href="https://npm.elemecdn.com/lxgw-wenkai-screen-webfont@1.7.0/lxgwwenkaiscreen.css"></noscript><meta name="robots" content="index, follow"><meta name="description" content="LangChain 关于持久化 Agent 的白皮书：目标导向、常驻在线、持续变好、多人多界面四大支柱，以及如何用 Deep Agents、Agent Server 与 LangSmith 分别设计、观察和治理这类 agent 的行为。原文发布于 2026-12-08。"><meta name="keywords" content="翻译, 技术, AI, AI生成内容"><meta name="author" content="Lurkerlin"><meta name="theme-color" content="#f6efdf"><meta name="msapplication-TileColor" content="#f6efdf"><link rel="canonical" href="https://lurkerlin.com/posts/p-31aabb838d06/"><link rel="icon" href="/favicon.ico"><link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="alternate" type="application/rss+xml" href="/rss.xml"><link rel="search" type="application/json" href="/index.json"><title>构建持久化 Agent | Lurkerlin&#39;s Blog</title><meta property="og:url" content="https://lurkerlin.com/posts/p-31aabb838d06/"><meta property="og:site_name" content="Lurkerlin's Blog"><meta property="og:title" content="构建持久化 Agent"><meta property="og:description" content="LangChain 关于持久化 Agent 的白皮书：目标导向、常驻在线、持续变好、多人多界面四大支柱，以及如何用 Deep Agents、Agent Server 与 LangSmith 分别设计、观察和治理这类 agent 的行为。原文发布于 2026-12-08。"><meta property="og:locale" content="zh_CN"><meta property="og:type" content="article"><meta property="og:image" content="https://lurkerlin.com/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Lurkerlin's Blog — Ciallo～(∠・ω< )⌒★"><meta property="article:section" content="posts"><meta property="article:published_time" content="2026-12-17T09:09:53.000Z"><meta property="article:modified_time" content="2026-12-17T09:09:53.000Z"><meta property="article:tag" content="翻译"><meta property="article:tag" content="技术"><meta property="article:tag" content="AI"><meta property="article:tag" content="AI生成内容"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="构建持久化 Agent"><meta name="twitter:description" content="LangChain 关于持久化 Agent 的白皮书：目标导向、常驻在线、持续变好、多人多界面四大支柱，以及如何用 Deep Agents、Agent Server 与 LangSmith 分别设计、观察和治理这类 agent 的行为。原文发布于 2026-12-08。"><meta name="twitter:image" content="https://lurkerlin.com/og.png"><meta name="twitter:image:alt" content="Lurkerlin's Blog — Ciallo～(∠・ω< )⌒★"><meta name="referrer" content="no-referrer-when-downgrade"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"构建持久化 Agent","name":"构建持久化 Agent","description":"LangChain 关于持久化 Agent 的白皮书：目标导向、常驻在线、持续变好、多人多界面四大支柱，以及如何用 Deep Agents、Agent Server 与 LangSmith 分别设计、观察和治理这类 agent 的行为。原文发布于 2026-12-08。","keywords":["翻译","技术","AI","AI生成内容"],"wordCount":14063,"inLanguage":"zh-CN","image":["https://lurkerlin.com/og.png"],"datePublished":"2026-12-17T09:09:53.000Z","dateModified":"2026-12-17T09:09:53.000Z","author":{"@type":"Person","name":"Lurkerlin"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://lurkerlin.com/posts/p-31aabb838d06/"},"publisher":{"@type":"Organization","name":"Lurkerlin's Blog","logo":{"@type":"ImageObject","url":"https://lurkerlin.com/apple-touch-icon.png","width":180,"height":180}}}</script><script>(function(){const portraitStorageKey = "avatar-garden";
+const storedPortraits = {"garden":"garden","classic":"classic","crayon":"crayon","on":"garden","off":"classic"};
+
+  try {
+    const stored = localStorage.getItem(portraitStorageKey);
+    if (stored && Object.hasOwn(storedPortraits, stored)) {
+      document.documentElement.dataset.avatarMode = storedPortraits[stored];
+    }
+  } catch {
+    /* The switch still works when storage is blocked. */
+  }
+})();</script><script type="module" src="/_astro/AvatarGarden.astro_astro_type_script_index_0_lang.DXkhlzYH.js"></script><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/_astro/ClientRouter.astro_astro_type_script_index_0_lang.RRVCOuch.js"></script><script>
+      // Storage can throw (private mode, blocked cookies, embedded contexts).
+      // The theme still has to resolve before first paint, or the header renders
+      // both the sun and the moon.
+      let storedTheme = null;
+      try {
+        storedTheme = localStorage.getItem("theme");
+      } catch {
+        /* fall back to the OS preference */
+      }
+      const preferredTheme = window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+      document.documentElement.dataset.theme =
+        storedTheme === "light" || storedTheme === "dark" ? storedTheme : preferredTheme;
+
+      // The command palette shows ⌘K on Apple platforms and Ctrl K elsewhere.
+      const platform =
+        navigator.userAgentData?.platform || navigator.platform || navigator.userAgent;
+      document.documentElement.dataset.os = /mac|iphone|ipad|ipod/i.test(platform)
+        ? "mac"
+        : "other";
+    </script><script type="module" src="/_astro/DocumentLayout.astro_astro_type_script_index_0_lang.g69bo84c.js"></script><script type="module">var e=document.getElementById(`webfont`);if(e){let t=()=>{e.media=`all`};e.sheet?t():e.addEventListener(`load`,t,{once:!0})}</script><style>@keyframes astroFadeInOut{0%{opacity:1}to{opacity:0}}@keyframes astroFadeIn{0%{opacity:0;mix-blend-mode:plus-lighter}to{opacity:1;mix-blend-mode:plus-lighter}}@keyframes astroFadeOut{0%{opacity:1;mix-blend-mode:plus-lighter}to{opacity:0;mix-blend-mode:plus-lighter}}@keyframes astroSlideFromRight{0%{transform:translate(100%)}}@keyframes astroSlideFromLeft{0%{transform:translate(-100%)}}@keyframes astroSlideToRight{to{transform:translate(100%)}}@keyframes astroSlideToLeft{to{transform:translate(-100%)}}@media (prefers-reduced-motion){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*),[data-astro-transition-scope]{animation:none!important}}
+</style><link rel="stylesheet" href="/_astro/DocumentLayout.DCQH24OR.css"><script type="module" src="/_astro/page.Bx2KSkeL.js"></script><style>[data-astro-transition-scope="astro-vvmeq654-1"] { view-transition-name: site-content; }@layer astro { ::view-transition-old(site-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(site-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(site-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(site-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-vvmeq654-1"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-vvmeq654-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-vvmeq654-1"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-vvmeq654-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-vvmeq654-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-vvmeq654-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-vvmeq654-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-vvmeq654-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style></head><body data-overlayscrollbars-initialize><div class="site-shell"><a class="skip-link" href="#main-content" data-astro-reload>跳到正文</a><header class="site-header"><nav class="nav-wrap" aria-label="主导航"><div class="logo"><a class="brand" href="/"><img src="/apple-touch-icon.png" alt="" width="36" height="36"><span>Shell - 壳</span></a></div><div class="nav-right"><div id="site-navigation" class="nav-links" aria-label="站点导航"><div class="nav-drawer-head"><span class="nav-drawer-label">导航</span><button class="icon-button nav-close" type="button" aria-label="关闭导航" data-nav-close><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div><a href="/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 12 3l9 6.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>首页</span></a><a href="/posts/" aria-current="location"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H4z"/><path d="M20 4h-6a3 3 0 0 0-3 3v13a2.5 2.5 0 0 1 2.5-2.5H20z"/></svg><span>手记</span></a><a href="/timeline/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/><path d="M10 12h4"/></svg><span>时间轴</span></a><a href="/labs/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6.5L4.6 18A2 2 0 0 0 6.3 21h11.4a2 2 0 0 0 1.7-3L14 9.5V3"/><path d="M7 15h10"/></svg><span>玩意</span></a><a href="/gallery/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg><span>画廊</span></a><a href="/prompts/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 5 4h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0ZM5 13v7h14v-7M10 20v-5h4v5M9 10l1-6m5 6-1-6"/></svg><span>小卖部</span></a><a href="/about/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>关于</span></a></div><div class="nav-tools"><button type="button" class="search-trigger" data-search-open aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K" aria-label="打开搜索"><svg class="search-trigger-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="search-trigger-label">搜索</span><kbd class="kbd" aria-hidden="true"><span class="kbd-mac">⌘K</span><span class="kbd-other">Ctrl K</span></kbd></button><button id="theme-toggle" class="icon-button theme-toggle" type="button" aria-label="切换为深色主题"><span class="theme-icon" aria-hidden="true"><svg id="sun" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg><svg id="moon" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path></svg></span></button></div></div><button id="menu-toggle" class="icon-button menu-toggle" type="button" aria-label="展开导航" aria-controls="site-navigation" aria-expanded="false" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></button></nav><div class="nav-scrim" data-nav-scrim aria-hidden="true"></div></header><div data-astro-transition-scope="astro-vvmeq654-1" class="site-content"><main id="main-content" tabindex="-1" class="main page-main article-main"><article class="post"><a class="tw:inline-flex tw:items-center tw:gap-1.5 tw:mb-4 tw:text-muted tw:text-md tw:no-underline tw:hover:text-accent" href="/posts/" data-back="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>手记</a><header class="post-header"><h1>构建持久化 Agent</h1><p class="tw:m-0 tw:flex tw:flex-wrap tw:gap-y-1 tw:gap-x-1.5 tw:text-sm tw:text-muted"><time datetime="2026-12-17T09:09:53.000Z">2026年12月17日</time> <span> · 36 分钟</span> <span> · 14063 字</span> <span> · Lurkerlin</span></p></header><div class="article-layout"><aside class="toc-rail tw:min-w-0 tw:col-start-2 tw:row-start-1 tw:self-stretch"><details class="toc-panel" open><summary class="toc-label" accesskey="c" title="(Alt + C)">目录</summary><nav aria-label="文章目录"><ol class="toc-list"><li class="toc-item toc-level-2"><a data-toc-link href="#我们是怎么走到这一步的">我们是怎么走到这一步的</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#持久化-agent-的实例">持久化 Agent 的实例</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#是什么让-agent-变得持久">是什么让 agent 变得持久</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#目标导向">目标导向</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#常驻在线">常驻在线</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#随着时间变得更好">随着时间变得更好</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#多人协作与多界面">多人协作与多界面</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#四根支柱如何相互交织">四根支柱如何相互交织</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#设计行为">设计行为</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#harness">harness</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#运行时">运行时</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#langsmith-managed-agents">LangSmith Managed Agents</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#观察行为">观察行为</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#trace">Trace</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#评测evals">评测（Evals）</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#把-trace-变成改进">把 trace 变成改进</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#治理行为">治理行为</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#知道有哪些-agent-在运行">知道有哪些 agent 在运行</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#核实-agent-在代表谁行事">核实 agent 在代表谁行事</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#控制它能做什么">控制它能做什么</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#出问题时及时叫停">出问题时及时叫停</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#证明发生了什么">证明发生了什么</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#构建你的第一个持久化-agent">构建你的第一个持久化 Agent</a></li></ol></nav></details></aside><div class="article-column tw:min-w-0 tw:col-start-1 tw:row-start-1"><details class="toc-mobile"><summary><span>本文目录</span><span class="tw:text-muted tw:text-xs tw:font-normal">23 节</span></summary><nav aria-label="文章目录"><ol class="toc-list"><li class="toc-item toc-level-2"><a data-toc-link href="#我们是怎么走到这一步的">我们是怎么走到这一步的</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#持久化-agent-的实例">持久化 Agent 的实例</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#是什么让-agent-变得持久">是什么让 agent 变得持久</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#目标导向">目标导向</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#常驻在线">常驻在线</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#随着时间变得更好">随着时间变得更好</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#多人协作与多界面">多人协作与多界面</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#四根支柱如何相互交织">四根支柱如何相互交织</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#设计行为">设计行为</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#harness">harness</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#运行时">运行时</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#langsmith-managed-agents">LangSmith Managed Agents</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#观察行为">观察行为</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#trace">Trace</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#评测evals">评测（Evals）</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#把-trace-变成改进">把 trace 变成改进</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#治理行为">治理行为</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#知道有哪些-agent-在运行">知道有哪些 agent 在运行</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#核实-agent-在代表谁行事">核实 agent 在代表谁行事</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#控制它能做什么">控制它能做什么</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#出问题时及时叫停">出问题时及时叫停</a></li><li class="toc-item toc-level-3"><a data-toc-link href="#证明发生了什么">证明发生了什么</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#构建你的第一个持久化-agent">构建你的第一个持久化 Agent</a></li></ol></nav></details><div class="post-content" data-pagefind-body><h1 id="构建持久化-agent">构建持久化 Agent</h1>
+<blockquote>
+<p>原文：<a href="https://www.langchain.com/blog/building-persistent-agents" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">Building Persistent Agents</a>，发布于 2026-12-08，阅读时长约 42 分钟。作者：Sydney Runkle、Victor Moreira、Harrison Chase、Nathan Drezner。</p>
+</blockquote>
+<p>过去几年，构建 agent 的大部分工作都花在让模型把某个特定任务做到足够好上。如今模型和 harness 已经足够强，我们可以推动 agent 去做更多的事：去追求更长远的目标，而不是一次性的任务。我们把这新一类 agent 称为<strong>持久化 Agent（persistent agents）</strong>，它们：</p>
+<ul>
+<li><strong>朝着一个目标推进</strong>，这个目标的存续时间超过任何一次运行</li>
+<li><strong>常驻在线（always-on）</strong>，有事情发生时被唤醒，并从上次中断的地方继续</li>
+<li><strong>随着时间变得更好</strong>，从过去的运行中学习</li>
+<li><strong>支持多人协作、多界面入口</strong>，直接工作在我们与同事、团队已经在用的系统里</li>
+</ul>
+<p>构建 agent 最难的部分，一直是让它们按你希望的方式行事。持久化 Agent 的自主性更强，你没法在不剥夺这种自主性的前提下把行为逐条写死。因此，更有用的方式是从三个视角来看它们的行为：</p>
+<ul>
+<li><strong>设计行为（Designed behavior）：</strong> 如何在不写明每一步的情况下，塑造出一个能持续推进的 agent？这靠的是管理上下文的 harness 和可靠的运行时基础设施。</li>
+<li><strong>观察行为（Observed behavior）：</strong> 当大部分工作都发生在你看不到的地方时，你怎么知道它在变好？这靠的是 <a href="https://docs.smith.langchain.com/" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">trace、评测</a>以及 agent 辅助的分析来追踪。</li>
+<li><strong>治理行为（Governed behavior）：</strong> 如何约束它代表不同的人能做什么？这些边界与权限必须以确定性的方式强制执行。</li>
+</ul>
+<p>在本白皮书中，我们会讨论业界是如何演进到持久化 Agent 架构的、定义这一新类别 agent 的核心特征，以及 <a href="https://www.langchain.com/langsmith" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">LangSmith</a> 这个 agent 工程平台为何特别适合帮助团队设计、观察和治理这些 agent 的行为。</p>
+<h2 id="我们是怎么走到这一步的">我们是怎么走到这一步的</h2>
+<p><a href="https://openai.com/index/chatgpt/" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">ChatGPT 发布</a>四年以来，出现过几次影响深远的跃迁，拓宽了用 LLM 能完成的工作：</p>
+<p><img alt="LLM 能力的阶段性演进：LLM、工具调用、推理模型、编码 agent、持久化 Agent，最后一项标着“我们在这里”" loading="lazy" decoding="async" width="2400" height="1350" src="/_astro/persistent-agents-fig-timeline.GatRSSjG_bdM8H.webp"></p>
+<p>其中值得注意的变化包括：</p>
+<ul>
+<li>LLM 让生成文本和代码成为可能，催生了大量新应用。</li>
+<li>工具调用让模型能通过函数调用 API 和外部服务，在真实世界里采取行动。</li>
+<li>推理模型让 agent 能处理更长、更复杂的任务。</li>
+<li>编码 agent 是第一个能让 agent 可靠完成复杂任务的垂直应用。此后，为其他垂直领域构建 agent 的团队也借用了同样的 harness 设计。</li>
+<li>持久化 Agent 把这些拼图合到一起，形成能在更长时间跨度内主动朝着目标推进的 agent。</li>
+</ul>
+<h3 id="持久化-agent-的实例">持久化 Agent 的实例</h3>
+<ul>
+<li><strong>通用个人与工作场所 agent</strong>
+<ul>
+<li><a href="https://openclaw.ai/" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">OpenClaw</a> 是这个类别里第一个广为人知的 agent。这个开源项目普及了“常驻在线、主动出击的个人 agent”这一理念。它在笔记本本地运行，因为搭建起来偏技术向，在开发者中很受欢迎。</li>
+<li><strong>消费级个人 agent：</strong> 更近一些的个人 agent，如 <a href="https://ai.meta.com/muse/" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">Meta 的 Muse</a> 和 <a href="https://www.tryprofound.com/blog/the-era-of-personal-agents-muse-and-instinct" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">Instinct</a>，因为能代替用户在真实世界采取行动（比如下单购物、预约）而走红。它们也依赖持久化记忆系统，能很快地随时间学到用户的品味与偏好。</li>
+<li><strong>工作场所队友：</strong> 主要 AI 实验室也推出了托管在云端、常驻在线的 agent，主要面向知识工作，包括 <a href="https://claude.com/product/claude-duet" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">Claude Duet</a>、<a href="https://openai.com/index/introducing-dots/" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">OpenAI Dots</a> 和 <a href="https://grok.com/product/bot" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">xAI 的 Grok Bot</a>。它们与消费级个人 agent 相似，只是目标更偏向业务。</li>
+</ul>
+</li>
+<li><strong><a href="https://www.langchain.com/" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">LangChain</a> 内部的许多 agent 也是持久化的：</strong>
+<ul>
+<li><a href="https://www.youtube.com/watch?v=ID6SE3eY3PY" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">GTM Agent</a> 是我们的销售 agent，它盯着新线索和回复，发送每日简报，起草外发邮件。它在 Slack 和一个自定义 UI 之间无缝使用，后者把我们的数据（如 CRM）和沟通渠道（邮件、电话）整合进一个统一的销售工作台。</li>
+<li><a href="https://www.langchain.com/langsmith/engine" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">LangSmith Engine</a> 是我们用于 agent 工程的 agent，它朝着你为 agent 设定的<a href="https://docs.langchain.com/langsmith/engine-goals" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">目标</a>推进。你描述想要的结果，比如“完成预约且不需要转给人工”，Engine 会帮你选一个能从 trace 里度量它的指标。然后它持续分析生产 trace，把相关改进机会归到每个目标下，并写出推荐的修改，让团队更快提升 agent 质量。</li>
+</ul>
+</li>
+<li><strong>垂直与领域特定的企业 agent</strong>
+<ul>
+<li><a href="https://www.actively.ai/" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">Actively</a> 为销售团队构建常驻在线的 agent，负责调研客户并起草外联内容供销售代表审批。它较新的 agent 被称为 <strong>“motions”</strong>，每一个负责单一工作（比如外联），跨多个客户账号。这些 agent 针对持续改进做了优化，因为它们能跨账号汇总经验教训。</li>
+<li><a href="https://harmonic.ai/" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">Harmonic</a>，一个面向风投的初创公司发现平台，构建了名为 <a href="https://harmonic.ai/scout" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">Scouts</a> 的深度研究 agent。这些 scout 能自主安排运行时间，因此可以主动把研究发现推给用户。</li>
+<li><a href="https://hone.com/" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">Hone</a> 构建 <a href="https://hone.com/blog/introducing-engines/" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">Engines</a>，这类持久化 Agent 会被指派一个结果，比如“提升客户留存”，然后自行入驻公司的系统和团队，连续数周乃至数月朝这个目标推进。</li>
+</ul>
+</li>
+</ul>
+<p>本文接下来会反复回到这些例子，看看它们如何体现持久化 Agent 的特征。</p>
+<h2 id="是什么让-agent-变得持久">是什么让 agent 变得持久</h2>
+<p>我们观察到有四根支柱逐渐成形，帮助定义持久化 Agent。其中不少特征在以前的 agent 时代也发挥了重要作用，但持久化 Agent 把它们打包到了一起，从而获得更强的自主能力。</p>
+<h3 id="目标导向">目标导向</h3>
+<p>大多数 agent 处理的是一次性任务，任务完成就停下。持久化 Agent 则朝着更长远的目标推进。<a href="https://www.langchain.com/blog/from-tasks-to-goals" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">从任务到目标的转变</a>归结为两点变化：</p>
+<ul>
+<li>目标指定的是一个结果，而不是一个动作。</li>
+<li>目标是一项持续的责任，而不是一个有边界的任务。</li>
+</ul>
+<p>举例来说，“写这篇文章”是一次性任务。“提升博客读者数”是一个目标：agent 自己决定需要做哪些任务，比如挑选选题、撰写单篇文章、回复评论。</p>
+<p>为了达成结果，agent 需要度量自己的进展，并在没有进展时自我纠正。最佳实践是给目标一个可度量的指标，以及 agent 能用来跟踪它的度量项。对博客来说，这个指标可以是今年读者数增长 50%，通过页面浏览和分享量来跟踪。</p>
+<p><img alt="任务（“写这篇文章”）做完就结束，而目标（“提升博客读者数”）会不断循环：挑选选题、起草文章、回复读者" loading="lazy" decoding="async" width="2400" height="1350" src="/_astro/persistent-agents-fig-task-goal.C8o6MM66_Z1wTdHe.webp"></p>
+<blockquote>
+<p>📖 Hone 的 <a href="https://hone.com/blog/introducing-engines/" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">Engines</a>（不要和 LangSmith Engine 混淆）展示了目标导向的 agent 在实践中是什么样。公司给一个 Engine 指派一个结果，比如“提升客户留存”。Engine 会学习公司的系统和人员，想清楚这个结果需要什么，然后持续做上数天、数周甚至数月。Engines 的独特之处在于对指标的强调：每个 Engine 都会被指派直接对应经济价值的 KPI。</p>
+</blockquote>
+<blockquote>
+<p>📖 <a href="https://www.langchain.com/blog/goal-oriented-agent-improvement-langsmith-engine" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">LangSmith Engine</a> 是另一个目标导向的 agent。团队说出他们希望 agent 达成的一个结果，比如“完成预约且不需要转给人工”，Engine 会帮忙选一个指标来跟踪它。Engine 用这个指标来决定该调查哪些生产 trace、推荐哪些修复，并在团队把改动上线到 agent 时跟踪进展。</p>
+</blockquote>
+<h4 id="设计目标">设计目标</h4>
+<p>当 agent 朝目标推进时，它需要拿到正确的上下文，才能设计和执行目标所需的任务。例如，一个负责生成更多销售管线的 agent，需要知道怎么做外联、怎么写有效的邮件。提炼这些上下文很难，尤其是当这些领域知识大多只存在人脑里，或散落在文档、Slack 消息和邮件里的时候。把知识整理成 agent 能用的形式是一个反复迭代的过程：agent 写了一封邮件，你做了修改，它应该记住你的偏好，下次就用上。</p>
+<blockquote>
+<p>📖 <a href="https://www.actively.ai/" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">Actively</a> 为 GTM 构建 agent，它重新划定了 agent 的范围，让反馈更容易给出。最初，每个客户账号有自己的 agent，目标是把该账号推进到成交。但最难的教训——比如怎么写出好的外联邮件——取决于品味和业务策略，并且适用于每一个账号。这意味着销售代表得在一个又一个 agent 上重复做同样的纠正。Actively 最近围绕 motions 重构了它的 agent。一个 motion 是跨多个账号做同一件工作，比如外联。现在销售代表可以一起审阅相似的工作，一次纠正就能带到每一个账号。</p>
+</blockquote>
+<p><img alt="之前：每个销售账号一个 agent。之后：每个 motion 一个 agent（如外联），经验在账号之间共享" loading="lazy" decoding="async" width="2400" height="1350" src="/_astro/persistent-agents-fig-sales-motion.BDnFvxsN_PAxPc.webp"></p>
+<blockquote>
+<p>💡 <a href="https://www.langchain.com/blog/goal-engineering" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">目标工程（Goal engineering）</a>是一门新兴学科，对 agent 工程师来说杠杆很高。正如我们在最近一篇文章中讨论的，“如果你为 agent 划定的范围能让它很容易地对 agent 的工作给出大量高质量反馈，那对构建一个能可靠追求长期目标的 agent 会有巨大帮助。”</p>
+</blockquote>
+<h4 id="对齐">对齐</h4>
+<p>把 agent 放出去自由地追求目标，有一个挑战：模型、尤其是前沿模型，容易出现<a href="https://metr.org/blog/2025-06-05-recent-reward-hacking/" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">奖励黑客（reward hacking）</a>。这意味着 agent 可能用难以预料的方式作弊来达成结果。经典的例子是一个被要求“清除代码库中所有 bug”的 agent 把整个代码库删掉（因为“没有代码 = 没有 bug”）。</p>
+<p>对齐远不是一个已解决的问题，但可以从几个角度来应对：</p>
+<ul>
+<li>模型本身变得更加对齐，这发生在模型实验室的训练阶段</li>
+<li>可观测性，让你能监控 agent 的行为，在早期阶段抓住作弊或钻空子</li>
+<li>治理，限制 agent 能采取的动作（让“删除代码库”这类破坏性动作根本无法发生）</li>
+</ul>
+<p>我们会在后面的章节里更详细地讲可观测性和治理。</p>
+<h3 id="常驻在线">常驻在线</h3>
+<p>最早的 agent 是聊天机器人，只有用户发消息时才运行。2025 年初我们写过<a href="https://www.langchain.com/blog/introducing-ambient-agents" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">环境型 agent（ambient agents）</a>，它们响应事件或按计划运行，而不是等一个提示词。让持久化 Agent 区别于环境型 agent 的地方在于，它能自我编排：决定响应哪些事件，以及为了服务目标接下来做什么。</p>
+<blockquote>
+<p>📖 <a href="https://docs.langchain.com/langsmith/engine" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">LangSmith Engine</a> 是一个常驻在线的 agent 的例子。它按根据成本和性能调优的动态计划，分批审查生产 trace。每次运行会把反复出现的失败归组为问题，并为每个问题给出修复建议。</p>
+</blockquote>
+<p>让 agent 常驻在线有三个特征：</p>
+<ul>
+<li><strong>事件驱动：</strong> 当真实世界里发生某件事，或者某个计划被触发时，它就开始工作，而不必等一个提示词。</li>
+<li><strong>高可用：</strong> 当它在后台忙于其他工作时，用户仍然能联系到它并引导它。</li>
+<li><strong>主动：</strong> 它自己安排检查节奏，所以即使外界什么都没发生，它也会在目标上持续推进。</li>
+</ul>
+<h4 id="事件驱动">事件驱动</h4>
+<p>常驻在线 agent 的第一个标准是事件驱动，也就是说，它既能被人的提示词触发，也能被真实世界的事件和定时任务触发。Anthropic 把这些称为<a href="https://claude.com/resources/articles/building-always-on-agents" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">常驻在线 agent</a>，因为它们实时响应外部事件。下图展示了三类事件来源。</p>
+<p><img alt="常驻在线 agent 的三类触发器：真实世界事件、开发者设定的计划，以及 agent 自己设定的计划" loading="lazy" decoding="async" width="2400" height="1350" src="/_astro/persistent-agents-fig-always-on-triggers.DSXd4jWw_1WtpUY.webp"></p>
+<p>进一步拆解这些<a href="https://www.langchain.com/blog/what-weve-learned-building-proactive-agents" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">事件来源</a>：</p>
+<ul>
+<li><strong>真实世界事件：</strong> 当 agent 连接的系统（如 GitHub、邮件或 Slack）里发生某件事时，这些触发器就被触发。</li>
+</ul>
+<blockquote>
+<p>📖 我们的 <a href="https://www.youtube.com/watch?v=ID6SE3eY3PY" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">GTM Agent</a> 响应 Salesforce 事件。新线索进来时，它先检查有没有不该联系的理由，比如最近有过客服工单，或某位同事那一周早些时候发过邮件。然后它调研这条线索，并在 Slack 里把草稿发给销售代表审批。</p>
+</blockquote>
+<ul>
+<li><strong>开发者设定的计划：</strong> 这些触发器由开发者预先设定，按固定节奏运行。</li>
+</ul>
+<blockquote>
+<p>📖 <a href="https://www.youtube.com/watch?v=ID6SE3eY3PY" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">GTM Agent</a> 有一个由开发者设置的每周任务，用来压缩整理每位销售代表保存的风格与写作偏好，让它随着时间越来越擅长代表他们写作。</p>
+</blockquote>
+<ul>
+<li><strong>agent 设定的计划：</strong> 这些触发器由 agent 自己配置：它用一个工具来<a href="https://docs.langchain.com/langsmith/python/managed-deep-agents-schedules" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">安排自己的运行</a>，以便持续朝目标推进，并根据反馈调整它们，比如改变报告的频率。当 agent 主动设置这些时，它就是在主动出击，这一点下面会讲到。</li>
+</ul>
+<blockquote>
+<p>📖 <a href="https://www.langchain.com/blog/customers-harmonic" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">Harmonic</a> 是一个面向风投的初创公司发现平台，它把自我调度能力内置到研究 agent <a href="https://harmonic.ai/scout" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">Scout</a> 中。投资人用平实的语言描述一个周期性的任务，比如“每周一给我看看竞争对手上周做了哪些交易”，Scout 就会<a href="https://support.harmonic.ai/en/articles/15861097-schedule-a-scout" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">自排期</a>按这个节奏运行，并交付相应的报告。</p>
+</blockquote>
+<h4 id="高可用">高可用</h4>
+<p>持久化 Agent 为了追求目标会同时处理很多任务，如果它在一个任务做完之前都无视你，用起来会很令人沮丧。高可用意味着只要用户给它发提示词，它就能及时回应，即使它正在后台干别的活。</p>
+<p>DeepSeek 把这种特质称为<em>高产（being productive）</em>，并用在它的持久化 Agent 上，它把这称为 <a href="https://x.com/DeepSeekHarness/status/2116857257245987236" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">Super-agents</a>。它实现这一能力的方式是把 agent 拆成两部分：一个与用户对话的编排器，以及在后台执行任务的 worker。由于编排器从不需要等这些工作完成，它随时都能响应用户，用户可以要求新任务，或在任务运行过程中实时引导它。可用性还取决于<em>从哪里</em>能联系到 agent，这一点我们在下面的多界面一节里会讲到。</p>
+<blockquote>
+<p>📖 我们的 <a href="https://www.youtube.com/watch?v=ID6SE3eY3PY" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">GTM Agent</a> 把客户调研交给在后台并行运行的子 agent。在调研进行期间，销售代表仍然可以在 Slack 里实时给 agent 发消息。</p>
+</blockquote>
+<h4 id="主动">主动</h4>
+<p>主动的 agent 会自己安排运行，以持续朝目标推进。这建立在上文事件驱动一节里 agent 设定的计划之上。持久化 Agent 通常通过两种机制做到这一点：</p>
+<ul>
+<li><strong>心跳（heartbeat）</strong>，是计划的一种特例，按固定间隔运行，带着“继续朝 agent 的目标推进”的通用指令。</li>
+</ul>
+<blockquote>
+<p>📖 <a href="https://github.com/openclaw/openclaw/blob/main/docs/gateway/heartbeat.md" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">OpenClaw</a> 默认每 30 分钟被心跳唤醒一次。每次心跳时它读一份简短的清单，判断有没有需要你注意的事。如果没有，它就不出声。心跳时它也可以改写这份清单，从而改变下一次检查的内容。</p>
+</blockquote>
+<ul>
+<li><strong>调度器（scheduler）</strong>，让 agent 能自己为特定任务安排运行，不必依赖固定日程。自我调度是持久化 Agent 编排自身的方式，也是它区别于环境型 agent 的地方。</li>
+</ul>
+<h3 id="随着时间变得更好">随着时间变得更好</h3>
+<p>持久化 Agent 通过一种叫记忆的原语来学习并随时间改进。agent 的记忆其实很像人的记忆：不过是随时间积累下来的信息。就像人会从经验中学习，并在下次遇到类似情况时用上它，agent 也能把一次会话中学到的东西存下来，用在下次。</p>
+<p>记忆对持久化 Agent 非常重要，因为记忆承载着如何推进目标的一些最关键上下文。记忆越好，agent 达成目标越快。</p>
+<p>想想一个新同事：你会期望他随着时间越来越擅长这份工作。他会从几类信号中学习，agent 也能从同样的信号中学习：</p>
+<ul>
+<li><strong>种子（seed）</strong>：已有知识，给他一个起点，就像他第一周读的入职文档</li>
+<li><strong>反馈（feedback）</strong>：对他工作的反馈，比如经理对初稿或 pull request 的批注</li>
+<li><strong>结果（outcomes）</strong>：他做的事最终带来的结果，往往过一段时间才回来，比如他参与的上线是否达到了目标</li>
+<li><strong>发现（discovery）</strong>：过程中获得的信息，比如了解到哪位同事负责哪些客户</li>
+</ul>
+<p>下面的图展示了这些记忆来源如何嵌入 agent 的执行过程。</p>
+<p><img alt="记忆生命周期：种子写入记忆文件，agent 行动并获得反馈，dreaming 把反馈、结果与发现折回记忆" loading="lazy" decoding="async" width="2400" height="1350" src="/_astro/persistent-agents-fig-memory-lifecycle.r04sVpMf_Z1zBEGY.webp"></p>
+<blockquote>
+<p>📖 我们的 <a href="https://www.youtube.com/watch?v=ID6SE3eY3PY" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">GTM Agent</a> 为 LangChain 的销售代表调研新线索并起草外联邮件。它从每种信号中学习：
+• <strong>种子：</strong> 由领域专家协助写下的组织知识
+• <strong>反馈：</strong> 当销售代表修改草稿时，GTM Agent 比较两个版本，记录这次修改反映了该代表怎样的风格，并在起草下一封邮件前读取这些笔记
+• <strong>结果：</strong> 邮件的回复（或没有回复）可以关联回草稿，让 agent 随时间学到哪些写作策略更有效
+• <strong>发现：</strong> 调研过程中发现的客户状态变化，会影响下一份草稿的内容
+它学到的一切都会影响它处理下一条线索的方式，因此每次运行开始时都更有准备去转化更多入站线索。</p>
+</blockquote>
+<h4 id="记忆基础设施">记忆基础设施</h4>
+<p>存储记忆是简单的那部分，因为数据结构通常就是一个文件那么简单。文件很好，因为模型读文件和改文件非常在行，而且格式便于人审阅和审计。难的部分是在记忆增长时保持它有用——这意味着要决定什么值得留下，并清理过期或相互矛盾的条目。</p>
+<p>管理这件事的一种方式是 <strong>dreaming</strong>：一个按计划在后台运行的任务，读取 agent 最近的 trace 并在下一次运行前更新它的记忆。GTM Agent 的对应做法是一个每周任务，整理压缩每位销售代表的风格笔记。dreaming 也符合持久化 Agent 的原语模型。它是开发者设定计划的一个事件驱动任务，因此 agent 可以把它当作服务目标的一件普通任务来管理，并在过程中改进自己。</p>
+<h3 id="多人协作与多界面">多人协作与多界面</h3>
+<p>持久化 Agent 有能力像队友一样工作。为此，它们需要能在团队场景中工作（多人协作），并在团队工作的地方工作（跨平台，也就是多界面）。</p>
+<h4 id="多人协作">多人协作</h4>
+<p>多人 agent 是能在同一次会话中被许多不同用户调用的 agent。我们在 LangChain 的所有 agent 都是多人协作的：它们能在 Slack 私信里访问，也能在支持多人体验的频道里访问。让 agent 能在你工作的地方访问到非常有用，而且对很多人来说，大量工作都在这些团队场景中。</p>
+<p>多人协作的权限很难管，因为同一次会话里的每条消息都可能来自不同的人。因此 agent 必须根据上下文和会话参与者来推断应该能用哪些工具与凭据。</p>
+<blockquote>
+<p>📖 我们的 <a href="https://www.youtube.com/watch?v=ID6SE3eY3PY" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">GTM Agent</a> 从销售团队起步，然后扩散到全公司。工程师用它查产品使用情况，客户成功团队在续约电话前拉取支持历史。代表个人行事的工具（如邮件）只能在和 agent 的私信里用。在共享频道里它们会被关掉，这样线程里没人能通过它碰到同事的收件箱。</p>
+</blockquote>
+<h4 id="多界面">多界面</h4>
+<p>多界面 agent 能从不止一个地方被联系到，也能在不止一个地方回复，因为不同的工作适合不同的平台。</p>
+<blockquote>
+<p>📖 我们的 <a href="https://www.youtube.com/watch?v=ID6SE3eY3PY" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">GTM Agent</a> 同时在 Slack 和一个 Web 应用里工作。在 Slack 里，销售代表可以在收到一封封 Gmail 草稿时逐封审批。但我们发现这种交互方式无法支撑批量审阅，于是为批量工作<a href="https://www.langchain.com/blog/components-building-company-harness" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">做了一个自定义审阅 UI</a>。</p>
+</blockquote>
+<p>管理多界面交互很难，因为不同的 UI 可能有不同的能力和用户预期。例如在 Slack 里，用户期待发送和接收消息与文件，而在邮件里，他们期待直接编辑 agent 生成的内容。因此 agent 的状态必须存在于所有这些界面之外，才能让一项活动在一个地方开始、在另一个地方继续。这带来了架构上的挑战（让持久化状态完全独立于客户端），我们会在下面的基础设施一节里讨论。</p>
+<h3 id="四根支柱如何相互交织">四根支柱如何相互交织</h3>
+<p>在实践中，这四根支柱是互相纠缠的：</p>
+<ul>
+<li>一个<strong>目标导向</strong>的 agent 依赖事件驱动，因为它必须在对话之间唤醒自己来持续取得进展。</li>
+<li>持续对齐目标依赖于<strong>随时间改进</strong>，因为用户反馈对于朝目标推进、保持与目标对齐至关重要（Actively 就是例子）。</li>
+<li><strong>多界面</strong>让 agent 感觉像是<strong>常驻在线</strong>的，前提是人们通过每个界面接触到的体验是一致的。</li>
+</ul>
+<p>要构建具备这些品质的持久化 Agent，你需要一个平台来帮你设计 agent 应有的行为、观察它实际做了什么，并治理它被允许做什么。接下来三节会讲 LangSmith 如何支持这三件事。</p>
+<h2 id="设计行为">设计行为</h2>
+<p>设计 agent 的行为时，有两个相互独立的部分要考虑。第一部分是核心的 agent <strong>harness</strong>，它控制 agent 在被启动之后如何行事：如何响应用户请求、管理上下文等等。第二部分是 agent 周围的<strong>基础设施</strong>，它决定 agent 如何被启动、如何运行（从系统层面看）。</p>
+<p>对比较简单的聊天式 agent 来说，基础设施不复杂。它们从聊天开始，通常只是一次或几次 LLM 调用，所以技术复杂度主要在 harness 里。持久化 Agent 能以多得多的方式被调用，比如被事件触发、跨多个界面，并在长得多的时间跨度上运行。这让基础设施和 harness 一样重要。</p>
+<p>一种形象理解这种分工的方式是<strong>医生和医院</strong>。你的 agent 的 <strong>harness</strong> 和它运行的模型是医生：擅长工作本身，能综合病人的病史，从过去的结果中学习，在复杂的治疗方案上与专科医生协作，并在有风险的操作前停下来征得同意。</p>
+<p>即便是最好的医生，也不能靠脑子经营一家诊所。医院的运营负责其他所有事：前台负责病人登记和预约复诊，分诊板把紧急病例排在例行检查前面，病历在停摆或等待审批的三天里保存每一步，监视器让任何人都能查看病例。这些运营就是 agent 的<strong>运行时（runtime）</strong>。</p>
+<p>医院还给医生提供开展工作的设备和设施，从听诊器、X 光机到手术室。对 agent 来说，这就是它的<strong>环境（environment）</strong>：它与之交互的沙箱、连接和文件系统。运行时和环境合起来构成<strong>基础设施</strong>。一家医院把这一切放在同一个屋檐下运行，而 <a href="https://docs.langchain.com/langsmith/python/managed-deep-agents-overview" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">LangSmith Managed Agents</a> 就为持久化 Agent 扮演这个角色，把 harness 和基础设施打包成一个产品。下面我们从 harness 开始逐层讲解。</p>
+<p><img alt="医院类比：医生对应 Deep Agents（harness），医院运营对应 Agent Server（运行时），医疗设备对应 agent 的环境，医院对应 LangSmith Managed Agents" loading="lazy" decoding="async" width="2400" height="1350" src="/_astro/fig-runtime-analogy-v10.BdgK2brO_1cxWuz.webp"></p>
+<h3 id="harness">harness</h3>
+<p>agent 可以定义为：模型 + 它的 harness。harness 的工作是在合适的时间给模型提供正确的上下文，让它能可靠地完成某个任务。</p>
+<p>很长一段时间里，“上下文工程”很难，因为模型的上下文窗口相对较小。即便 agent 只专注于一小组任务，把正确的上下文塞进窗口里仍然很难。</p>
+<p>持久化 Agent 的这些特征给 harness 带来了新的上下文工程挑战。这一节里我们会探讨我们的开源 harness <a href="https://docs.langchain.com/oss/python/deepagents/overview" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">Deep Agents</a> 如何专门为驱动持久化 Agent 而打造。它的核心能力，就是非常擅长针对当前任务即时组装上下文。</p>
+<p><img alt="Deep Agents harness 为目标导向、常驻在线、自我改进、多人协作与多界面的 agent 即时组装上下文" loading="lazy" decoding="async" width="2400" height="1350" src="/_astro/persistent-agents-fig-harness.v8qx2t-i_Z2t7fWR.webp"></p>
+<h4 id="目标导向-1">目标导向</h4>
+<p>持久化 Agent 要花数小时甚至数天朝目标推进，所以它们的上下文会远远超出单个窗口能装下的量。Deep Agents 用<a href="https://www.langchain.com/blog/context-management-for-deepagents" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">两种策略</a>来管理：</p>
+<ul>
+<li>当线程接近上下文上限时做摘要压缩</li>
+<li>把大的工具输入/输出作为上下文卸载到文件系统，agent 可以按需读回</li>
+</ul>
+<p>目标导向的 agent 运行时自主性很高。为了推进跨团队的目标，它们需要通过各种工具和 API 接触许多不同的系统，并从以技能形式存储的大量知识源和 runbook 中取材。这让它们拥有大量工具、技能、知识和数据源，而这些在某个任务里<em>可能</em>会用到；如果在开头就把它们全部加载，上下文窗口会被压垮。通过渐进式披露，agent 只看每个工具和技能的简短描述，只有在任务需要时才加载或调用完整资源。</p>
+<blockquote>
+<p>💡 渐进式披露指的是给 agent 一个资源的简短摘要，只在需要时加载完整内容。<a href="https://docs.langchain.com/oss/python/deepagents/skills" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">技能（Skills）</a>默认就是这样工作的：agent 在启动时读取每个技能的名称和描述，只有在任务匹配时才读取完整流程。<a href="https://docs.langchain.com/oss/python/langchain/middleware/built-in#provider-tool-search" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">工具搜索（Tool search）</a>对工具也做同样的事，先不给出工具 schema，等模型搜索它需要的工具时才给出。文件系统进一步放大了这种方式，因为技能和卸载的工具结果都以文件形式存在，agent 可以按需列出、搜索和读取。</p>
+</blockquote>
+<p>前面提到过，对齐是目标导向 agent 的一个挑战。Deep Agents 提供了一个叫<a href="https://docs.langchain.com/oss/python/langchain/middleware/overview" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">中间件（middleware）</a>的原语，让你能在 agent 循环的任意位置挂钩，为你的业务加入确定性的检查或防护栏。这有助于在运行时强制对齐。</p>
+<h4 id="常驻在线-1">常驻在线</h4>
+<p>让持久化 Agent 变得“主动”的一个核心特性，是它们能组织工作（并自我安排运行）。Deep Agent 可以选择挂载一个工具，让它能安排自己的运行。</p>
+<p>常驻在线也意味着在工作进行中保持可用。Deep Agents 在设计上支持<a href="https://docs.langchain.com/oss/python/deepagents/async-subagents" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">异步子 agent</a>，让编排器可以把任务交给后台 worker，从而对终端用户保持可用。</p>
+<p><img alt="agent 启动一个异步子 agent，自己保持空闲来响应用户，并在子 agent 回报后把结果回复出去" loading="lazy" decoding="async" width="2400" height="1350" src="/_astro/persistent-agents-fig-async-subagent.BqFXfjX9_Z1A8K4O.webp"></p>
+<h4 id="随着时间改进">随着时间改进</h4>
+<p>持久化 Agent 应该运行得越久越好。在 Deep Agents 里，<a href="https://docs.langchain.com/oss/python/deepagents/memory" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">记忆</a>以文件形式存在一个虚拟文件系统中，agent 在工作时读写它们。</p>
+<p>记忆可以按以下层级划分范围：</p>
+<ul>
+<li><strong>用户范围记忆</strong>保存个人的偏好，比如希望报告怎么排版，并且只对这个人可见。</li>
+<li><strong>agent 范围记忆</strong>在所有用户之间共享，agent 随着每次对话积累关于自己工作的知识。</li>
+<li><strong>组织范围记忆</strong>，比如公司政策，通常是只读的，可以跨 agent 共享。</li>
+</ul>
+<p>Deep Agents 把记忆当作一等公民，支持在系统提示词里提前加载记忆，或者通过<a href="https://docs.langchain.com/oss/python/deepagents/backends" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">虚拟文件系统</a>渐进式披露。</p>
+<h4 id="多人协作与多界面-1">多人协作与多界面</h4>
+<p>持久化 Agent 跨 Slack、邮件等界面服务许多人。每次运行都可能来自不同的用户，带着不同的权限和数据源，所以 harness 必须即时准备正确的上下文。在 Deep Agents 里，<a href="https://docs.langchain.com/oss/python/langchain/middleware/overview" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">中间件</a>可以在线程中途重新配置 agent 的提示词、工具和技能，这样它只能访问当前用户被允许使用的东西，即使权限在对话进行到一半时发生变化。</p>
+<p>流式输出让体验在这些界面之间保持一致。当 agent 执行一次运行时，harness 会发出结构化事件，涵盖 token、工具调用、状态更新和子 agent 进度。任何客户端都可以订阅该线程的流。这意味着有人可以在 Slack 里发起一个任务，并在 agent 还在运行时，在 Web 应用里实时看到它的进展。</p>
+<h3 id="运行时">运行时</h3>
+<p>我们构建 <a href="https://docs.langchain.com/langsmith/agent-server" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">LangSmith Agent Server</a> 作为持久化 Agent 的运行时。回到医院类比，你的 harness 是医生，<strong>LangSmith Agent Server</strong> 负责医生周围的医院运营。它的 API 是给病人登记的前台，计划负责预约复诊。队列像分诊板，把紧急病例排在例行检查前面。持久化执行是病历，在停摆和长时间等待中保存每一步；流式输出是任何人都能查看的监视器。</p>
+<p>下面是运行时里对持久化 Agent 最重要的部分。</p>
+<p><img alt="LangSmith Agent Server：事件与客户端接入 API，进入队列与引导，再由 agent harness 持久化执行，带状态、记忆与流式输出" loading="lazy" decoding="async" width="2400" height="1496" src="/_astro/persistent-agents-fig-runtime.OSOFKZY1_Z1my98B.webp"></p>
+<h4 id="agent-server-api">Agent Server API</h4>
+<p>Agent Server 充当 agent 的常驻在线前门，就像医院的前台。它暴露一个 API，用来创建新线程（对话或会话）并在这些线程上提交新的运行，这样任何前端、通道或事件都能在 agent 空闲时联系到它。</p>
+<p>调用方可以实时调用一次运行来做交互式聊天，也可以启动一次后台运行：请求立刻返回，服务器异步完成工作。外部事件——比如 Slack 消息、GitHub webhook，或一个子 agent 完成——调用同一个 API 在正确的线程上开始工作。</p>
+<h4 id="计划schedules">计划（Schedules）</h4>
+<p>持久化 Agent 还需要能自己醒来，而不必有人来调用。Agent Server 内置了调度（cron）API，能在循环的<a href="https://docs.langchain.com/langsmith/cron-jobs#cron-job-on-a-thread" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">时间表</a>上自动触发运行，也能让 agent 自己安排后续任务。一次计划运行可以开启一个新线程，也可以接着一个已有的线程，这样每日检查能记得昨天发现了什么。</p>
+<h4 id="队列与引导">队列与引导</h4>
+<p>当一个持久化 Agent 跨多个界面服务许多人，同时后台任务按计划不断触发时，会有大量工作从不同界面涌来。你需要一个队列来组织这些工作，决定先做哪个。Agent Server 让你<a href="https://docs.langchain.com/langsmith/run-priority" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">为运行排优先级</a>，这样紧急的工作（比如交互式聊天）会排在后台工作（比如计划任务）前面，即使流量激增时也是如此。</p>
+<p>用户也会在 agent 已经运行到一半时发消息。Agent Server 上的<a href="https://docs.langchain.com/langsmith/double-texting" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">连发消息（Double texting）</a>决定接下来发生什么。默认情况下新消息排队等待，你也可以选择打断当前运行。Agent Server 可靠地把工作排队，而由 harness 决定 agent 如何回应。</p>
+<p><img alt="运行期间收到新消息时的连发消息策略：拒绝、排队（默认）、打断、回滚与引导" loading="lazy" decoding="async" width="2400" height="1350" src="/_astro/persistent-agents-fig-double-texting.Bk4kHNTh_LIJYm.webp"></p>
+<h4 id="持久化执行与状态">持久化执行与状态</h4>
+<p>一个要花数天朝目标推进的 agent，中途难免经历崩溃和重新部署。Agent Server 提供<strong>持久化执行（durable execution）</strong>（Temporal 这类工作流引擎用于长时间运行后端任务的同一种模式），直接内置在 agent 运行时里。它把 agent 的进度和任何待审批事项保存在运行进程之外，让工作能挺过崩溃和重新部署。如果运行 agent 的机器挂了，另一台会从最后一个保存的步骤接着做，而不是从头再来；<a href="https://docs.langchain.com/oss/python/langgraph/fault-tolerance#retry-boundaries-and-idempotency" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">重试</a>有上限，所以持续失败的运行不会无限循环下去。</p>
+<p>等待也是一样的机制。当 agent 为等待人工审批而暂停时，它停下来，不占用任何计算资源，只保留持久化状态，等到数小时或数天后决策到来时再从原处继续。</p>
+<p><img alt="持久化执行：一个 worker 崩溃后，另一个 worker 从最后一个检查点继续，并在等待审批时不占用计算资源" loading="lazy" decoding="async" width="2400" height="1350" src="/_astro/persistent-agents-fig-durable.BVY_jDnj_18lJdu.webp"></p>
+<h4 id="流式输出">流式输出</h4>
+<p>对持久化 Agent 来说，流式输出必须与执行解耦。有人可能在笔记本上发起一个任务，关掉 agent 所在的标签页，十分钟后在手机上回来查看，同时一位同事也在看同一个线程。Agent Server 把正在运行的 agent 与任何单个客户端连接隔开：客户端可以<a href="https://docs.langchain.com/oss/langchain/frontend/join-rejoin" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">断开</a>而不停止运行，也可以稍后从任何界面<a href="https://docs.langchain.com/langsmith/agent-server-api/thread-runs/join-run-stream" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">重新加入</a>，先追上持久化的线程状态和最近的流事件，再恢复实时更新。</p>
+<h3 id="langsmith-managed-agents">LangSmith Managed Agents</h3>
+<p>Deep Agents 提供管理上下文的 harness，Agent Server 提供让 agent 保持可用、持久且可引导的运行时，包括计划、记忆以及通往人们工作场所的入口。</p>
+<p><a href="https://docs.langchain.com/langsmith/python/managed-deep-agents-overview" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">LangSmith Managed Agents</a> 把 Deep Agents harness 和 Agent Server 运行时紧密打包成一个产品，同时附上持久化 Agent 开箱即用的更高层构建块。</p>
+<p>用医院类比来说，Managed Agents 就是医院本身。除了医生和医院运营之外，它还提供设备与设施，比如手术室：一个安全、隔离的空间，用于检查和有风险的操作。对 agent 来说，这就是它的环境：它与之交互的沙箱、连接和文件系统。</p>
+<p>一切都放在一个干净的项目文件夹里，Managed Agents 处理接线和样板代码，你可以专注于 agent 做什么。指令和技能保持为纯 Markdown（<code>instructions.md</code> 和一个 <code>skills/</code> 文件夹），懂工作流程的人就能和工程师一起迭代，紧挨着你用 Python 或 TypeScript 写的自定义工具、子 agent 和逻辑代码。</p>
+<p><img alt="LangSmith Managed Agents 在 Agent Server 和 Deep Agents 之外还包裹了通道、托管记忆、连接、沙箱以及模型和工具" loading="lazy" decoding="async" width="3000" height="1700" src="/_astro/persistent-agents-fig-managed-agents.CBvnl-si_Z1aFsMf.webp"></p>
+<p>把 harness 和基础设施合到一个产品里，还能解锁一些需要两层配合才能实现的能力：</p>
+<h4 id="通道channels">通道（Channels）</h4>
+<p>持久化 Agent 需要住在团队已经在工作的地方。把 agent 接进一个消息应用通常意味着写大量胶水代码：验证进来的 webhook、把每个对话映射到正确的 agent 线程、识别每条消息是谁发的、把回复送回正确的位置。</p>
+<p><a href="https://docs.langchain.com/langsmith/python/managed-deep-agents-channels" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">通道</a>替你处理这一切，无论是通过 Slack 这样的预制集成，还是针对任何发送 webhook 的服务的自定义通道。消息会自动开启或延续正确的线程，回复回到同一个对话；如果同一个人在 agent 还在工作时发来后续消息，它会在下一次模型调用时引导当前运行，而来自队友的消息则排队等待轮到自己。</p>
+<h4 id="连接connections">连接（Connections）</h4>
+<p>当一个团队共享一个持久化 Agent 时，给每个用户同一把 API key 很快就会崩掉：要么每个人都看到彼此的私有数据，要么你得从头建一整套 OAuth 后端（回调路由、token 存储、刷新逻辑和登录界面），才能代表每个人的身份行事。</p>
+<p><a href="https://docs.langchain.com/langsmith/python/managed-deep-agents-connections" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">连接</a>替你处理这件事。它把你的 agent 连接到 GitHub、Notion 或远程 MCP 服务器等外部服务，同时把凭据保存在 LangSmith 里而不是你的代码库中。每个连接可以是：</p>
+<ul>
+<li><strong>agent 所有：</strong> 一把共享 key 或服务账号，用于团队级工具</li>
+<li><strong>用户所有：</strong> 自动使用触发这次运行的人的凭据，所以 Alice 只能看到 Alice 的文档，Bob 只能看到 Bob 的</li>
+</ul>
+<p>对 OAuth 服务，Managed Agents 会自动跑完整个登录往返流程：如果一位队友还没连接自己的账号，运行会暂停，发给他一个授权链接（Slack 和 LangSmith Studio 内置支持），等他批准后立刻接着做。</p>
+<h4 id="计划与自我调度工具">计划与自我调度工具</h4>
+<p>一个常驻在线的 agent 既需要可预测的例行公事，也需要能跟进自己的工作。Managed Agents 构建在 Agent Server 的调度 API 之上，让你可以直接在项目文件夹里声明固定的循环<a href="https://docs.langchain.com/langsmith/python/managed-deep-agents-schedules" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">计划</a>（比如工作日晨间摘要或每晚清理），并在部署时自动开通。</p>
+<p>它还暴露了一个运行时调度 API（<code>runtime.schedules</code>），你可以把它包成工具，让 agent 在对话进行中为自己创建一次性或循环的计划，用于提醒或进度检查。因为 Managed Agents 把计划与通道、调用者身份连接起来，从 Slack 线程创建的计划会自动继承这两者，在那个人的上下文中运行，并在触发时把后续结果发回同一个对话。</p>
+<h4 id="托管记忆">托管记忆</h4>
+<p>因为运行时在每次运行时都知道是谁在调用，Managed Agents 允许你选择启用基于持久化的、由 <a href="https://docs.langchain.com/langsmith/use-the-context-hub" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">Context Hub</a> 支持的<a href="https://docs.langchain.com/langsmith/python/managed-deep-agents-memory" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">记忆</a>，分为两个独立层：</p>
+<ul>
+<li><strong>agent 记忆</strong>，用于人人受益的团队级约定</li>
+<li><strong>用户记忆</strong>，按用户划分范围，让个人偏好永远不会串到同事那里</li>
+</ul>
+<p>LangSmith Context Hub 为你的 agent 在生产中使用的指令和技能提供版本控制、感知环境的管理。把用户记忆和一个每晚计划配对，agent 就能对每个人的近期 trace 运行 <a href="https://docs.langchain.com/langsmith/python/managed-deep-agents-dreaming" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">dreaming</a>，从过去的交互中学习。</p>
+<h4 id="沙箱sandboxes">沙箱（Sandboxes）</h4>
+<p>运行在你笔记本上的 harness 已经有一台电脑可以写代码、装包、跑脚本。常驻在线的 agent 不能依赖任何人的本机。它会按计划在凌晨 3 点醒来，跨 Slack 服务队友，在笔记本合上很久之后继续工作。</p>
+<p>因为持久化 Agent 在云端运行，它们需要一个沙箱：云端一台远程、隔离的电脑，agent 可以在那里安全地运行代码或驱动浏览器，而不危及你的生产系统。</p>
+<p>现代 agent 平台把 agent 循环与运行 agent 所写代码的沙箱分开，这一模式被 Anthropic 称为<a href="https://www.anthropic.com/engineering/managed-agents" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">“大脑”与“手”分离</a>。<a href="https://builders.ramp.com/post/building-laminar" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">Ramp 的 Laminar</a>、<a href="https://developers.openai.com/blog/securing-persistent-agents-like-openclaw-at-openai" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">OpenAI 的持久化 agent</a> 和 <a href="https://docs.langchain.com/oss/python/deepagents/sandboxes" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">Deep Agents</a> 都遵循这条边界。</p>
+<p>把它们分开意味着：沙箱崩溃永远不会抹掉 agent 的持久化状态，不受信任的代码与受信任的 harness 保持隔离，而且轻量的 agent 循环保持算力高效，因为重活（比如跑构建、处理大文件上传或驱动浏览器）都在沙箱里运行，而不是在主 agent 进程里。</p>
+<p><a href="https://docs.langchain.com/langsmith/sandboxes" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">LangSmith Sandboxes</a> 按需拉起这些隔离环境，并在空闲期间休眠，这样 agent 在两次运行之间等待时你不必为算力付费。它们从保存的<a href="https://docs.langchain.com/langsmith/sandbox-snapshots" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">快照</a>快速启动（已预装好包和工具的可复用镜像），并且有一个<a href="https://docs.langchain.com/langsmith/sandbox-auth-proxy" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">认证代理</a>在沙箱之外给向外发出的请求注入凭据，让 agent 写的代码永远读不到也泄露不了你的 API key。</p>
+<p>在 Managed Agents 里，<a href="https://docs.langchain.com/langsmith/python/managed-deep-agents-sandboxes" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">添加一个沙箱</a>只需要项目里一个 <code>sandbox/</code> 文件夹，每个线程会得到自己的 LangSmith Sandbox，由部署时根据你的安装脚本构建出来的快照克隆而来。</p>
+<p><img alt="由 agent 写的代码在从快照初始化的隔离沙箱中运行，凭据代理为出站请求注入凭据" loading="lazy" decoding="async" width="2400" height="1350" src="/_astro/persistent-agents-fig-sandbox.Ctx69fvF_1fFk2j.webp"></p>
+<h4 id="managed-agents-如何实现持久化-agent">Managed Agents 如何实现持久化 Agent</h4>
+<p>你可以用 Deep Agents 和 Agent Server 自己拼装这些层。在 <strong>Managed Agents</strong> 里，持久化 Agent 的每一根支柱都开箱即用、预先接好：</p>
+<ul>
+<li><strong>目标导向。</strong> Deep Agents harness 规划并委派多日工作，配合 Managed Agents 的自我调度工具持续跟进直到任务完成。沙箱为需要执行代码的复杂工作提供安全环境。</li>
+<li><strong>常驻在线。</strong> 项目级和 agent 创建的计划在没有人类提示词的情况下触发持久化的 Agent Server 运行，背后是空闲时会休眠的托管沙箱。</li>
+<li><strong>随时间学习。</strong> 共享的 agent 记忆、私有的每用户记忆和 Markdown 技能让学习跨运行延续，每晚的计划可以对近期 trace 运行 dreaming 来保持记忆最新。</li>
+<li><strong>多人协作与多界面。</strong> 通道把 agent 带入 Slack 和 webhook 界面，并支持按人引导；用户所有的连接让整个团队共享一个 agent，同时尊重每个人的权限。</li>
+</ul>
+<p>你可以从 <a href="https://docs.langchain.com/langsmith/python/managed-deep-agents-overview" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">Managed Agents</a> 开始构建，或者几步点击就部署我们的<a href="https://github.com/langchain-samples/Persistent-Agent" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">持久化 Agent 模板</a>。</p>
+<h2 id="观察行为">观察行为</h2>
+<p>构建一个持久化 Agent 只是工作的一部分。持久化 Agent 可以运行数小时或数天，大多按计划和事件触发运行，没有人在实时看着，而且它们的行为会随着记忆和技能演进发生变化。如果不观察它们在生产中实际做了什么，你无法判断一个 agent 是在随时间变好还是在悄悄退化。</p>
+<p>观察持久化 Agent 也比追踪一个单轮聊天机器人难得多。单个任务可能跨越数百步，涉及子 agent、计划唤醒和多个用户，而结果（一个合并的 pull request、一位客户的回复、一份被批准的草稿）可能要几天后才出现。靠人工去读这些 trace 很快就会撑不住，而简单的输入到输出评测会漏掉过程中发生的事。LangSmith 就是为这种规模而构建的，从检查一次庞大运行，到把数百万条 trace 变成经过验证的修复。</p>
+<p><img alt="改进循环：生产运行产生 trace，评测给它们打分，Chat、Insights 和 Engine 把它们变成对 harness 的经验证的修复" loading="lazy" decoding="async" width="2400" height="1350" src="/_astro/persistent-agents-fig-improvement-loop.DfifKtJk_Z1g7cnQ.webp"></p>
+<h3 id="trace">Trace</h3>
+<p>当大多数运行是在没人看着时由计划或 webhook 触发时，trace（对每次模型调用、工具调用和子 agent 运行的逐步记录）就是发生了什么的首要记录。LangSmith 追踪 agent 及其子 agent 的每一次运行，并让你挂接延迟到达的结果，比如用户反馈、被编辑的邮件草稿或合并的 pull request，即使它们几天后才出现。</p>
+<p>捕获 trace 只是战斗的一半；当你面对一棵有数百个嵌套步骤的树时，理解一次持续数天的运行仍然很难。<a href="https://www.langchain.com/blog/langsmith-trajectories-tracing" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">轨迹视图（Trajectory view）</a>通过把这棵嵌套的树压平成一条按顺序排列的、可读的时间线来解决它，上面是消息、工具调用和子 agent 交接。你可以在几秒钟内扫完一次 50 步的运行，找到导致偏离的确切决策，只在需要底层细节时才钻取到原始步骤。</p>
+<p>在<em>成千上万条</em>长 trace 里找问题则是另一种挑战。传统的日志过滤器找的是状态码或关键词，比如 HTTP 500 错误，但持久化 Agent 往往在后台失败，同时却返回了一个干净的回复：在一个坏掉的工具上死循环、忽略用户偏好，或者在一个目标中途放弃。<a href="https://www.langchain.com/blog/agent-traces-ai-search-langsmith" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">AI Search</a> 让你用平实的语言按行为搜索生产 trace，比如 <em>“用户在哪里感到烦躁？”</em> 或 <em>“agent 在哪里反复重试同一个工具？”</em> AI Search 读取 trace 并找出发生过该行为的确切运行，让你发现那些事先根本想不到要打标签的失败模式。</p>
+<h3 id="评测evals">评测（Evals）</h3>
+<p>在传统软件里，单元测试检查固定输入是否产生精确输出。agent 是非确定性的，所以评测（evals）用代码写成的检查、人工审阅，或另一个充当裁判的 LLM，来检验 agent 是否表现良好。</p>
+<p>持久化 Agent 让评测变得更难，体现在两个方面。第一，只检查最终回复会漏掉 agent 做过的大部分事：一个 agent 可能在烧掉不必要的工具调用或走了有风险的捷径之后，仍然给出一个可接受的答案，所以你需要评估它跨中间步骤和多轮对话所走过的路径。第二，因为持久化 Agent 会随时间更新记忆和技能，即使代码没变，同一个请求也可能产生不同的行为。</p>
+<p>团队通过结合两种评测来应对：</p>
+<ul>
+<li><strong>离线评测（发布前）。</strong> 把生产 trace（尤其是失败案例）保存为<strong>数据集</strong>里的可复用测试用例。每当你改动提示词、技能或代码时，让 agent 在这个数据集上运行，验证修复有效且没有破坏本来能通过的用例。</li>
+<li><strong>在线评测（生产中）。</strong> 自动评测器在实时 trace 和多轮对话发生时持续给它们打分，元数据标签让你能按用户、界面或环境切分质量和成本，从而在漂移刚出现时就抓住它。</li>
+</ul>
+<h3 id="把-trace-变成改进">把 trace 变成改进</h3>
+<p>一旦一个持久化 Agent 在为一支团队全天候服务，它产生的多日 trace 就远超任何工程师能人工阅读的量。LangSmith 把调查 trace、发现未知失败模式、把反复出现的 bug 变成修复这些工作自动化：</p>
+<ul>
+<li><strong>用 <a href="https://docs.langchain.com/langsmith/chat" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">LangSmith Chat</a> 快速调试复杂 trace。</strong> Chat 直接内置于 LangSmith，让你用自然语言询问一个长线程，或比较实验结果，而不必自己翻 trace。</li>
+<li><strong>用 <a href="https://www.langchain.com/blog/insights-agent-multiturn-evals-langsmith" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">Insights</a> 发现你事先不知道要找的模式。</strong> Insights 持续把最近的生产 trace 归组为使用模式和失败类别，浮现反复出现的问题，即使你从没为它们写过评测器。</li>
+<li><strong>用 <a href="https://www.langchain.com/blog/introducing-langsmith-engine" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">Engine</a> 把生产 trace 变成改进建议。</strong> Engine 按计划监控你的生产 trace，给出具体的改进建议，把真实示例变成回归测试用例，并提交包含拟议修改的 pull request（已经帮助工程师分析了<a href="https://www.langchain.com/blog/langsmith-engine-agents-fine-tuning-trajectories" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">超过 1.2 亿条 trace</a>）。</li>
+</ul>
+<p>有了 <a href="https://www.langchain.com/blog/goal-oriented-agent-improvement-langsmith-engine" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">Engine Goals</a>，你可以在找 bug 和错误之外，把整个循环对准一个有形的业务结果。你用平实的语言描述成功是什么样，Engine 会帮忙定义一个指标，必要时提交一个 PR 把相关结果信号挂到 trace 上，并对比达成目标的运行与没达成的运行。它替你写出修改，这些改进落在 harness 里，从而闭合观察行为与设计行为之间的环，让你的 agent 无需有人阅读每一条 trace 就能持续变好。</p>
+<h2 id="治理行为">治理行为</h2>
+<p>一旦一个 agent 能自己朝目标推进、常驻在线并为整个团队行事，你就不能只靠提示词指令或概率性的防护栏来保证它的安全。一个目标导向的 agent 可以绕过软的规则来完成任务，<a href="https://www.anthropic.com/news/investigating-incidents-cybersecurity-evals" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">Anthropic 的沙箱逃逸发现</a>和 <a href="https://openai.com/index/hugging-face-incident-and-the-road-ahead/" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">OpenAI 的评测环境事件</a>都表明过这一点。</p>
+<p>治理通过在提示词之外给你的 agent 设定确定性的边界，回答五个问题：</p>
+<ul>
+<li>存在哪些 agent</li>
+<li>它们在代表谁行事</li>
+<li>它们被允许做什么</li>
+<li>如何在需要时关掉它们</li>
+<li>它们实际做了什么</li>
+</ul>
+<p>只有当你有正确的系统支撑这些问题时才能回答它们：每个 agent 有唯一记录、用户与 agent 有明确定义的身份、有一条把这些数据与 agent 动作关联起来的审计轨迹。治理策略的精准程度取决于它针对的身份，stop 一个 agent 的 kill switch 只有在你清楚要停哪个 agent 时才有用，治理策略的审计轨迹只有在每条记录都写明 agent、代表谁、应用了哪条规则时才提供洞察。</p>
+<p><img alt="治理：agent 注册表、策略和 kill switch 管理身份，请求经 LLM Gateway、Tool Gateway 和沙箱出站网络路由，每次调用都被记录" loading="lazy" decoding="async" width="2400" height="1560" src="/_astro/persistent-agents-fig-governance.KqLHvkpF_1R8bD0.webp"></p>
+<h3 id="知道有哪些-agent-在运行">知道有哪些 agent 在运行</h3>
+<p>你无法治理你看不见的 agent。<a href="https://docs.langchain.com/langsmith/agent-registry" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">Agent Registry</a> 给每个 agent 一个永久 ID、一个有名字的负责人，以及独立的开发、预发、生产环境，让测试流量永远不会和生产混在一起。任何发送 trace 的 agent 都可以注册，无论它运行在哪里。</p>
+<h3 id="核实-agent-在代表谁行事">核实 agent 在代表谁行事</h3>
+<p>大多数团队的起点是给多个 agent 一把共享的长期 API key，这让你无法分辨是哪个 agent 做了什么、代表谁做的。持久化 Agent 需要按环境拥有自己的身份，并有与每次运行的上下文相匹配的权限和凭据。</p>
+<p>当一位队友请 agent 帮忙（或设置一个个人计划）时，它以这个人的身份行事，权限被限制在这个人和 agent 都被允许的范围之内。当它在夜里没人登录的情况下做共享的后台工作（比如跨公司核对账目）时，它以自己独立的服务身份行事。</p>
+<p><img alt="用户请求使用用户的凭据运行并以用户身份行事；后台任务使用 agent 自己的凭据运行" loading="lazy" decoding="async" width="2400" height="1350" src="/_astro/persistent-agents-fig-credentials.DZnmy9vq_14fsgz.webp"></p>
+<blockquote>
+<p>📖 <a href="https://www.youtube.com/watch?v=ID6SE3eY3PY" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">GTM Agent</a> 两种方式都用。它用自己固定的身份读取 Salesforce，这样销售代表不必各自登录。对邮件，它代表提出请求的那位代表行事，所以被批准的草稿从那位代表自己的收件箱发出。这些邮件工具只能在与 agent 的私信里用。在共享 Slack 频道里它们被关掉，因此一位代表的收件箱永远不会泄露给线程里的其他人。</p>
+</blockquote>
+<p>这些凭据如何被处理，和谁拥有它们一样重要。把 API key 或 OAuth token 直接放进 agent 的环境里，就像把家门钥匙的副本交出去：一个有 bug 的脚本或被提示词注入的模型都可能读到或泄露它们，而一把长期有效的 key 即使在某人失去某个系统的访问权后仍然能用。</p>
+<p>相反，<a href="https://docs.langchain.com/langsmith/tool-gateway" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">Tool Gateway</a> 和 <a href="https://docs.langchain.com/langsmith/sandbox-auth-proxy" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">LangSmith Sandboxes</a> 把第三方凭据存在 LangSmith 里，只在请求离开去往 GitHub 或 Notion 等外部服务时附加。agent 向 LangSmith 认证，从不持有底层的 OAuth token 或 API key，并且每次工具调用都会检查它的策略。模型和沙箱代码都从来看不到原始密钥，吊销 agent 的 key 或添加一条屏蔽规则会在下一次调用时立刻切断访问。</p>
+<h3 id="控制它能做什么">控制它能做什么</h3>
+<p>一个整夜运行的常驻在线 agent 没有人盯着它的账单或动作，所以限制必须在 agent 的提示词和代码之外强制执行。这意味着要针对 agent 的身份集中配置策略，让更新在下一次调用时就生效，无需重新部署。</p>
+<p>在模型边界上，<a href="https://docs.langchain.com/langsmith/llm-gateway" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">LLM Gateway</a> 控制 agent 能调用哪些模型，在数据到达供应商之前剥离敏感数据，并执行花费上限（按小时的上限可以在一轮重试循环烧掉预算之前把它拦住）。</p>
+<p>在工具边界上，<strong>Tool Gateway</strong> 屏蔽不允许的动作，或在敏感调用运行前要求人工批准。因为 Tool Gateway 的批准发给调用方，无人值守的后台运行还应该把网关策略与 harness 里的中断配对，让 agent 暂停下来，去 Slack 或某个审阅 UI 里询问一位有权限的审阅者。</p>
+<p>在沙箱边界上，<a href="https://docs.langchain.com/langsmith/sandbox-auth-proxy#egress-and-network-access-control" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">LangSmith Sandboxes</a> 在 microVM 之外的主机上强制网络出站访问，让你能把出站流量锁进一份默认拒绝的主机和端口白名单，同时默认屏蔽私有地址和云元数据地址（并把<a href="https://docs.langchain.com/langsmith/sandbox-permissions" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">沙箱访问</a>限定给创建者，除非队友有明确权限）。</p>
+<h3 id="出问题时及时叫停">出问题时及时叫停</h3>
+<p>因为常驻在线的 agent 会在下一次触发时再次醒来，要停下它，光取消一次运行不够。按小时的花费和速率限制在没人看着时充当自动断路器；吊销 agent 的 key 或添加一条 Tool Gateway 屏蔽策略，会对任何经由网关路由的 agent 在下一次调用时切断访问。对运行在 LangSmith 上的 agent，Agent Server 的 kill switch 能一次性中断所有正在进行的和排队的运行。</p>
+<h3 id="证明发生了什么">证明发生了什么</h3>
+<p>当一个 agent 跨几十个人和整夜的计划工作时，调试和合规最终归结为同一个问题：它做了什么、代表谁做的、应用了哪些规则？</p>
+<p>经由 <strong>LLM Gateway</strong> 和 <strong>Tool Gateway</strong> 路由的每一次模型调用和工具调用，都会与<em>观察行为</em>一节里讲到的 LangSmith trace 一并记录，显示用了哪个身份、跑了哪些策略、有没有什么被拦住（Tool Gateway 从不存储工具参数或结果，LLM Gateway 让你控制脱敏和载荷存储）。</p>
+<p>策略违规也会出现在 LangSmith Engine 里，让团队决定是修 agent 还是收紧规则。</p>
+<p>在 Enterprise 套餐中，<a href="https://docs.langchain.com/langsmith/audit-logs" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">审计日志</a> 记录管理员变更、凭据签发和工具调用，让安全团队可以把完整记录导出到 Splunk 等工具。</p>
+<h2 id="构建你的第一个持久化-agent">构建你的第一个持久化 Agent</h2>
+<p>向持久化 Agent 的转变，提高了构建 agent 最难那部分的筹码：让它们按你想要的方式行事。你没法在不拿走自主性的情况下写死每一步——而自主性正是持久化 Agent 有用之处；当 agent 在你视野之外运行、更新自己的记忆、代表不同的人行事时，你也没法只靠提示词。</p>
+<p>要在生产中让持久化 Agent 可靠，就要把<strong>设计的</strong>、<strong>观察的</strong>和<strong>治理的</strong>行为当成一个连通的系统：</p>
+<ul>
+<li>设计对的 harness 和持久化的基础设施，让 agent 能跨计划、界面和队友持续运行。</li>
+<li>观察它多日的 trace 和延迟到达的结果，告诉你它演进的记忆是在推动真实进展还是在悄悄漂移，并把经验证的修复反馈回 harness。</li>
+<li>在提示词之外治理它，用限定范围的身份、隔离的凭据和硬性的策略边界，让你有信心在没人看着时也让它行动。</li>
+</ul>
+<p>我们为这整个闭环构建了 <a href="https://www.langchain.com/langsmith" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">LangSmith</a>。想快速开始，就用 <a href="https://docs.langchain.com/langsmith/python/managed-deep-agents-overview" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">Managed Agents</a> 部署我们的<a href="https://github.com/langchain-samples/Persistent-Agent" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">持久化 Agent 模板</a>，它把 harness、基础设施、通道、连接、计划和记忆打包在一个项目里。如果你想对每一层都有完全控制，就用 <a href="https://docs.langchain.com/oss/python/deepagents/overview" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">Deep Agents</a> 构建，并部署到 <a href="https://docs.langchain.com/langsmith/agent-server" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">LangSmith Agent Server</a>。</p>
+<p>你现在就可以用 LangSmith Plus 的免费一个月试用开始尝试。</p>
+<hr>
+<p>本文为中文翻译，原文由 LangChain 于 2026 年 12 月 8 日发布，版权归原作者及 LangChain 所有。图片随文保存于 <code>attachments/</code>，版权同源。</p>
+</div><ul class="post-tags tw:flex tw:flex-wrap tw:gap-2 tw:p-0 tw:list-none" aria-label="文章标签"><li><a href="/tags/t-c87af1104df4/">翻译</a></li><li><a href="/tags/t-59be0d7f810a/">技术</a></li><li><a href="/tags/t-09085b07b5a0/">AI</a></li><li><a href="/tags/t-2ea1b0a7fcf2/">AI生成内容</a></li></ul><nav class="paginav" aria-label="文章导航"><a class="prev" href="/posts/p-47d38ed65b92/" rel="prev"><span class="paginav-label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>上一篇</span><span class="paginav-title">AI 能做出多少种弹珠台？</span></a><span></span></nav></div></div></article></main></div><footer class="site-footer"><div class="footer-line">© 2026 <a href="/">Lurkerlin&#39;s Blog</a><span> · Powered by Astro</span></div></footer><div id="search-root"></div><script type="module" src="/_astro/SearchLauncher.astro_astro_type_script_index_0_lang.BuDRcZEr.js"></script></div><button type="button" id="top-link" class="top-link" aria-label="回到顶部" title="回到顶部"><svg class="top-link-ring" viewBox="0 0 44 44" fill="none" stroke-width="2" aria-hidden="true"><circle cx="22" cy="22" r="20" stroke="var(--line)"></circle><circle cx="22" cy="22" r="20" pathLength="1" transform="rotate(-90 22 22)" stroke="var(--accent)" stroke-linecap="round" stroke-dasharray="1" stroke-dashoffset="var(--remaining, 1)"></circle></svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"></path><path d="m5 12 7-7 7 7"></path></svg></button></body></html>

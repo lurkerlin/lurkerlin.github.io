@@ -1,0 +1,1 @@
+import{t as e}from"./client.isz19hmI.js";export default e();

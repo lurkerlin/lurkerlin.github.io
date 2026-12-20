@@ -1,0 +1,203 @@
+<!DOCTYPE html><html lang="zh-CN" data-avatar-mode="garden" data-overlayscrollbars-initialize><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="webfont" rel="stylesheet" href="https://npm.elemecdn.com/lxgw-wenkai-screen-webfont@1.7.0/lxgwwenkaiscreen.css" media="print"><noscript><link rel="stylesheet" href="https://npm.elemecdn.com/lxgw-wenkai-screen-webfont@1.7.0/lxgwwenkaiscreen.css"></noscript><meta name="robots" content="index, follow"><meta name="description" content="“故事图像生成”（Story-to-Image Generation）任务指的是：给定一段包含多个句子的自然语言故事，生成一系列连贯的图像来可视化该故事。与传统的单句描述生成单张图像的文本生成图像不同，故事图像生成面临着跨图一致性等独特挑战。"><meta name="keywords" content="技术, AI生成内容"><meta name="author" content="Lurkerlin"><meta name="theme-color" content="#f6efdf"><meta name="msapplication-TileColor" content="#f6efdf"><link rel="canonical" href="https://lurkerlin.com/posts/p-a57a1696862a/"><link rel="icon" href="/favicon.ico"><link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="alternate" type="application/rss+xml" href="/rss.xml"><link rel="search" type="application/json" href="/index.json"><title>故事图像生成综述 | Lurkerlin&#39;s Blog</title><meta property="og:url" content="https://lurkerlin.com/posts/p-a57a1696862a/"><meta property="og:site_name" content="Lurkerlin's Blog"><meta property="og:title" content="故事图像生成综述"><meta property="og:description" content="“故事图像生成”（Story-to-Image Generation）任务指的是：给定一段包含多个句子的自然语言故事，生成一系列连贯的图像来可视化该故事。与传统的单句描述生成单张图像的文本生成图像不同，故事图像生成面临着跨图一致性等独特挑战。"><meta property="og:locale" content="zh_CN"><meta property="og:type" content="article"><meta property="og:image" content="https://lurkerlin.com/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Lurkerlin's Blog — Ciallo～(∠・ω< )⌒★"><meta property="article:section" content="posts"><meta property="article:published_time" content="2025-07-30T10:28:08.000Z"><meta property="article:modified_time" content="2026-11-10T10:40:00.000Z"><meta property="article:tag" content="技术"><meta property="article:tag" content="AI生成内容"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="故事图像生成综述"><meta name="twitter:description" content="“故事图像生成”（Story-to-Image Generation）任务指的是：给定一段包含多个句子的自然语言故事，生成一系列连贯的图像来可视化该故事。与传统的单句描述生成单张图像的文本生成图像不同，故事图像生成面临着跨图一致性等独特挑战。"><meta name="twitter:image" content="https://lurkerlin.com/og.png"><meta name="twitter:image:alt" content="Lurkerlin's Blog — Ciallo～(∠・ω< )⌒★"><meta name="referrer" content="no-referrer-when-downgrade"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"故事图像生成综述","name":"故事图像生成综述","description":"“故事图像生成”（Story-to-Image Generation）任务指的是：给定一段包含多个句子的自然语言故事，生成一系列连贯的图像来可视化该故事。与传统的单句描述生成单张图像的文本生成图像不同，故事图像生成面临着跨图一致性等独特挑战。","keywords":["技术","AI生成内容"],"wordCount":7028,"inLanguage":"zh-CN","image":["https://lurkerlin.com/og.png"],"datePublished":"2025-07-30T10:28:08.000Z","dateModified":"2026-11-10T10:40:00.000Z","author":{"@type":"Person","name":"Lurkerlin"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://lurkerlin.com/posts/p-a57a1696862a/"},"publisher":{"@type":"Organization","name":"Lurkerlin's Blog","logo":{"@type":"ImageObject","url":"https://lurkerlin.com/apple-touch-icon.png","width":180,"height":180}}}</script><script>(function(){const portraitStorageKey = "avatar-garden";
+const storedPortraits = {"garden":"garden","classic":"classic","crayon":"crayon","on":"garden","off":"classic"};
+
+  try {
+    const stored = localStorage.getItem(portraitStorageKey);
+    if (stored && Object.hasOwn(storedPortraits, stored)) {
+      document.documentElement.dataset.avatarMode = storedPortraits[stored];
+    }
+  } catch {
+    /* The switch still works when storage is blocked. */
+  }
+})();</script><script type="module" src="/_astro/AvatarGarden.astro_astro_type_script_index_0_lang.DXkhlzYH.js"></script><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/_astro/ClientRouter.astro_astro_type_script_index_0_lang.RRVCOuch.js"></script><script>
+      // Storage can throw (private mode, blocked cookies, embedded contexts).
+      // The theme still has to resolve before first paint, or the header renders
+      // both the sun and the moon.
+      let storedTheme = null;
+      try {
+        storedTheme = localStorage.getItem("theme");
+      } catch {
+        /* fall back to the OS preference */
+      }
+      const preferredTheme = window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+      document.documentElement.dataset.theme =
+        storedTheme === "light" || storedTheme === "dark" ? storedTheme : preferredTheme;
+
+      // The command palette shows ⌘K on Apple platforms and Ctrl K elsewhere.
+      const platform =
+        navigator.userAgentData?.platform || navigator.platform || navigator.userAgent;
+      document.documentElement.dataset.os = /mac|iphone|ipad|ipod/i.test(platform)
+        ? "mac"
+        : "other";
+    </script><script type="module" src="/_astro/DocumentLayout.astro_astro_type_script_index_0_lang.g69bo84c.js"></script><script type="module">var e=document.getElementById(`webfont`);if(e){let t=()=>{e.media=`all`};e.sheet?t():e.addEventListener(`load`,t,{once:!0})}</script><style>@keyframes astroFadeInOut{0%{opacity:1}to{opacity:0}}@keyframes astroFadeIn{0%{opacity:0;mix-blend-mode:plus-lighter}to{opacity:1;mix-blend-mode:plus-lighter}}@keyframes astroFadeOut{0%{opacity:1;mix-blend-mode:plus-lighter}to{opacity:0;mix-blend-mode:plus-lighter}}@keyframes astroSlideFromRight{0%{transform:translate(100%)}}@keyframes astroSlideFromLeft{0%{transform:translate(-100%)}}@keyframes astroSlideToRight{to{transform:translate(100%)}}@keyframes astroSlideToLeft{to{transform:translate(-100%)}}@media (prefers-reduced-motion){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*),[data-astro-transition-scope]{animation:none!important}}
+</style><link rel="stylesheet" href="/_astro/DocumentLayout.DCQH24OR.css"><script type="module" src="/_astro/page.Bx2KSkeL.js"></script><style>[data-astro-transition-scope="astro-vvmeq654-1"] { view-transition-name: site-content; }@layer astro { ::view-transition-old(site-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(site-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(site-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(site-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-vvmeq654-1"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-vvmeq654-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-vvmeq654-1"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-vvmeq654-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-vvmeq654-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-vvmeq654-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-vvmeq654-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-vvmeq654-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style></head><body data-overlayscrollbars-initialize><div class="site-shell"><a class="skip-link" href="#main-content" data-astro-reload>跳到正文</a><header class="site-header"><nav class="nav-wrap" aria-label="主导航"><div class="logo"><a class="brand" href="/"><img src="/apple-touch-icon.png" alt="" width="36" height="36"><span>Shell - 壳</span></a></div><div class="nav-right"><div id="site-navigation" class="nav-links" aria-label="站点导航"><div class="nav-drawer-head"><span class="nav-drawer-label">导航</span><button class="icon-button nav-close" type="button" aria-label="关闭导航" data-nav-close><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div><a href="/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 12 3l9 6.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>首页</span></a><a href="/posts/" aria-current="location"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H4z"/><path d="M20 4h-6a3 3 0 0 0-3 3v13a2.5 2.5 0 0 1 2.5-2.5H20z"/></svg><span>手记</span></a><a href="/timeline/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/><path d="M10 12h4"/></svg><span>时间轴</span></a><a href="/labs/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6.5L4.6 18A2 2 0 0 0 6.3 21h11.4a2 2 0 0 0 1.7-3L14 9.5V3"/><path d="M7 15h10"/></svg><span>玩意</span></a><a href="/gallery/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg><span>画廊</span></a><a href="/prompts/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 5 4h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0ZM5 13v7h14v-7M10 20v-5h4v5M9 10l1-6m5 6-1-6"/></svg><span>小卖部</span></a><a href="/about/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>关于</span></a></div><div class="nav-tools"><button type="button" class="search-trigger" data-search-open aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K" aria-label="打开搜索"><svg class="search-trigger-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="search-trigger-label">搜索</span><kbd class="kbd" aria-hidden="true"><span class="kbd-mac">⌘K</span><span class="kbd-other">Ctrl K</span></kbd></button><button id="theme-toggle" class="icon-button theme-toggle" type="button" aria-label="切换为深色主题"><span class="theme-icon" aria-hidden="true"><svg id="sun" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg><svg id="moon" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path></svg></span></button></div></div><button id="menu-toggle" class="icon-button menu-toggle" type="button" aria-label="展开导航" aria-controls="site-navigation" aria-expanded="false" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></button></nav><div class="nav-scrim" data-nav-scrim aria-hidden="true"></div></header><div data-astro-transition-scope="astro-vvmeq654-1" class="site-content"><main id="main-content" tabindex="-1" class="main page-main article-main"><article class="post"><a class="tw:inline-flex tw:items-center tw:gap-1.5 tw:mb-4 tw:text-muted tw:text-md tw:no-underline tw:hover:text-accent" href="/posts/" data-back="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>手记</a><header class="post-header"><h1>故事图像生成综述</h1><p class="tw:m-0 tw:flex tw:flex-wrap tw:gap-y-1 tw:gap-x-1.5 tw:text-sm tw:text-muted"><time datetime="2025-07-30T10:28:08.000Z">2025年7月30日</time> <span> · 18 分钟</span> <span> · 7028 字</span> <span> · Lurkerlin</span></p></header><div class="article-layout"><aside class="toc-rail tw:min-w-0 tw:col-start-2 tw:row-start-1 tw:self-stretch"><details class="toc-panel" open><summary class="toc-label" accesskey="c" title="(Alt + C)">目录</summary><nav aria-label="文章目录"><ol class="toc-list"><li class="toc-item toc-level-2"><a data-toc-link href="#1-任务定义与研究背景">1. 任务定义与研究背景</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#2-早期方法与基础模型">2. 早期方法与基础模型</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#3-基于扩散模型的故事生成方法">3. 基于扩散模型的故事生成方法</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#4-融合多模态大模型的生成方法">4. 融合多模态大模型的生成方法</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#5-关键问题与挑战">5. 关键问题与挑战</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#6-方法比较分析">6. 方法比较分析</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#7-潜在创新空间和未来方向">7. 潜在创新空间和未来方向</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#8-总结">8. 总结</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#参考文献">参考文献</a></li></ol></nav></details></aside><div class="article-column tw:min-w-0 tw:col-start-1 tw:row-start-1"><details class="toc-mobile"><summary><span>本文目录</span><span class="tw:text-muted tw:text-xs tw:font-normal">9 节</span></summary><nav aria-label="文章目录"><ol class="toc-list"><li class="toc-item toc-level-2"><a data-toc-link href="#1-任务定义与研究背景">1. 任务定义与研究背景</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#2-早期方法与基础模型">2. 早期方法与基础模型</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#3-基于扩散模型的故事生成方法">3. 基于扩散模型的故事生成方法</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#4-融合多模态大模型的生成方法">4. 融合多模态大模型的生成方法</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#5-关键问题与挑战">5. 关键问题与挑战</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#6-方法比较分析">6. 方法比较分析</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#7-潜在创新空间和未来方向">7. 潜在创新空间和未来方向</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#8-总结">8. 总结</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#参考文献">参考文献</a></li></ol></nav></details><div class="post-content" data-pagefind-body><h2 id="1-任务定义与研究背景">1. 任务定义与研究背景</h2>
+<p>“故事图像生成”（Story-to-Image Generation）任务指的是：给定一段包含多个句子的自然语言故事，生成一系列连贯的图像来可视化该故事。与传统的单句描述生成单张图像的<strong>文本生成图像</strong>不同，故事图像生成面临着<strong>跨图一致性</strong>等独特挑战 [1][2]。具体而言，在一个故事的多张图像中，需要保持主要角色的身份特征、服饰和背景场景的一致，同时根据情节发展进行变化。这与视频生成有所区别：故事可视化强调全局一致的场景和角色，而不是逐帧的连续运动 [1]。例如，在故事中人物会反复出现、场景会延续或变化，模型必须<strong>解析指代</strong>（如代词 he/she 所指的人物）并决定何时在帧间保持角色/背景一致，何时随剧情引入新元素 [2]。这要求模型具备对文本剧情的深刻理解和跨图记忆能力。</p>
+<p>故事图像生成任务具有重要的研究价值和应用前景。例如，它可用于<strong>数字故事书</strong>的自动绘制、<strong>漫画生成</strong>、影片分镜头草图等。然而，由于需要生成<strong>长序列的相关图文</strong>，模型既要生成连贯的叙事文本（如有需要），又要生成符合情节的图像序列 [3]。近年来，大规模预训练的文本生成模型和图像生成模型取得了显著进展，这为跨模态的故事生成打下基础 [3]。早期视觉故事研究主要集中在 <em>视觉故事叙述</em>（如给定图像序列生成故事文本，典型数据集如 VIST [4]），而<strong>故事可视化</strong>（Story Visualization）即我们讨论的故事图像生成，是相反方向、更具挑战性的任务 [1]。下面我们将梳理近年来该领域的方法进展。</p>
+<h2 id="2-早期方法与基础模型">2. 早期方法与基础模型</h2>
+<p><strong>StoryGAN</strong> (Li 等, 2019) 是故事图像生成的开创性工作之一 [1]。它提出了一个序列条件生成对抗网络，用于将多句故事逐步生成图像序列，每句对应一张图。为保证生成的序列连贯，StoryGAN 引入了一个<strong>上下文编码器</strong>（基于循环神经网络）来在生成每张图像时融入之前的剧情上下文，以及两个判别器：图像级判别器保证每张生成图像的真实性，故事级判别器保证整段图像序列与故事语义的一致性 [1]。StoryGAN 在经过卡通动画（Pororo-SV）和合成场景（CLEVR-SV）数据集的训练后，能够比逐帧独立生成的方法生成更连贯的图像序列 [1]。它证明了通过在模型中显式建模<strong>故事上下文</strong>，可以在一定程度上缓解跨图不一致的问题。</p>
+<p>在 StoryGAN 之后，陆续有研究提出改进的架构来提高故事图像生成的质量和一致性，其中既有 GAN/VAE 体系的改良，也有随后转向扩散模型的工作。例如，Shen 等（2025）在增强故事语境建模的基础上，引入<strong>自适应上下文模块</strong>，根据当前句子的内容动态调整对历史的引用，从而提升长故事情节的连贯性 [5]。还有工作采用<strong>集群判别</strong>或语义对齐的方法，通过聚类故事中的角色/物体语义，使同一角色在不同图像中的视觉外观更加一致 [6]。这些早期方法大多沿用“编码文本，再逐帧生成图像”的两阶段流程，包括：先利用文本编码器提取每句故事描述的语义向量，再结合先前帧的隐变量或隐藏状态，由图像生成器输出当前帧图像，循环往复。由于生成对抗网络在保持长程一致性方面能力有限，这一时期的成果在图像质量和跨帧一致性上仍有较大提升空间。</p>
+<p>值得一提的是，早期数据集限制了模型的表现。例如真实照片级的故事数据获取困难，研究者多使用合成或动画数据集来验证概念。随着这一任务受到关注，新的数据集（如 FlintstonesSV、PororoSV [2]，以及之后提到的大规模 StorySalon、StoryStream 等）被构建，为更复杂的模型提供了训练和评测基础。</p>
+<h2 id="3-基于扩散模型的故事生成方法">3. 基于扩散模型的故事生成方法</h2>
+<p>近两年，扩散模型（Diffusion Models）的兴起为故事图像生成带来了新的契机。扩散模型（如 <strong>Stable Diffusion</strong> [7]）经过大规模图文预训练，能够生成高清且多样性的图像。直接将稳定扩散应用于故事情节，可采取每句描述分别生成图像的方法，但这样往往导致角色外观和场景在各帧之间不一致，无法形成连贯故事。为此，研究者探索了在扩散模型中注入跨帧<strong>条件约束</strong>的策略，以兼顾单帧质量和多帧一致。</p>
+<p>一个代表性方向是构建<strong>自回归的扩散生成器</strong>。Liu 等人（2024）将预训练稳定扩散模型改造为顺序生成架构，提出了 <strong>StoryGen</strong> 模型 [8]。他们在扩散模型的噪声输入中引入前一帧图像隐表示，使模型在生成当前帧时以上一帧为条件，从而保证<strong>视觉连续性</strong>。此外，他们通过分阶段训练（首先迁移风格，其次引入上下文，再进行人类偏好对齐）来稳定多帧生成，使整个故事在画风和内容上更一致 [8]。实验表明，与传统单帧独立扩散生成相比，StoryGen 在图像内容和风格的一致性、以及图文对齐度上都有明显提升 [8]。</p>
+<p>另一类方法引入<strong>显式的记忆模块</strong>来辅助扩散模型。Rahman 等人提出的 <strong>Make-A-Story</strong> (CVPR 2023) 利用了一个<strong>视觉记忆单元</strong>记录已生成帧的关键信息 [2]。具体来说，在每次扩散采样生成图像时，都将上一时刻的角色和背景特征存入内存，并通过<strong>软注意力机制</strong>决定当前句子应重点参考哪些记忆，从而解决故事中的指代消解问题 [2]。该方法在 MUGEN、PororoSV、FlintstonesSV 等数据集上的结果显示，借助记忆模块，生成的序列在角色身份连续性和背景持续性方面超过了早期 GAN 方法 [2]。</p>
+<p>除了在模型结构中显式加入上下文，一些研究尝试通过<strong>条件控制</strong>技术提高跨帧一致性。例如，控制模型 <strong>ControlNet</strong> [9] 可以将额外的条件（如草图、姿态骨架或边缘图）融入扩散过程。如果在故事的各帧使用相同角色的骨架序列或参考图作为条件，能够在一定程度上约束生成结果保持一致的造型和动作。然而，这类硬条件往往需要额外的信息，实际应用中获取不易。另外，还有个性化生成技术如 <strong>DreamBooth</strong> [10] 可令扩散模型记忆特定人物的视觉特征，再在不同场景下生成该人物。结合 DreamBooth，对主要角色进行微调，可以改进同一角色在不同图像中的身份一致性 [11]。不过强引导也可能降低对新场景的多样性表达 [11]。</p>
+<p>近期的一项创新是修改扩散模型内部的<strong>自注意力机制</strong>来实现跨帧约束。Zhou 等人提出 <strong>StoryDiffusion</strong>，设计了一种<strong>一致性自注意力（Consistent Self-Attention）<strong>计算方法 [11]。它在不改变扩散模型文本输入的情况下，调整生成过程中的注意力计算，使模型在长序列的图像与视频生成时都倾向于产出</strong>主体一致、过渡平滑</strong>的结果，从而在无需额外参考图的零样本设定下实现跨帧的角色与风格稳定 [11]。</p>
+<h2 id="4-融合多模态大模型的生成方法">4. 融合多模态大模型的生成方法</h2>
+<p>随着大语言模型（LLM）在跨模态理解与生成方面的突破，一些工作开始探索将多模态大模型与扩散模型结合，构建端到端的<strong>图文生成系统</strong>，以生成包含文本叙事和图像的完整故事 [3][12]。这类方法试图让模型同时产出故事文本和对应的图像，从而实现真正的“一站式”故事生成。代表性方法是腾讯 ARC 实验室提出的 <strong>SEED-Story</strong> [3]。该模型基于一个多模态大型语言模型（如 Qwen-VL 等视觉-文本模型）的架构进行扩展。具体来说，SEED-Story 在多模态模型中引入了<strong>视觉 token 生成能力</strong>：模型在生成文本 token 的同时，也可以生成图像的 token 序列，这些 token 经由特定训练的<strong>视觉解码器</strong>（类似 Stable Diffusion 的反向扩散模型）还原出图像 [3]。通过这种设计，一个模型即可交替地产生故事段落文字和对应图像。值得注意的是，SEED-Story 的视觉生成部分经过特别设计，能保证跨帧的<strong>视觉 token 一致性</strong> [3]。例如，模型会为同一角色生成一致的视觉 tokens 表示，使得解码出的多个画面中角色形象保持不变 [3]。同时，他们提出了 <em>多模态注意力汇聚机制</em> 来提升长故事生成的效率：当序列长度超出模型原始缓存长度时，通过将较早内容的注意力“汇聚”（sink）以释放计算资源，从而支持最多 25 段图文连续生成，而不会遗忘前文 [3]。借助该机制，SEED-Story 成功生成了长度远超训练集的连贯故事（训练时仅 10 段，推理可达 25 段以上）[3]。官方发布的 StoryStream 数据集与实验结果显示，在文本-图像对齐、一致性和长篇幅生成方面，该方法明显优于以往将文本和图像分开生成的管线 [3]。</p>
+<p>除了 SEED-Story 这样将图文统一建模的方案，还有一些方法利用 LLM 作为辅助模块来提升扩散模型的表现。<strong>DreamStory</strong> [12] 即是一个将 LLM 融入故事可视化流程的范例：它使用 LLM 作为“故事导演”，先读懂完整故事文本，解析出其中涉及的主要<strong>角色</strong>，并为每一幕生成详细的场景描述和角色说明 [12]。接着，DreamStory 为每个主要角色生成一张肖像图（利用扩散模型，根据 LLM 给出的角色描述），这些肖像作为后续图像生成的<strong>参考锚点</strong> [12]。最后，多主体一致扩散模型（带有<strong>身份保持</strong>机制）以文字描述和角色肖像为条件，逐帧生成故事各个场景的图像 [12]。这种两阶段策略有效确保了多个角色在不同场景中的<strong>外观一致性</strong>，因为扩散模型在生成每帧时都参考了预先生成的标准肖像 [12]。类似地，Shen 等人提出的 <strong>StoryGPT-V</strong> [13] 则利用预训练语言模型强大的<strong>语义理解</strong>能力，让 LLM 先行对故事文本中的代词、指代进行消歧和解析，然后指导扩散模型生成对应角色更精确的图像 [13]。他们通过在扩散模型的条件输入中对接 LLM 输出的隐藏表示（增强语义嵌入），实现了 LLM 对图像生成的隐性引导，从而提高角色的准确性和一致性 [13]。</p>
+<p>总的来看，多模态大模型的引入为故事生成提供了新的范式。一方面，LLM 善于长文本生成和逻辑推理，弥补了纯图像模型在<strong>视觉解码器</strong>上的不足；另一方面，扩散模型保证了生成图像的细节和质量。当二者结合得当时，能够统一输出高质量文本和相应图像。在<strong>图 1</strong>的示例中，SEED-Story 从用户提供的故事开头文字和一张图像出发，生成了一个包含多幅插图的长篇故事，各插图风格统一、角色连贯，文本和图像情节紧密对应。这证明了融合模型在<strong>角色和风格一致</strong>上的潜力。</p>
+<p><strong>图 1</strong>：SEED-Story 模型生成的卡通故事片段示例。该故事围绕小猴子 George 展开，各图为故事不同情节：可以看到主角 George 和狗狗等角色在多个画面中形象保持一致，整体画风统一。这体现了多模态大模型结合扩散生成在<strong>角色与场景一致性</strong>上的效果。</p>
+<h2 id="5-关键问题与挑战">5. 关键问题与挑战</h2>
+<p>综合上述研究，可以归纳出“故事图像生成”任务中需要解决的若干关键问题：</p>
+<ul>
+<li><strong>角色一致性</strong>：如何确保同一故事中的主要角色在不同图像里保持外观和身份的一致？这是故事视觉化的首要难题 [11][12]。不同方法引入了不同机制：有的通过记忆模块存储角色特征 [2]；有的对扩散模型的注意力进行约束，避免生成过程遗忘角色身份 [11]；还有的生成角色参考图像供后续帧参考 [1]。角色一致性不仅包括人物脸部，还涉及服装、发型乃至角色所持物品的延续 [12]。例如 StoryMaker 方法通过保持**遮蔽互注意力（masked mutual attention）**和人物属性，让模型连续生成包含同一角色的多个画面 [14]。角色一致性不足会导致观众难以将图像序列视为一个连贯故事。</li>
+<li><strong>图文对齐</strong>：每张生成的图像必须与对应的文本句子高度相关，准确体现剧情中的关键信息。这需要模型既理解文本，又正确绘制出描述的场景和动作。如果图文对不上，故事就失去叙事意义。为提升图文对齐，StoryGAN 等采用故事级判别器来评估整体序列的一致性 [1]；一些近期方法使用 CLIP 得分或文本-图像嵌入相似度作为训练约束，鼓励生成结果贴合文本。此外，多模态模型（如 SEED-Story）通过让同一模型同时输出文本和图像，可天然保持语义同步 [3]。然而，在平衡对齐度和创造性细节上仍需注意：模型既要避免遗漏文本中的要素，也要防止添加文本未提及的多余内容 [1][3]。评价上，研究者常综合使用文本匹配指标和人工评价来衡量图文相关性。</li>
+<li><strong>长程记忆</strong>：故事往往由较多的句子组成，如何让模型在生成后面的图像时仍然“记得”前面发生了什么？这涉及模型的长程依赖捕捉能力 [15]。序列越长，早期情节和后期情节之间的关联就越多，例如主角在第一幕埋下的伏笔可能在第十幕才揭示。一些方法采用<strong>递归/自回归</strong>结构，将之前所有图像的信息压缩到隐藏状态传递 [15]。但随着序列增长，隐藏状态可能无法涵盖全部历史细节。为此，SEED-Story 的注意力汇聚机制提供了一种思路：通过特殊的注意力设计，让模型能够高效地将较早内容编码进较短的表示，以应对长篇故事 [3]。此外，StoryImager 提出的<strong>理解复杂剧情</strong>模块，直接从完整故事文本提取全局语义用于每帧生成 [15]。未来或需引入类似 Transformer-XL 之类的长短期记忆融合架构，才能更好地胜任超长故事的生成。</li>
+<li><strong>跨图一致性建模</strong>：如何在模型内部实现对<strong>全局故事结构</strong>的建模，也是重要问题之一 [8]。简单的逐帧生成易造成各图像割裂。为增强全局连贯性，近期方法在模型架构中加入了跨图像的注意力机制。例如，StoryImager 的<strong>帧-故事交叉注意力模块</strong>，将每一帧图像生成时的注意力分成“局部细节”和“全局语境”两部分：前者确保该帧细节逼真，后者保证与整个故事的语义一致 [15]。又如 StoryDiffusion 的<strong>一致性自注意力</strong>，本质上是在多帧生成时共享和交互部分注意力信息，使模型对不同帧的相关元素产生绑定，从而输出风格统一、内容连贯的序列 [11]。跨图注意力机制的引入提升了模型对全局故事的把控，但也增加了计算复杂度和训练难度，需要在效率和效果之间寻找平衡。</li>
+<li><strong>风格与节奏控制</strong>：在一些应用中，用户希望控制故事图像的<strong>视觉风格</strong>（例如卡通风、写实风）或<strong>内容基调</strong>（例如某段剧情用色昏暗体现紧张气氛）。普通文本描述往往不足以明确这些高层次属性，因此如何在生成过程中加入风格控制成为一大挑战。现有扩散模型可以通过提示词调整风格，但跨多帧时风格一致性也需保证。StoryGen 通过在训练中加入风格迁移阶段，使模型能在不同风格的预训练模型之间转换，从而统一一组图像的画风 [8]。另外，ControlNet [9] 等条件模型若提供一致的风格参考图，也能在一定程度上锁定输出美学。但<strong>叙事节奏与情感张力</strong>（即情节发展速度和紧张缓和程度的感觉）目前主要依赖文本来体现，图像上则通过明暗色调或动态程度来传达，这方面的控制尚缺乏明确手段，是相对隐性的挑战。</li>
+</ul>
+<p>综上，故事图像生成需要在<strong>递归/自回归</strong>和<strong>全局上下文特征提取</strong>之间反复权衡，同时顾及<strong>跨图注意力与全局连贯</strong>和<strong>多帧图像间依存关系</strong>等多方面要求。这些问题相互交织，使该任务成为多模态生成领域极具挑战性的前沿课题。</p>
+<h2 id="6-方法比较分析">6. 方法比较分析</h2>
+<p>近年来提出的主要故事图像生成方法在上述关键能力上的支持程度各不相同。我们综合几项代表性工作，进行如下对比：</p>
+<table>
+<thead>
+<tr>
+<th><strong>方法</strong></th>
+<th><strong>年份</strong></th>
+<th><strong>架构</strong></th>
+<th><strong>角色一致性</strong></th>
+<th><strong>长故事支持</strong></th>
+<th><strong>风格控制</strong></th>
+<th><strong>多模态输出</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>StoryGAN [1]</td>
+<td>2019</td>
+<td>GAN + RNN 序列生成</td>
+<td>部分（隐含于上下文）</td>
+<td>有限（短序列 4-5 帧）</td>
+<td>否（固定于训练域）</td>
+<td>否（仅图像）</td>
+</tr>
+<tr>
+<td>Make-A-Story [2]</td>
+<td>2023</td>
+<td>扩散（自回归 + 记忆）</td>
+<td>是（视觉记忆模块）</td>
+<td>一定程度（≤10 帧）</td>
+<td>部分（可限定画风）</td>
+<td>否（仅图像）</td>
+</tr>
+<tr>
+<td>StoryGen [8]</td>
+<td>2024</td>
+<td>扩散（自回归 + 两阶段训练）</td>
+<td>是（参考前帧图像）</td>
+<td>是（训练涵盖长序列）</td>
+<td>是（训练涵盖风格迁移）</td>
+<td>否（仅图像）</td>
+</tr>
+<tr>
+<td>StoryDiffusion [11]</td>
+<td>2024</td>
+<td>扩散（注意力改进）</td>
+<td>是（自注意力绑定）</td>
+<td>是（长序列零样本）</td>
+<td>部分（文本提示控制）</td>
+<td>否（仅图像）</td>
+</tr>
+<tr>
+<td>DreamStory [12]</td>
+<td>2024</td>
+<td>LLM + 扩散（多阶段）</td>
+<td>是（肖像参考多主体）</td>
+<td>是（无明显长度上限）</td>
+<td>是（可通过描述调整）</td>
+<td>否（仅图像）</td>
+</tr>
+<tr>
+<td>SEED-Story [3]</td>
+<td>2024</td>
+<td>多模态 LLM 统一生成</td>
+<td>是（视觉 token 一致）</td>
+<td>是（≥25 帧）</td>
+<td>是（风格整体一致）</td>
+<td>是（文本 + 图像）</td>
+</tr>
+</tbody>
+</table>
+<p><em>表格 1</em>：不同方法在关键能力上的支持情况对比。可以看出，早期 GAN 方法如 StoryGAN 缺乏对角色一致性和长序列的支持，而扩散模型结合各种机制后，在角色一致性和长故事生成上有明显改进。SEED-Story 作为统一多模态方法，独具文本和图像联合生成的能力，实现了真正的多模态输出。</p>
+<p>需要说明的是，表中“风格控制”一列强调方法是否允许指定或改变整体画风。多数扩散模型由于预训练于多风格数据，具有一定风格灵活性，但只有在提示或模型设计中显式考虑风格的情况下才能精确控制。此外，“长故事支持”指模型在实验中能处理的故事长度，StoryDiffusion 虽未专门训练长序列但其机制天然适用于任意长度，而其他模型通常受训练集或架构限制。</p>
+<h2 id="7-潜在创新空间和未来方向">7. 潜在创新空间和未来方向</h2>
+<p>尽管故事图像生成取得了显著进步，上述比较也表明现有方法在一些方面仍有提升空间。未来的研究可以从以下几个方向探索创新：</p>
+<ul>
+<li><strong>叙事结构建模</strong>：当前模型多直接基于纯文本进行故事理解，缺乏对剧情结构的显式表示。未来可考虑构建<strong>故事脚本图谱</strong>或情节树状图，将故事中的事件、角色关系以图结构形式表示，并作为生成的指导。这种结构化叙事图谱有望帮助模型理清复杂剧情脉络，确保生成的图像序列在逻辑上更加合理一致。</li>
+<li><strong>长故事支持</strong>：面对超长故事（例如数十幅图像），模型需要更有效的长程记忆机制。可以探索<strong>层次化记忆</strong>，例如在每章节结束时提炼摘要向量，或者借鉴 Transformer 的长序列优化（如 Sparse Attention、Memory Transformer 等）来保留更久远的上下文。这样模型在第 50 帧生成时仍能准确重现第 1 帧引入的伏笔。</li>
+<li><strong>角色一致性</strong>：角色一致性仍是核心难题之一。未来可结合<strong>人脸识别</strong>、人体姿态估计等预训练模型提供的高层特征，对生成过程施加约束。例如，引入一个识别模型实时检测生成图像中的角色身份，反馈给生成模型进行调整。此外，可以为主要角色引入**身份嵌入（Identity Embedding）**或专属生成子模型（类似于多主体的子生成器），确保每个角色由特定参数去生成，避免混淆。</li>
+<li><strong>交互式编辑</strong>：实际应用中，用户往往希望参与创作过程。例如在故事某一幕指定角色的服装或表情，或替换某帧的背景。未来系统应支持<strong>局部可控编辑</strong>，允许用户通过简单的文字或草图指令调整生成结果。这可能需要开发实时的故事编辑模型，支持对中间帧的修改并传播影响后续帧，同时保持整体故事一致性不崩溃。</li>
+<li><strong>多模态输出</strong>：故事不仅可以是图文，还可能包括音频、视频等。未来或可将生成范围扩展到<strong>引入音频与视频的多模态故事</strong>。如为每个场景生成背景音乐或解说声音，形成沉浸式的多媒体故事体验。这需要将现有的图文生成与音频生成结合，并确保各模态在时间轴上同步对应。</li>
+<li><strong>评测与数据集</strong>：最后，社区应建立更完善的<strong>评测指标</strong>和数据集。当前常用的 FID、IS、CLIP Score 等指标难以全面衡量故事生成质量 [2][11]。未来可能需要引入针对故事连贯性的度量（如角色跟踪准确率、事件一致性评分等）。同时，发布更多贴近现实应用的大规模故事图像数据集（如开放域的小说片段配图）将有助于训练更强健的模型，并客观比较不同方法的优劣。</li>
+</ul>
+<h2 id="8-总结">8. 总结</h2>
+<p>故事图像生成作为多模态生成领域的新兴课题，近年涌现出大量创新方法。从早期基于 GAN 的探索，到借助扩散模型大幅提升生成质量，再到融合多模态大模型实现端到端生成，每一步进展都在逐步攻克故事可视化的难题。跨帧角色与场景一致性、长篇幅上下文依赖、图文配合默契，是这一任务区别于普通文本图像生成的关键挑战 [3][12]。为此，研究者发展出上下文编码、记忆网络、跨图注意力等多种机制，并充分利用预训练模型的知识 [11][12]。综述现有方法，我们看到<strong>更精细的角色身份建模</strong>正在成为主流趋势：让语言模型和图像生成模型各展所长，弥补单一模型的不足，联合完成复杂的故事生成。本领域仍处于快速发展阶段，未来的模型将在一致性、可控性和多样性上继续提升，并拓展更丰富的应用场景。我们期待在不久的将来，AI 能创作出情节引人入胜、画面栩栩如生的长篇故事，为人们带来全新的视觉阅读体验。</p>
+<p><strong>图 2</strong>：DreamStory 框架示意。首先，LLM 从输入的完整故事文本中解析出主要角色和场景，并为每个场景生成详细描述和涉及角色列表（绿色部分）；然后为每个角色生成肖像图（蓝色部分）；最后，多主体一致性的扩散模型生成各个场景画面，并可选地将图文序列合成为视频。该框架将复杂任务分解为模块，使生成的故事在角色一致和内容连贯方面效果显著。</p>
+<h2 id="参考文献">参考文献</h2>
+<ol>
+<li>Li Y, Gan Z, Shen Y, et al. StoryGAN: A Sequential Conditional GAN for Story Visualization. CVPR 2019. arXiv:1812.02784. <a href="https://openaccess.thecvf.com/content_CVPR_2019/html/Li_StoryGAN_A_Sequential_Conditional_GAN_for_Story_Visualization_CVPR_2019_paper.html" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">CVF</a></li>
+<li>Rahman T, Lee H-Y, Ren J, et al. Make-a-Story: Visual Memory Conditioned Consistent Story Generation. CVPR 2023. arXiv:2211.13319. <a href="https://openaccess.thecvf.com/content/CVPR2023/html/Rahman_Make-a-Story_Visual_Memory_Conditioned_Consistent_Story_Generation_CVPR_2023_paper.html" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">CVF</a></li>
+<li>Yang S, Ge Y, Li Y, et al. SEED-Story: Multimodal Long Story Generation with Large Language Model. ICCVW 2025, pp. 1871-1881. arXiv:2407.08683. <a href="https://arxiv.org/abs/2407.08683" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">arXiv</a></li>
+<li>Huang T-H K, Ferraro F, Mostafazadeh N, et al. Visual Storytelling. NAACL 2016. <a href="https://aclanthology.org/N16-1147/" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">ACL Anthology</a></li>
+<li>Shen F, Ye H, Liu S, et al. Boosting Consistency in Story Visualization with Rich-Contextual Conditional Diffusion Models. AAAI 2025. arXiv:2407.02482. <a href="https://arxiv.org/abs/2407.02482" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">arXiv</a></li>
+<li>Li B, Torr P H S, Lukasiewicz T. Clustering Generative Adversarial Networks for Story Visualization. ACM MM 2022, pp. 769-778. <a href="https://doi.org/10.1145/3503161.3548034" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">DOI</a></li>
+<li>Rombach R, Blattmann A, Lorenz D, et al. High-Resolution Image Synthesis with Latent Diffusion Models. CVPR 2022. arXiv:2112.10752. <a href="https://openaccess.thecvf.com/content/CVPR2022/html/Rombach_High-Resolution_Image_Synthesis_With_Latent_Diffusion_Models_CVPR_2022_paper.html" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">CVF</a></li>
+<li>Liu C, Wu H, Zhong Y, et al. Intelligent Grimm - Open-ended Visual Storytelling via Latent Diffusion Models. CVPR 2024. <a href="https://openaccess.thecvf.com/content/CVPR2024/html/Liu_Intelligent_Grimm_-_Open-ended_Visual_Storytelling_via_Latent_Diffusion_Models_CVPR_2024_paper.html" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">CVF</a></li>
+<li>Zhang L, Rao A, Agrawala M. Adding Conditional Control to Text-to-Image Diffusion Models. ICCV 2023. arXiv:2302.05543. <a href="https://openaccess.thecvf.com/content/ICCV2023/html/Zhang_Adding_Conditional_Control_to_Text-to-Image_Diffusion_Models_ICCV_2023_paper.html" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">CVF</a></li>
+<li>Ruiz N, Li Y, Jampani V, et al. DreamBooth: Fine Tuning Text-to-Image Diffusion Models for Subject-Driven Generation. CVPR 2023. arXiv:2208.12242. <a href="https://openaccess.thecvf.com/content/CVPR2023/html/Ruiz_DreamBooth_Fine_Tuning_Text-to-Image_Diffusion_Models_for_Subject-Driven_Generation_CVPR_2023_paper.html" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">CVF</a></li>
+<li>Zhou Y, Zhou D, Cheng M-M, et al. StoryDiffusion: Consistent Self-Attention for Long-Range Image and Video Generation. NeurIPS 2024 (Spotlight), pp. 110315-110340. arXiv:2405.01434. <a href="https://arxiv.org/abs/2405.01434" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">arXiv</a></li>
+<li>He H, Yang H, Tuo Z, et al. DreamStory: Open-Domain Story Visualization by LLM-Guided Multi-Subject Consistent Diffusion. IEEE TPAMI 2025, pp. 11874-11891. arXiv:2407.12899. <a href="https://dream-xyz.github.io/dreamstory" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">项目主页</a></li>
+<li>Shen X, Elhoseiny M. StoryGPT-V: Large Language Models as Consistent Story Visualizers. CVPR 2025. arXiv:2312.02252. <a href="https://doi.org/10.1109/CVPR52734.2025.01239" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">DOI</a></li>
+<li>Zhou Z, Li J, Li H, et al. StoryMaker: Towards Holistic Consistent Characters in Text-to-image Generation. arXiv:2409.12576, 2024. <a href="https://arxiv.org/abs/2409.12576" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">arXiv</a></li>
+<li>Tao M, Bao B-K, Tang H, et al. StoryImager: A Unified and Efficient Framework for Coherent Story Visualization and Completion. ECCV 2024, pp. 479-495. arXiv:2404.05979. <a href="https://doi.org/10.1007/978-3-031-72992-8_27" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">DOI</a></li>
+</ol>
+</div><ul class="post-tags tw:flex tw:flex-wrap tw:gap-2 tw:p-0 tw:list-none" aria-label="文章标签"><li><a href="/tags/t-59be0d7f810a/">技术</a></li><li><a href="/tags/t-2ea1b0a7fcf2/">AI生成内容</a></li></ul><nav class="paginav" aria-label="文章导航"><a class="prev" href="/posts/p-bcc8e7ced224/" rel="prev"><span class="paginav-label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>上一篇</span><span class="paginav-title">ClusterBase-万物聚类检索器</span></a><a class="next" href="/posts/p-b1aa414bb44a/" rel="next"><span class="paginav-label">下一篇<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></span><span class="paginav-title">谁能从语言模型受益</span></a></nav></div></div></article></main></div><footer class="site-footer"><div class="footer-line">© 2026 <a href="/">Lurkerlin&#39;s Blog</a><span> · Powered by Astro</span></div></footer><div id="search-root"></div><script type="module" src="/_astro/SearchLauncher.astro_astro_type_script_index_0_lang.BuDRcZEr.js"></script></div><button type="button" id="top-link" class="top-link" aria-label="回到顶部" title="回到顶部"><svg class="top-link-ring" viewBox="0 0 44 44" fill="none" stroke-width="2" aria-hidden="true"><circle cx="22" cy="22" r="20" stroke="var(--line)"></circle><circle cx="22" cy="22" r="20" pathLength="1" transform="rotate(-90 22 22)" stroke="var(--accent)" stroke-linecap="round" stroke-dasharray="1" stroke-dashoffset="var(--remaining, 1)"></circle></svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"></path><path d="m5 12 7-7 7 7"></path></svg></button></body></html>

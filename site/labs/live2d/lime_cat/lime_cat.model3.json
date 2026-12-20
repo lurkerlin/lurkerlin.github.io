@@ -1,0 +1,67 @@
+{
+  "Version": 3,
+  "FileReferences": {
+    "Moc": "lime_cat.moc3",
+    "Textures": [
+      "texture_00.png"
+    ],
+    "DisplayInfo": "lime_cat.cdi3.json",
+    "Expressions": [
+      {
+        "Name": "calm",
+        "File": "expressions/calm.exp3.json"
+      },
+      {
+        "Name": "joy",
+        "File": "expressions/joy.exp3.json"
+      },
+      {
+        "Name": "wonder",
+        "File": "expressions/wonder.exp3.json"
+      },
+      {
+        "Name": "ponder",
+        "File": "expressions/ponder.exp3.json"
+      },
+      {
+        "Name": "doze",
+        "File": "expressions/doze.exp3.json"
+      },
+      {
+        "Name": "serene",
+        "File": "expressions/serene.exp3.json"
+      },
+      {
+        "Name": "wink",
+        "File": "expressions/wink.exp3.json"
+      }
+    ],
+    "Motions": {
+      "Idle": [
+        {
+          "File": "motions/idle.motion3.json",
+          "FadeInTime": 0.45,
+          "FadeOutTime": 0.55
+        }
+      ]
+    },
+    "Physics": "lime_cat.physics3.json"
+  },
+  "Groups": [
+    {
+      "Target": "Parameter",
+      "Name": "EyeBlink",
+      "Ids": [
+        "ParamEyeLOpen",
+        "ParamEyeROpen"
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Name": "LipSync",
+      "Ids": [
+        "ParamMouthOpenY"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+var e=class extends Error{code;details;constructor(e,t,n){super(t,n),this.name=`Live2DError`,this.code=e,this.details=n?.details?Object.freeze({...n.details}):void 0}};export{e as t};

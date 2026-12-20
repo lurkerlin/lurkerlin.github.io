@@ -1,0 +1,349 @@
+<!DOCTYPE html><html lang="zh-CN" data-avatar-mode="garden" data-overlayscrollbars-initialize><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="webfont" rel="stylesheet" href="https://npm.elemecdn.com/lxgw-wenkai-screen-webfont@1.7.0/lxgwwenkaiscreen.css" media="print"><noscript><link rel="stylesheet" href="https://npm.elemecdn.com/lxgw-wenkai-screen-webfont@1.7.0/lxgwwenkaiscreen.css"></noscript><meta name="robots" content="index, follow"><meta name="description" content="omp 本地记忆后端 Mnemopi 的写入与召回链路、SQLite 表结构、fastembed 模型选型（bge-base-en 与 multilingual-e5-large 对照）、FTS 在中文下的分词问题、以及精确 KNN 的召回成本。"><meta name="keywords" content="技术, AI生成内容"><meta name="author" content="Lurkerlin"><meta name="theme-color" content="#f6efdf"><meta name="msapplication-TileColor" content="#f6efdf"><link rel="canonical" href="https://lurkerlin.com/posts/p-951ce3361e29/"><link rel="icon" href="/favicon.ico"><link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="alternate" type="application/rss+xml" href="/rss.xml"><link rel="search" type="application/json" href="/index.json"><title>omp 记忆模块：Mnemopi 的架构、模型与实测 | Lurkerlin&#39;s Blog</title><meta property="og:url" content="https://lurkerlin.com/posts/p-951ce3361e29/"><meta property="og:site_name" content="Lurkerlin's Blog"><meta property="og:title" content="omp 记忆模块：Mnemopi 的架构、模型与实测"><meta property="og:description" content="omp 本地记忆后端 Mnemopi 的写入与召回链路、SQLite 表结构、fastembed 模型选型（bge-base-en 与 multilingual-e5-large 对照）、FTS 在中文下的分词问题、以及精确 KNN 的召回成本。"><meta property="og:locale" content="zh_CN"><meta property="og:type" content="article"><meta property="og:image" content="https://lurkerlin.com/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Lurkerlin's Blog — Ciallo～(∠・ω< )⌒★"><meta property="article:section" content="posts"><meta property="article:published_time" content="2026-11-15T07:05:00.000Z"><meta property="article:modified_time" content="2026-11-15T11:20:00.000Z"><meta property="article:tag" content="技术"><meta property="article:tag" content="AI生成内容"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="omp 记忆模块：Mnemopi 的架构、模型与实测"><meta name="twitter:description" content="omp 本地记忆后端 Mnemopi 的写入与召回链路、SQLite 表结构、fastembed 模型选型（bge-base-en 与 multilingual-e5-large 对照）、FTS 在中文下的分词问题、以及精确 KNN 的召回成本。"><meta name="twitter:image" content="https://lurkerlin.com/og.png"><meta name="twitter:image:alt" content="Lurkerlin's Blog — Ciallo～(∠・ω< )⌒★"><meta name="referrer" content="no-referrer-when-downgrade"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"omp 记忆模块：Mnemopi 的架构、模型与实测","name":"omp 记忆模块：Mnemopi 的架构、模型与实测","description":"omp 本地记忆后端 Mnemopi 的写入与召回链路、SQLite 表结构、fastembed 模型选型（bge-base-en 与 multilingual-e5-large 对照）、FTS 在中文下的分词问题、以及精确 KNN 的召回成本。","keywords":["技术","AI生成内容"],"wordCount":1632,"inLanguage":"zh-CN","image":["https://lurkerlin.com/og.png"],"datePublished":"2026-11-15T07:05:00.000Z","dateModified":"2026-11-15T11:20:00.000Z","author":{"@type":"Person","name":"Lurkerlin"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://lurkerlin.com/posts/p-951ce3361e29/"},"publisher":{"@type":"Organization","name":"Lurkerlin's Blog","logo":{"@type":"ImageObject","url":"https://lurkerlin.com/apple-touch-icon.png","width":180,"height":180}}}</script><script>(function(){const portraitStorageKey = "avatar-garden";
+const storedPortraits = {"garden":"garden","classic":"classic","crayon":"crayon","on":"garden","off":"classic"};
+
+  try {
+    const stored = localStorage.getItem(portraitStorageKey);
+    if (stored && Object.hasOwn(storedPortraits, stored)) {
+      document.documentElement.dataset.avatarMode = storedPortraits[stored];
+    }
+  } catch {
+    /* The switch still works when storage is blocked. */
+  }
+})();</script><script type="module" src="/_astro/AvatarGarden.astro_astro_type_script_index_0_lang.DXkhlzYH.js"></script><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/_astro/ClientRouter.astro_astro_type_script_index_0_lang.RRVCOuch.js"></script><link rel="stylesheet" href="/_astro/katex.min.Cp-YI5mj.css"><script>
+      // Storage can throw (private mode, blocked cookies, embedded contexts).
+      // The theme still has to resolve before first paint, or the header renders
+      // both the sun and the moon.
+      let storedTheme = null;
+      try {
+        storedTheme = localStorage.getItem("theme");
+      } catch {
+        /* fall back to the OS preference */
+      }
+      const preferredTheme = window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+      document.documentElement.dataset.theme =
+        storedTheme === "light" || storedTheme === "dark" ? storedTheme : preferredTheme;
+
+      // The command palette shows ⌘K on Apple platforms and Ctrl K elsewhere.
+      const platform =
+        navigator.userAgentData?.platform || navigator.platform || navigator.userAgent;
+      document.documentElement.dataset.os = /mac|iphone|ipad|ipod/i.test(platform)
+        ? "mac"
+        : "other";
+    </script><script type="module" src="/_astro/DocumentLayout.astro_astro_type_script_index_0_lang.g69bo84c.js"></script><script type="module">var e=document.getElementById(`webfont`);if(e){let t=()=>{e.media=`all`};e.sheet?t():e.addEventListener(`load`,t,{once:!0})}</script><style>@keyframes astroFadeInOut{0%{opacity:1}to{opacity:0}}@keyframes astroFadeIn{0%{opacity:0;mix-blend-mode:plus-lighter}to{opacity:1;mix-blend-mode:plus-lighter}}@keyframes astroFadeOut{0%{opacity:1;mix-blend-mode:plus-lighter}to{opacity:0;mix-blend-mode:plus-lighter}}@keyframes astroSlideFromRight{0%{transform:translate(100%)}}@keyframes astroSlideFromLeft{0%{transform:translate(-100%)}}@keyframes astroSlideToRight{to{transform:translate(100%)}}@keyframes astroSlideToLeft{to{transform:translate(-100%)}}@media (prefers-reduced-motion){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*),[data-astro-transition-scope]{animation:none!important}}
+</style><link rel="stylesheet" href="/_astro/DocumentLayout.DCQH24OR.css"><script type="module" src="/_astro/page.Bx2KSkeL.js"></script><style>[data-astro-transition-scope="astro-vvmeq654-1"] { view-transition-name: site-content; }@layer astro { ::view-transition-old(site-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(site-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(site-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(site-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-vvmeq654-1"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-vvmeq654-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-vvmeq654-1"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-vvmeq654-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-vvmeq654-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-vvmeq654-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-vvmeq654-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-vvmeq654-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style></head><body data-overlayscrollbars-initialize><div class="site-shell"><a class="skip-link" href="#main-content" data-astro-reload>跳到正文</a><header class="site-header"><nav class="nav-wrap" aria-label="主导航"><div class="logo"><a class="brand" href="/"><img src="/apple-touch-icon.png" alt="" width="36" height="36"><span>Shell - 壳</span></a></div><div class="nav-right"><div id="site-navigation" class="nav-links" aria-label="站点导航"><div class="nav-drawer-head"><span class="nav-drawer-label">导航</span><button class="icon-button nav-close" type="button" aria-label="关闭导航" data-nav-close><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div><a href="/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 12 3l9 6.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>首页</span></a><a href="/posts/" aria-current="location"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H4z"/><path d="M20 4h-6a3 3 0 0 0-3 3v13a2.5 2.5 0 0 1 2.5-2.5H20z"/></svg><span>手记</span></a><a href="/timeline/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/><path d="M10 12h4"/></svg><span>时间轴</span></a><a href="/labs/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6.5L4.6 18A2 2 0 0 0 6.3 21h11.4a2 2 0 0 0 1.7-3L14 9.5V3"/><path d="M7 15h10"/></svg><span>玩意</span></a><a href="/gallery/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg><span>画廊</span></a><a href="/prompts/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 5 4h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0ZM5 13v7h14v-7M10 20v-5h4v5M9 10l1-6m5 6-1-6"/></svg><span>小卖部</span></a><a href="/about/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>关于</span></a></div><div class="nav-tools"><button type="button" class="search-trigger" data-search-open aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K" aria-label="打开搜索"><svg class="search-trigger-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="search-trigger-label">搜索</span><kbd class="kbd" aria-hidden="true"><span class="kbd-mac">⌘K</span><span class="kbd-other">Ctrl K</span></kbd></button><button id="theme-toggle" class="icon-button theme-toggle" type="button" aria-label="切换为深色主题"><span class="theme-icon" aria-hidden="true"><svg id="sun" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg><svg id="moon" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path></svg></span></button></div></div><button id="menu-toggle" class="icon-button menu-toggle" type="button" aria-label="展开导航" aria-controls="site-navigation" aria-expanded="false" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></button></nav><div class="nav-scrim" data-nav-scrim aria-hidden="true"></div></header><div data-astro-transition-scope="astro-vvmeq654-1" class="site-content"><main id="main-content" tabindex="-1" class="main page-main article-main"><article class="post"><a class="tw:inline-flex tw:items-center tw:gap-1.5 tw:mb-4 tw:text-muted tw:text-md tw:no-underline tw:hover:text-accent" href="/posts/" data-back="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>手记</a><header class="post-header"><h1>omp 记忆模块：<span class="post-title-tail">Mnemopi 的架构、模型与实测</span></h1><p class="tw:m-0 tw:flex tw:flex-wrap tw:gap-y-1 tw:gap-x-1.5 tw:text-sm tw:text-muted"><time datetime="2026-11-15T07:05:00.000Z">2026年11月15日</time> <span> · 5 分钟</span> <span> · 1632 字</span> <span> · Lurkerlin</span></p></header><div class="article-layout"><aside class="toc-rail tw:min-w-0 tw:col-start-2 tw:row-start-1 tw:self-stretch"><details class="toc-panel" open><summary class="toc-label" accesskey="c" title="(Alt + C)">目录</summary><nav aria-label="文章目录"><ol class="toc-list"><li class="toc-item toc-level-2"><a data-toc-link href="#一写入与召回链路">一、写入与召回链路</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#二存储结构">二、存储结构</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#三模型层">三、模型层</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#四embedding-计算过程">四、embedding 计算过程</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#五召回算法">五、召回算法</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#六fts-与中文分词">六、FTS 与中文分词</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#七配置与权重">七、配置与权重</a></li></ol></nav></details></aside><div class="article-column tw:min-w-0 tw:col-start-1 tw:row-start-1"><details class="toc-mobile"><summary><span>本文目录</span><span class="tw:text-muted tw:text-xs tw:font-normal">7 节</span></summary><nav aria-label="文章目录"><ol class="toc-list"><li class="toc-item toc-level-2"><a data-toc-link href="#一写入与召回链路">一、写入与召回链路</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#二存储结构">二、存储结构</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#三模型层">三、模型层</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#四embedding-计算过程">四、embedding 计算过程</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#五召回算法">五、召回算法</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#六fts-与中文分词">六、FTS 与中文分词</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#七配置与权重">七、配置与权重</a></li></ol></nav></details><div class="post-content" data-pagefind-body><p>Mnemopi 是 omp 的本地长期记忆后端，<code>memory.backend: mnemopi</code> 时启用。写入按轮次节流，检索用精确向量扫描配合 SQLite FTS5。四条结论：</p>
+<ul>
+<li>嵌入模型按语料语言选，不按查询语言选。中文语料配英文模型时，相关项与噪声项的得分落在同一窄带。</li>
+<li>分数带宽比 top1 排名更能判断模型是否在工作。领先 0.011 与领先 0.054 是两种不同的检索状态。</li>
+<li>召回是精确 KNN。万级数据量下开销可接受，代价在 JSON 反序列化，不在浮点运算。</li>
+<li>FTS5 的默认分词把连续 CJK 字符当作一个 token，中文全文检索实际不可用。</li>
+</ul>
+<p>下文数据来自本机实测，样本是 6 条短文档。结论的可迁移性以此样本为界。</p>
+<h2 id="一写入与召回链路">一、写入与召回链路</h2>
+<p>写入发生在 agent turn 结束之后，由 <code>retainEveryNTurns</code> 节流，默认每隔 4 个用户轮一次：</p>
+<div class="expressive-code"><link rel="stylesheet" href="/_astro/ec.gedl3.css"><script type="module" src="/_astro/ec.0vx5m.js"></script><figure class="frame"><figcaption class="header"></figcaption><pre data-language="text"><code><div class="ec-line"><div class="code"><span style="--0:#cad3f5">agent turn 结束</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#cad3f5">   </span></span><span style="--0:#cad3f5">│  retainEveryNTurns = 4（节流）</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#cad3f5">   </span></span><span style="--0:#cad3f5">▼</span></div></div><div class="ec-line"><div class="code"><span style="--0:#cad3f5">transcript 投影（去掉协议标记，生成 embed_text）</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#cad3f5">   </span></span><span style="--0:#cad3f5">│</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#cad3f5">   </span></span><span style="--0:#cad3f5">├──► embedding（本地 ONNX 推理）</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#cad3f5">   </span></span><span style="--0:#cad3f5">│        │</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#cad3f5">   </span></span><span style="--0:#cad3f5">│        ▼</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#cad3f5">   </span></span><span style="--0:#cad3f5">│    memory_embeddings(memory_id, embedding_json, model)</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#cad3f5">   </span></span><span style="--0:#cad3f5">│</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#cad3f5">   </span></span><span style="--0:#cad3f5">▼</span></div></div><div class="ec-line"><div class="code"><span style="--0:#cad3f5">working_memory ──触发器──► fts_working</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#cad3f5">   </span></span><span style="--0:#cad3f5">│</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#cad3f5">   </span></span><span style="--0:#cad3f5">│  sleep consolidation（年龄门：TTL/2 = 12 小时）</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#cad3f5">   </span></span><span style="--0:#cad3f5">▼</span></div></div><div class="ec-line"><div class="code"><span style="--0:#cad3f5">episodic_memory ──触发器──► fts_episodes</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="agent turn 结束   │  retainEveryNTurns = 4（节流）   ▼transcript 投影（去掉协议标记，生成 embed_text）   │   ├──► embedding（本地 ONNX 推理）   │        │   │        ▼   │    memory_embeddings(memory_id, embedding_json, model)   │   ▼working_memory ──触发器──► fts_working   │   │  sleep consolidation（年龄门：TTL/2 = 12 小时）   ▼episodic_memory ──触发器──► fts_episodes"><div></div></button></div></figure></div>
+<p>召回先分词，再从 FTS 与向量两路取候选，最后按 tier 加权：</p>
+<div class="expressive-code"><figure class="frame"><figcaption class="header"></figcaption><pre data-language="text"><code><div class="ec-line"><div class="code"><span style="--0:#cad3f5">query</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#cad3f5"> </span></span><span style="--0:#cad3f5">├─ tokenize：/[\p{L}\p{N}_]+/gu</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#cad3f5"> </span></span><span style="--0:#cad3f5">├─ FTS5 MATCH → BM25 rank → 归一化到 [0,1]</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#cad3f5"> </span></span><span style="--0:#cad3f5">├─ 候选 id ≤ 500（时间倒序取，fallback 2000）</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#cad3f5"> </span></span><span style="--0:#cad3f5">├─ 向量：WHERE model = 当前模型 → cosine</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#cad3f5"> </span></span><span style="--0:#cad3f5">├─ 打分融合：vec / fts / importance（按 tier 不同权重）</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#cad3f5"> </span></span><span style="--0:#cad3f5">└─ 注入会话首轮 &lt;memories&gt;（≤8 条，≤5000 token）</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="query ├─ tokenize：/[\p{L}\p{N}_]+/gu ├─ FTS5 MATCH → BM25 rank → 归一化到 [0,1] ├─ 候选 id ≤ 500（时间倒序取，fallback 2000） ├─ 向量：WHERE model = 当前模型 → cosine ├─ 打分融合：vec / fts / importance（按 tier 不同权重） └─ 注入会话首轮 <memories>（≤8 条，≤5000 token）"><div></div></button></div></figure></div>
+<p>三个常被误认的行为。写入不是每轮发生。召回结果只注入会话第一轮，作为 <code>memory_recall</code> 条目存入会话文件，resume 与 fork 都原样发送。working 到 episodic 的提升有年龄门，刚写入的记忆不会立刻进入 episodic。</p>
+<h2 id="二存储结构">二、存储结构</h2>
+<p>一个 bank 是一个 SQLite 文件，实测 27 张表，参与读写的是五张：</p>
+<table>
+<thead>
+<tr>
+<th>表</th>
+<th>作用</th>
+<th>关键字段</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>working_memory</code></td>
+<td>新写入的记忆</td>
+<td><code>id, content, embed_text, veracity, memory_type, importance, metadata_json</code></td>
+</tr>
+<tr>
+<td><code>episodic_memory</code></td>
+<td>提升后的长期记忆</td>
+<td>同上 + <code>tier</code>（衰减层级）</td>
+</tr>
+<tr>
+<td><code>memory_embeddings</code></td>
+<td>向量</td>
+<td><code>memory_id, embedding_json, model, created_at</code></td>
+</tr>
+<tr>
+<td><code>fts_working</code> / <code>fts_episodes</code></td>
+<td>FTS5 全文索引</td>
+<td><code>content</code>，靠触发器与主表同步</td>
+</tr>
+<tr>
+<td><code>facts</code></td>
+<td>结构化三元组抽取</td>
+<td><code>subject, predicate, object, confidence</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>memory_embeddings</code> 把向量存为 JSON 数组，不是 BLOB。一条 1024 维向量占 16208 字节，这个格式决定了第五节的检索开销。</p>
+<p>同步靠触发器：</p>
+<div class="expressive-code"><figure class="frame"><figcaption class="header"></figcaption><pre data-language="sql"><code><div class="ec-line"><div class="code"><span style="--0:#C6A0F6">CREATE</span><span style="--0:#CAD3F5"> </span><span style="--0:#C6A0F6">TRIGGER</span><span style="--0:#CAD3F5"> </span><span style="--0:#8AADF4;--0fs:italic">IF</span><span style="--0:#CAD3F5"> </span><span style="--0:#C6A0F6">NOT</span><span style="--0:#CAD3F5"> </span><span style="--0:#C6A0F6">EXISTS</span><span style="--0:#CAD3F5"> wm_ai </span><span style="--0:#C6A0F6">AFTER</span><span style="--0:#CAD3F5"> </span><span style="--0:#C6A0F6">INSERT</span><span style="--0:#CAD3F5"> </span><span style="--0:#C6A0F6">ON</span><span style="--0:#CAD3F5"> working_memory </span><span style="--0:#C6A0F6">BEGIN</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#C6A0F6">INSERT INTO</span><span style="--0:#CAD3F5"> fts_working(id, content) </span><span style="--0:#C6A0F6">VALUES</span><span style="--0:#CAD3F5"> (new.id, </span><span style="--0:#8AADF4;--0fs:italic">COALESCE</span><span style="--0:#CAD3F5">(new.embed_text, new.content));</span></div></div><div class="ec-line"><div class="code"><span style="--0:#C6A0F6">END</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="CREATE TRIGGER IF NOT EXISTS wm_ai AFTER INSERT ON working_memory BEGIN  INSERT INTO fts_working(id, content) VALUES (new.id, COALESCE(new.embed_text, new.content));END"><div></div></button></div></figure></div>
+<h2 id="三模型层">三、模型层</h2>
+<p>omp 通过 <code>fastembed</code> 加载本地 ONNX 模型，枚举实测 8 个：</p>
+<div class="expressive-code"><figure class="frame"><figcaption class="header"></figcaption><pre data-language="text"><code><div class="ec-line"><div class="code"><span style="--0:#cad3f5">AllMiniLML6V2 · BGEBaseEN · BGEBaseENV15 · BGESmallEN</span></div></div><div class="ec-line"><div class="code"><span style="--0:#cad3f5">BGESmallENV15 · BGESmallZH · MLE5Large · CUSTOM</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="AllMiniLML6V2 · BGEBaseEN · BGEBaseENV15 · BGESmallENBGESmallENV15 · BGESmallZH · MLE5Large · CUSTOM"><div></div></button></div></figure></div>
+<p>中文可用 <code>MLE5Large</code> 与 <code>BGESmallZH</code>，后者 512 维、24 MB。英文另有 <code>BGEBaseENV15</code> 与其他小模型。配置项 <code>mnemopi.embeddingVariant</code> 只接受 <code>en</code> 与 <code>multilingual</code>。</p>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th><code>en</code></th>
+<th><code>multilingual</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>实际模型</td>
+<td><code>BAAI/bge-base-en-v1.5</code></td>
+<td><code>intfloat/multilingual-e5-large</code></td>
+</tr>
+<tr>
+<td>维度</td>
+<td>768</td>
+<td>1024</td>
+</tr>
+<tr>
+<td>磁盘</td>
+<td>219 MB</td>
+<td>2.1 GB</td>
+</tr>
+<tr>
+<td>加载</td>
+<td>0.2 s</td>
+<td>1.7 s（冷启动读完整权重更久）</td>
+</tr>
+<tr>
+<td>上下文</td>
+<td>512 token</td>
+<td>512 token</td>
+</tr>
+</tbody>
+</table>
+<p><code>fastembed</code> 的 <code>queryEmbed</code> 对所有模型统一加 <code>query: </code> 前缀（<code>lib/esm/fastembed.js:275</code>）。这个前缀符合 e5 的非对称要求，不符合 bge 官方要求的 instruction（<code>Represent this sentence for searching relevant passages: </code>）。下面的对照反映该实现路径，不是模型上限。</p>
+<p>6 条中文文档，正确答案排第 1：</p>
+<table>
+<thead>
+<tr>
+<th>查询</th>
+<th>bge-base-en 命中</th>
+<th>multilingual 命中</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>我之前定的博客视觉风格是什么</td>
+<td>3/6</td>
+<td>1/6</td>
+</tr>
+<tr>
+<td>别让页面看起来像模板批量生成的（零词汇重叠）</td>
+<td>5/6</td>
+<td>1/6</td>
+</tr>
+<tr>
+<td>what visual style did I pick for the blog</td>
+<td>6/6</td>
+<td>1/6</td>
+</tr>
+</tbody>
+</table>
+<p>把语料换成英文后重测：</p>
+<table>
+<thead>
+<tr>
+<th>查询</th>
+<th>语料</th>
+<th>en 排名</th>
+<th>ml 排名</th>
+<th>en top1 领先</th>
+<th>ml top1 领先</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>what visual style did I pick for the blog</td>
+<td>英文</td>
+<td>1/6</td>
+<td>1/6</td>
+<td>0.011</td>
+<td>0.054</td>
+</tr>
+<tr>
+<td>我之前定的博客视觉风格是什么</td>
+<td>英文</td>
+<td>4/6</td>
+<td>1/6</td>
+<td>—</td>
+<td>0.033</td>
+</tr>
+</tbody>
+</table>
+<p>两个事实。英文模型编码中文文档时表征质量不足：英文查询打中文语料，bge-base 的正确答案排到第 6，差距出现在文档侧而不是查询侧。分数带宽比排名更能说明模型是否在工作：bge 的 6 条分数落在 0.493 到 0.727，top1 与次名相差 0.011；e5 落在 0.745 到 0.877，相差 0.054。</p>
+<h2 id="四embedding-计算过程">四、embedding 计算过程</h2>
+<p>以 <code>multilingual-e5-large</code> 为例，一次完整的计算有五步。</p>
+<ol>
+<li>加前缀。e5 是非对称模型，查询与文档用不同前缀，<code>queryEmbed</code> 与 <code>passageEmbed</code> 自动处理。查询变成 <code>query: 我之前定的博客视觉风格是什么</code>，文档变成 <code>passage: 站点使用暖灰底色配单一强调色，不做阴影堆叠</code>。</li>
+<li>分词。实测序列如下，分词器把中文切成字词混合，<code>暖灰底色</code> 变成四个单字 token。</li>
+</ol>
+<div class="expressive-code"><figure class="frame"><figcaption class="header"></figcaption><pre data-language="text"><code><div class="ec-line"><div class="code"><span style="--0:#cad3f5">query: 10 tokens</span></div></div><div class="ec-line"><div class="code"><span style="--0:#cad3f5">["&lt;s&gt;", "▁我", "之前", "定", "的", "博客", "视觉", "风格", "是什么", "&lt;/s&gt;"]</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#cad3f5">doc:   22 tokens</span></div></div><div class="ec-line"><div class="code"><span style="--0:#cad3f5">["&lt;s&gt;", "▁", "站", "点", "使用", "暖", "灰", "底", "色", "配", "单", "一",</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#cad3f5"> </span></span><span style="--0:#cad3f5">"强调", "色", ",", "不", "做", "阴", "影", "堆", "叠", "&lt;/s&gt;"]</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="query: 10 tokens[&quot;<s>&quot;, &quot;▁我&quot;, &quot;之前&quot;, &quot;定&quot;, &quot;的&quot;, &quot;博客&quot;, &quot;视觉&quot;, &quot;风格&quot;, &quot;是什么&quot;, &quot;</s>&quot;]doc:   22 tokens[&quot;<s>&quot;, &quot;▁&quot;, &quot;站&quot;, &quot;点&quot;, &quot;使用&quot;, &quot;暖&quot;, &quot;灰&quot;, &quot;底&quot;, &quot;色&quot;, &quot;配&quot;, &quot;单&quot;, &quot;一&quot;, &quot;强调&quot;, &quot;色&quot;, &quot;,&quot;, &quot;不&quot;, &quot;做&quot;, &quot;阴&quot;, &quot;影&quot;, &quot;堆&quot;, &quot;叠&quot;, &quot;</s>&quot;]"><div></div></button></div></figure></div>
+<ol start="3">
+<li>前向、mean pooling、L2 归一化。实测输出模长为 1。</li>
+</ol>
+<div class="expressive-code"><figure class="frame"><figcaption class="header"></figcaption><pre data-language="text"><code><div class="ec-line"><div class="code"><span style="--0:#cad3f5">raw query vector: dims=1024  norm=1.000000</span></div></div><div class="ec-line"><div class="code"><span style="--0:#cad3f5">raw doc   vector: dims=1024  norm=1.000000</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="raw query vector: dims=1024  norm=1.000000raw doc   vector: dims=1024  norm=1.000000"><div></div></button></div></figure></div>
+<ol start="4">
+<li>计算相似度。归一化之后点积即余弦，三种算法结果一致：<code>raw dot</code>、<code>cosine</code>、<code>dot(normalize(q), normalize(d))</code> 都返回 0.873603。</li>
+</ol>
+<span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">cos</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">d</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.3074em;vertical-align:-0.936em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mopen">∥</span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mclose">∥</span><span class="mopen">∥</span><span class="mord mathnormal">d</span><span class="mclose">∥</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">d</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.936em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:1em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mopen">∥</span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mclose">∥</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">∥</span><span class="mord mathnormal">d</span><span class="mclose">∥</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⇒</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mop">cos</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6389em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span></span>
+<ol start="5">
+<li>存储。向量序列化为 JSON 数组写入 <code>memory_embeddings</code>。</li>
+</ol>
+<p>按实测密度（20 字对应 22 token）线性推算，512 token 上限约容纳 460 字中文。标点与英文词会改变这个比例，该数字是估算值。</p>
+<h2 id="五召回算法">五、召回算法</h2>
+<p>源码里有三条向量检索路径，全部是精确计算，没有 HNSW 或 IVF 这类近似索引：</p>
+<table>
+<thead>
+<tr>
+<th>路径</th>
+<th>候选上限</th>
+<th>实现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主召回 <code>vectorSimilarities</code></td>
+<td>500（fallback 2000）</td>
+<td>分批取 <code>memory_embeddings</code>，逐条 <code>cosineSimilarity</code></td>
+</tr>
+<tr>
+<td><code>inMemoryVecSearch</code></td>
+<td>10000</td>
+<td>建 Float32 矩阵，调用原生 <code>vectorIndexTopK</code></td>
+</tr>
+<tr>
+<td><code>workingMemoryVecSearch</code></td>
+<td>50000（BEAM 模式 500000）</td>
+<td>同上</td>
+</tr>
+</tbody>
+</table>
+<p>主召回先用 FTS 命中加 <code>ORDER BY timestamp DESC LIMIT 500</code> 选出 id 集合，再按 id 取向量：</p>
+<div class="expressive-code"><figure class="frame"><figcaption class="header"></figcaption><pre data-language="sql"><code><div class="ec-line"><div class="code"><span style="--0:#C6A0F6">SELECT</span><span style="--0:#CAD3F5"> memory_id, embedding_json </span><span style="--0:#C6A0F6">FROM</span><span style="--0:#CAD3F5"> memory_embeddings</span></div></div><div class="ec-line"><div class="code"><span style="--0:#C6A0F6">WHERE</span><span style="--0:#CAD3F5"> model </span><span style="--0:#C6A0F6">IS</span><span style="--0:#CAD3F5"> ? </span><span style="--0:#C6A0F6">AND</span><span style="--0:#CAD3F5"> memory_id </span><span style="--0:#C6A0F6">IN</span><span style="--0:#CAD3F5"> (...)</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="SELECT memory_id, embedding_json FROM memory_embeddingsWHERE model IS ? AND memory_id IN (...)"><div></div></button></div></figure></div>
+<p><code>model</code> 条件只取当前模型产生的向量。换模型后、重建完成前，旧向量留在磁盘但不参与打分，那批记忆只剩 FTS 通道。这就是重建要求全批次成功的原因。</p>
+<p>单条候选的成本是 1024 次乘加，加上一次 <code>JSON.parse</code>（16 KB 字符串）。5 万条时乘加约 5000 万次，原生 SIMD 下为毫秒级。JSON 解析需要处理约 800 MB 字符串（16 KB 乘 5 万，推算值），瓶颈在这一步。</p>
+<h2 id="六fts-与中文分词">六、FTS 与中文分词</h2>
+<p>FTS5 表定义未指定 tokenizer，使用默认的 <code>unicode61</code>。<code>unicode61</code> 把连续 CJK 字符当成一个 token。实测：</p>
+<ul>
+<li><code>MATCH 暖灰</code>：0 条</li>
+<li><code>MATCH 暖灰底色</code>：0 条</li>
+<li><code>MATCH 站点使用</code>：0 条</li>
+<li><code>MATCH "整句原文"</code>：1 条</li>
+</ul>
+<p><code>trigram</code> 分词器能匹配子串，<code>MATCH 暖灰底色</code> 命中，但要求 3 个字符以上，<code>MATCH 阴影</code> 不命中。</p>
+<p>查询侧同理。<code>tokenize()</code> 使用 <code>[\p{L}\p{N}_]+</code>，整句中文是一个 token。两侧都是整句，只有字面一致才匹配。</p>
+<p>检索链有一道门槛：</p>
+<div class="expressive-code"><figure class="frame"><figcaption class="header"></figcaption><pre data-language="js"><code><div class="ec-line"><div class="gutter"><div class="ln" aria-hidden="true">1</div></div><div class="code"><span style="--0:#C6A0F6">if</span><span style="--0:#CAD3F5"> (lexical </span><span style="--0:#8BD5CA">&lt;</span><span style="--0:#CAD3F5"> minRel </span><span style="--0:#8BD5CA">&amp;&amp;</span><span style="--0:#CAD3F5"> candidate</span><span style="--0:#8BD5CA">.</span><span style="--0:#CAD3F5">signals</span><span style="--0:#8BD5CA">.</span><span style="--0:#CAD3F5">dense </span><span style="--0:#8BD5CA">&lt;</span><span style="--0:#CAD3F5"> </span><span style="--0:#F5A97F">0.65</span><span style="--0:#CAD3F5">) </span><span style="--0:#C6A0F6">return</span><span style="--0:#CAD3F5"> </span><span style="--0:#C6A0F6">null</span><span style="--0:#979EBA">;</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="if (lexical < minRel &amp;&amp; candidate.signals.dense < 0.65) return null;"><div></div></button></div></figure></div>
+<p>中文查询下 <code>lexical</code> 恒为 0，唯一能过门的是 dense 分。英文模型跑中文语料时，6 条候选的 dense 分落在 0.67 到 0.73，相关项与噪声项都在门内，排序失去区分度。e5 把相关项拉到 0.87，门槛才起作用。</p>
+<p>中文语料的检索依赖向量通道，FTS 覆盖的是英文与代码标识符。</p>
+<h2 id="七配置与权重">七、配置与权重</h2>
+<p>下表列出建议值与理由。</p>
+<table>
+<thead>
+<tr>
+<th>配置</th>
+<th>默认</th>
+<th>建议</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>embeddingVariant</code></td>
+<td><code>en</code></td>
+<td><code>multilingual</code></td>
+<td>中文检索依赖该变体</td>
+</tr>
+<tr>
+<td><code>retainEveryNTurns</code></td>
+<td>4</td>
+<td>1（重要项目）</td>
+<td>提高写入频率，代价是每轮都要嵌入</td>
+</tr>
+<tr>
+<td><code>autoRetain</code></td>
+<td>true</td>
+<td>按需</td>
+<td>关闭后记忆库停止增长</td>
+</tr>
+<tr>
+<td><code>scoping</code></td>
+<td><code>per-project</code></td>
+<td><code>per-project-tagged</code></td>
+<td>项目隔离，同时可显式写全局偏好</td>
+</tr>
+<tr>
+<td><code>enhancedRecall</code></td>
+<td>false</td>
+<td>高频查询时开</td>
+<td>缓存 5 分钟，任何写入即失效</td>
+</tr>
+<tr>
+<td><code>recallLimit</code></td>
+<td>8</td>
+<td>8</td>
+<td>注入条数上限</td>
+</tr>
+<tr>
+<td><code>injectionTokenLimit</code></td>
+<td>5000</td>
+<td>5000</td>
+<td>注入 token 预算</td>
+</tr>
+</tbody>
+</table>
+<p><code>veracity</code> 权重决定召回排序：<code>stated</code> 1.0、自动 transcript 写入的 <code>unknown</code> 0.8、<code>inferred</code> 0.7、<code>retain</code> 与 <code>learn</code> 写入的 <code>tool</code> 0.5。工具写入的权重低于自动写入。</p>
+</div><ul class="post-tags tw:flex tw:flex-wrap tw:gap-2 tw:p-0 tw:list-none" aria-label="文章标签"><li><a href="/tags/t-59be0d7f810a/">技术</a></li><li><a href="/tags/t-2ea1b0a7fcf2/">AI生成内容</a></li></ul><nav class="paginav" aria-label="文章导航"><a class="prev" href="/posts/p-4e8e302a02e6/" rel="prev"><span class="paginav-label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>上一篇</span><span class="paginav-title">nanoChat 从零训练笔记：scaling law、架构与注意力后端</span></a><a class="next" href="/posts/p-8c288b7918c4/" rel="next"><span class="paginav-label">下一篇<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></span><span class="paginav-title">AI 对劳动力市场的影响：一个新指标与早期证据</span></a></nav></div></div></article></main></div><footer class="site-footer"><div class="footer-line">© 2026 <a href="/">Lurkerlin&#39;s Blog</a><span> · Powered by Astro</span></div></footer><div id="search-root"></div><script type="module" src="/_astro/SearchLauncher.astro_astro_type_script_index_0_lang.BuDRcZEr.js"></script></div><button type="button" id="top-link" class="top-link" aria-label="回到顶部" title="回到顶部"><svg class="top-link-ring" viewBox="0 0 44 44" fill="none" stroke-width="2" aria-hidden="true"><circle cx="22" cy="22" r="20" stroke="var(--line)"></circle><circle cx="22" cy="22" r="20" pathLength="1" transform="rotate(-90 22 22)" stroke="var(--accent)" stroke-linecap="round" stroke-dasharray="1" stroke-dashoffset="var(--remaining, 1)"></circle></svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"></path><path d="m5 12 7-7 7 7"></path></svg></button></body></html>

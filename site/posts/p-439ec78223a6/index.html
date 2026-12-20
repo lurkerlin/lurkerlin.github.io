@@ -1,0 +1,112 @@
+<!DOCTYPE html><html lang="zh-CN" data-avatar-mode="garden" data-overlayscrollbars-initialize><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="webfont" rel="stylesheet" href="https://npm.elemecdn.com/lxgw-wenkai-screen-webfont@1.7.0/lxgwwenkaiscreen.css" media="print"><noscript><link rel="stylesheet" href="https://npm.elemecdn.com/lxgw-wenkai-screen-webfont@1.7.0/lxgwwenkaiscreen.css"></noscript><meta name="robots" content="index, follow"><meta name="description" content="Anthropic 各部门如何在真实工作中使用 Claude Code——代码库导航、测试与代码审查、生产排障、原型开发、知识沉淀与自动化，以及为什么它更像思考伙伴而不是代码生成器。原文发布于 2025-07-24。"><meta name="keywords" content="翻译, AI生成内容"><meta name="author" content="Lurkerlin"><meta name="theme-color" content="#f6efdf"><meta name="msapplication-TileColor" content="#f6efdf"><link rel="canonical" href="https://lurkerlin.com/posts/p-439ec78223a6/"><link rel="icon" href="/favicon.ico"><link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="alternate" type="application/rss+xml" href="/rss.xml"><link rel="search" type="application/json" href="/index.json"><title>Anthropic 团队如何使用 Claude Code | Lurkerlin&#39;s Blog</title><meta property="og:url" content="https://lurkerlin.com/posts/p-439ec78223a6/"><meta property="og:site_name" content="Lurkerlin's Blog"><meta property="og:title" content="Anthropic 团队如何使用 Claude Code"><meta property="og:description" content="Anthropic 各部门如何在真实工作中使用 Claude Code——代码库导航、测试与代码审查、生产排障、原型开发、知识沉淀与自动化，以及为什么它更像思考伙伴而不是代码生成器。原文发布于 2025-07-24。"><meta property="og:locale" content="zh_CN"><meta property="og:type" content="article"><meta property="og:image" content="https://lurkerlin.com/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Lurkerlin's Blog — Ciallo～(∠・ω< )⌒★"><meta property="article:section" content="posts"><meta property="article:published_time" content="2026-11-10T14:02:00.000Z"><meta property="article:modified_time" content="2026-11-17T17:05:30.000Z"><meta property="article:tag" content="翻译"><meta property="article:tag" content="AI生成内容"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Anthropic 团队如何使用 Claude Code"><meta name="twitter:description" content="Anthropic 各部门如何在真实工作中使用 Claude Code——代码库导航、测试与代码审查、生产排障、原型开发、知识沉淀与自动化，以及为什么它更像思考伙伴而不是代码生成器。原文发布于 2025-07-24。"><meta name="twitter:image" content="https://lurkerlin.com/og.png"><meta name="twitter:image:alt" content="Lurkerlin's Blog — Ciallo～(∠・ω< )⌒★"><meta name="referrer" content="no-referrer-when-downgrade"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Anthropic 团队如何使用 Claude Code","name":"Anthropic 团队如何使用 Claude Code","description":"Anthropic 各部门如何在真实工作中使用 Claude Code——代码库导航、测试与代码审查、生产排障、原型开发、知识沉淀与自动化，以及为什么它更像思考伙伴而不是代码生成器。原文发布于 2025-07-24。","keywords":["翻译","AI生成内容"],"wordCount":1935,"inLanguage":"zh-CN","image":["https://lurkerlin.com/og.png"],"datePublished":"2026-11-10T14:02:00.000Z","dateModified":"2026-11-17T17:05:30.000Z","author":{"@type":"Person","name":"Lurkerlin"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://lurkerlin.com/posts/p-439ec78223a6/"},"publisher":{"@type":"Organization","name":"Lurkerlin's Blog","logo":{"@type":"ImageObject","url":"https://lurkerlin.com/apple-touch-icon.png","width":180,"height":180}}}</script><script>(function(){const portraitStorageKey = "avatar-garden";
+const storedPortraits = {"garden":"garden","classic":"classic","crayon":"crayon","on":"garden","off":"classic"};
+
+  try {
+    const stored = localStorage.getItem(portraitStorageKey);
+    if (stored && Object.hasOwn(storedPortraits, stored)) {
+      document.documentElement.dataset.avatarMode = storedPortraits[stored];
+    }
+  } catch {
+    /* The switch still works when storage is blocked. */
+  }
+})();</script><script type="module" src="/_astro/AvatarGarden.astro_astro_type_script_index_0_lang.DXkhlzYH.js"></script><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/_astro/ClientRouter.astro_astro_type_script_index_0_lang.RRVCOuch.js"></script><script>
+      // Storage can throw (private mode, blocked cookies, embedded contexts).
+      // The theme still has to resolve before first paint, or the header renders
+      // both the sun and the moon.
+      let storedTheme = null;
+      try {
+        storedTheme = localStorage.getItem("theme");
+      } catch {
+        /* fall back to the OS preference */
+      }
+      const preferredTheme = window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+      document.documentElement.dataset.theme =
+        storedTheme === "light" || storedTheme === "dark" ? storedTheme : preferredTheme;
+
+      // The command palette shows ⌘K on Apple platforms and Ctrl K elsewhere.
+      const platform =
+        navigator.userAgentData?.platform || navigator.platform || navigator.userAgent;
+      document.documentElement.dataset.os = /mac|iphone|ipad|ipod/i.test(platform)
+        ? "mac"
+        : "other";
+    </script><script type="module" src="/_astro/DocumentLayout.astro_astro_type_script_index_0_lang.g69bo84c.js"></script><script type="module">var e=document.getElementById(`webfont`);if(e){let t=()=>{e.media=`all`};e.sheet?t():e.addEventListener(`load`,t,{once:!0})}</script><style>@keyframes astroFadeInOut{0%{opacity:1}to{opacity:0}}@keyframes astroFadeIn{0%{opacity:0;mix-blend-mode:plus-lighter}to{opacity:1;mix-blend-mode:plus-lighter}}@keyframes astroFadeOut{0%{opacity:1;mix-blend-mode:plus-lighter}to{opacity:0;mix-blend-mode:plus-lighter}}@keyframes astroSlideFromRight{0%{transform:translate(100%)}}@keyframes astroSlideFromLeft{0%{transform:translate(-100%)}}@keyframes astroSlideToRight{to{transform:translate(100%)}}@keyframes astroSlideToLeft{to{transform:translate(-100%)}}@media (prefers-reduced-motion){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*),[data-astro-transition-scope]{animation:none!important}}
+</style><link rel="stylesheet" href="/_astro/DocumentLayout.DCQH24OR.css"><script type="module" src="/_astro/page.Bx2KSkeL.js"></script><style>[data-astro-transition-scope="astro-vvmeq654-1"] { view-transition-name: site-content; }@layer astro { ::view-transition-old(site-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(site-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(site-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(site-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-vvmeq654-1"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-vvmeq654-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-vvmeq654-1"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-vvmeq654-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-vvmeq654-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-vvmeq654-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-vvmeq654-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-vvmeq654-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style></head><body data-overlayscrollbars-initialize><div class="site-shell"><a class="skip-link" href="#main-content" data-astro-reload>跳到正文</a><header class="site-header"><nav class="nav-wrap" aria-label="主导航"><div class="logo"><a class="brand" href="/"><img src="/apple-touch-icon.png" alt="" width="36" height="36"><span>Shell - 壳</span></a></div><div class="nav-right"><div id="site-navigation" class="nav-links" aria-label="站点导航"><div class="nav-drawer-head"><span class="nav-drawer-label">导航</span><button class="icon-button nav-close" type="button" aria-label="关闭导航" data-nav-close><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div><a href="/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 12 3l9 6.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>首页</span></a><a href="/posts/" aria-current="location"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H4z"/><path d="M20 4h-6a3 3 0 0 0-3 3v13a2.5 2.5 0 0 1 2.5-2.5H20z"/></svg><span>手记</span></a><a href="/timeline/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/><path d="M10 12h4"/></svg><span>时间轴</span></a><a href="/labs/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6.5L4.6 18A2 2 0 0 0 6.3 21h11.4a2 2 0 0 0 1.7-3L14 9.5V3"/><path d="M7 15h10"/></svg><span>玩意</span></a><a href="/gallery/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg><span>画廊</span></a><a href="/prompts/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 5 4h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0ZM5 13v7h14v-7M10 20v-5h4v5M9 10l1-6m5 6-1-6"/></svg><span>小卖部</span></a><a href="/about/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>关于</span></a></div><div class="nav-tools"><button type="button" class="search-trigger" data-search-open aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K" aria-label="打开搜索"><svg class="search-trigger-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="search-trigger-label">搜索</span><kbd class="kbd" aria-hidden="true"><span class="kbd-mac">⌘K</span><span class="kbd-other">Ctrl K</span></kbd></button><button id="theme-toggle" class="icon-button theme-toggle" type="button" aria-label="切换为深色主题"><span class="theme-icon" aria-hidden="true"><svg id="sun" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg><svg id="moon" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path></svg></span></button></div></div><button id="menu-toggle" class="icon-button menu-toggle" type="button" aria-label="展开导航" aria-controls="site-navigation" aria-expanded="false" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></button></nav><div class="nav-scrim" data-nav-scrim aria-hidden="true"></div></header><div data-astro-transition-scope="astro-vvmeq654-1" class="site-content"><main id="main-content" tabindex="-1" class="main page-main article-main"><article class="post"><a class="tw:inline-flex tw:items-center tw:gap-1.5 tw:mb-4 tw:text-muted tw:text-md tw:no-underline tw:hover:text-accent" href="/posts/" data-back="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>手记</a><header class="post-header"><h1>Anthropic 团队如何使用 Claude Code</h1><p class="tw:m-0 tw:flex tw:flex-wrap tw:gap-y-1 tw:gap-x-1.5 tw:text-sm tw:text-muted"><time datetime="2026-11-10T14:02:00.000Z">2026年11月10日</time> <span> · 5 分钟</span> <span> · 1935 字</span> <span> · Lurkerlin</span></p></header><div class="article-layout"><aside class="toc-rail tw:min-w-0 tw:col-start-2 tw:row-start-1 tw:self-stretch"><details class="toc-panel" open><summary class="toc-label" accesskey="c" title="(Alt + C)">目录</summary><nav aria-label="文章目录"><ol class="toc-list"><li class="toc-item toc-level-2"><a data-toc-link href="#代码库导航与理解">代码库导航与理解</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#测试与代码审查">测试与代码审查</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#调试与排障">调试与排障</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#原型与功能开发">原型与功能开发</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#文档与知识管理">文档与知识管理</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#自动化与工作流优化">自动化与工作流优化</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#用-claude-code-打开新可能">用 Claude Code 打开新可能</a></li></ol></nav></details></aside><div class="article-column tw:min-w-0 tw:col-start-1 tw:row-start-1"><details class="toc-mobile"><summary><span>本文目录</span><span class="tw:text-muted tw:text-xs tw:font-normal">7 节</span></summary><nav aria-label="文章目录"><ol class="toc-list"><li class="toc-item toc-level-2"><a data-toc-link href="#代码库导航与理解">代码库导航与理解</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#测试与代码审查">测试与代码审查</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#调试与排障">调试与排障</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#原型与功能开发">原型与功能开发</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#文档与知识管理">文档与知识管理</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#自动化与工作流优化">自动化与工作流优化</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#用-claude-code-打开新可能">用 Claude Code 打开新可能</a></li></ol></nav></details><div class="post-content" data-pagefind-body><h1 id="anthropic-团队如何使用-claude-code">Anthropic 团队如何使用 Claude Code</h1>
+<blockquote>
+<p>原文：<a href="https://claude.com/resources/articles/how-anthropic-teams-use-claude-code" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">How Anthropic teams use Claude Code</a>，发布于 2025-07-24，阅读时长约 9 分钟。</p>
+</blockquote>
+<p>Anthropic 各部门的团队用 Claude Code 做各种事，从调试生产问题、在陌生代码库里找路，到搭建自定义自动化工具。下面就是他们的做法。</p>
+<p>Agentic 编码工具（比如 <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener noreferrer nofollow" aria-description="在新标签页打开">Claude Code</a>）帮开发者加速工作流、自动化重复任务、处理复杂的编程项目。随着这个领域不断演进，我们每天都在从用户（包括我们自己的员工）那里学到新用法。</p>
+<p>为了解更多，我们坐下来和 Anthropic 各部门的员工聊了聊他们在工作中怎么用 Claude Code。</p>
+<p>他们的用法很多都在意料之中：调试、熟悉代码库、管理工作流。但也有一些让我们意外。律师搭建了电话树系统。市场人员几秒钟生成了数百个广告变体。数据科学家在不懂 JavaScript 的情况下做出了复杂的可视化。</p>
+<p>这些用法指向同一件事：agentic 编码正在消解技术工作与非技术工作之间的边界，把能描述问题的人变成能构建解决方案的人。</p>
+<p>以下是我们了解到的情况。</p>
+<h2 id="代码库导航与理解">代码库导航与理解</h2>
+<p>公司各部门都用 Claude Code 帮新员工甚至老员工快速上手我们的代码库。</p>
+<p>我们基础设施团队的新数据科学家会把整个代码库喂给 Claude Code，以便快速进入状态。Claude 会读代码库里的 <code>CLAUDE.md</code> 文件，找出相关的那些，解释数据管线的依赖关系，并指出哪些上游数据源喂给了仪表盘，等于替掉了传统的数据目录工具。</p>
+<p>产品工程团队把 Claude Code 当作任何编程任务的「第一站」。他们让它判断修 bug、做功能或做分析该看哪些文件，省掉了在新功能开发前手工收集上下文的耗时过程。</p>
+<h2 id="测试与代码审查">测试与代码审查</h2>
+<p>agentic 编码工具尤其受欢迎，因为它们能自动化两项关键却枯燥的编程任务：写单元测试和审查代码。</p>
+<p>产品设计团队用 Claude Code 为新功能写完整测试。他们通过 GitHub Actions 自动化了 PR 评论，由 Claude 自动处理格式问题和测试用例重构。</p>
+<p>安全工程团队把工作流从「设计文档 → 凑合能跑的代码 → 重构 → 放弃测试」变成了：向 Claude 要伪代码，引导它走测试驱动开发，并定期检查。结果代码更可靠、更可测。</p>
+<p>agentic 编码也能用来把测试翻译成其他语言。例如当推理团队需要在 Rust 这类不熟悉的语言里测试功能时，他们说明想测什么，Claude 就用代码库的原生语言写出逻辑。</p>
+<h2 id="调试与排障">调试与排障</h2>
+<p>生产问题需要快速解决，但在压力下试图理解陌生代码往往导致拖延。对公司很多团队来说，Claude Code 通过实时分析堆栈跟踪、文档和系统行为，加速诊断和修复。</p>
+<p>事故处理期间，安全工程团队把堆栈跟踪和文档喂给 Claude Code，让它在代码库里追踪控制流。通常要手工翻 10～15 分钟的问题，现在解决速度快 3 倍。</p>
+<p>有了 Claude Code，产品工程团队有信心去处理陌生代码库里的 bug。他们问 Claude：「你能修这个 bug 吗？这是我看到的行为」，然后审查它提出的方案，不再需要依赖其他工程团队支援。</p>
+<p>有一次 Kubernetes 集群停止调度 Pod，数据基础设施团队用 Claude Code 做诊断。他们喂给它仪表盘截图，Claude 一步步带着他们走 Google Cloud 的界面菜单，直到发现是 Pod IP 地址耗尽。随后 Claude 给出创建新 IP 池并加入集群的确切命令，在系统故障期间为他们省下宝贵的 20 分钟。</p>
+<h2 id="原型与功能开发">原型与功能开发</h2>
+<p>构建新功能传统上需要深厚的技术知识和大量时间投入。Claude Code 让快速原型乃至完整应用开发成为可能，团队因此能迅速验证想法，不论自己的编程水平如何。</p>
+<p>产品设计团队的成员会把 Figma 设计文件喂给 Claude Code，然后设置自主循环：Claude Code 为新功能写代码、跑测试、持续迭代。他们给 Claude 抽象的问题，让它自主工作，然后在最终润色前审查方案。有一次，他们让 Claude 以极少的人工审查为自己构建了 Vim 键位绑定。</p>
+<p>用 Claude Code，产品设计团队还发现了一个意料之外的用法：梳理错误状态、逻辑流和系统状态，在<strong>设计阶段</strong>就找出边界情况，而不是等开发时才发现。这从根本上提升了初始设计质量，之后省下数小时调试。</p>
+<p>尽管不精通 TypeScript，数据科学家用 Claude Code 为 RL 模型性能可视化搭建了完整的 React 应用。在沙箱里一次性提示之后，这个工具就从零写完了整个 TypeScript 可视化，而他们自己并不理解那些代码。鉴于任务本身简单，如果第一次提示不够，他们会稍作调整再试一次。</p>
+<h2 id="文档与知识管理">文档与知识管理</h2>
+<p>技术文档常常散落在 wiki、代码注释和团队成员的脑子里。Claude Code 通过 MCP 和 <code>CLAUDE.md</code> 文件把这些知识汇整成易读格式，让任何需要的人都能用上这些专长。</p>
+<p>推理团队中不具 ML 背景的成员依赖 Claude 解释模型特有的函数。原本需要查一小时 Google 的事，现在 10～20 分钟搞定，研究时间减少 80%。</p>
+<p>安全工程团队让 Claude 摄取多份文档来源，生成 markdown 运行手册和排障指南。这些精简后的文档成为调试真实生产问题的上下文，往往比在完整知识库里搜索更高效。</p>
+<h2 id="自动化与工作流优化">自动化与工作流优化</h2>
+<p>agentic 编码工具帮团队搭建自定义自动化，而这类东西传统上需要专职开发资源或昂贵软件。</p>
+<p>增长营销团队搭了一个 agentic 工作流：处理含数百条广告的 CSV，找出表现不佳的，并在严格的字符限制内生成新变体。用两个专门化的子 agent，系统几分钟就能产出数百条新广告，而不是几小时。</p>
+<p>他们还开发了一个 Figma 插件，能识别画框，并通过替换标题和描述以编程方式生成最多 100 个广告变体，把原本几小时的复制粘贴压缩到每批半秒。</p>
+<p>有个特别独特的用法：法务团队做了原型级的「电话树」系统，帮团队成员联系到 Anthropic 里对的律师。这说明非开发部门也能在没有传统开发资源的情况下自建工具。</p>
+<h2 id="用-claude-code-打开新可能">用 Claude Code 打开新可能</h2>
+<p>这些故事揭示出一个规律：当你把注意力放在那些可以被增强的人的工作流上时，Claude Code 表现最好。最成功的团队把 Claude Code 当作思考伙伴，而不是代码生成器。</p>
+<p>他们探索可能性、快速做原型，并在技术与非技术用户之间分享发现。这种人机协作方式创造了我们才刚刚开始理解的机会。</p>
+</div><ul class="post-tags tw:flex tw:flex-wrap tw:gap-2 tw:p-0 tw:list-none" aria-label="文章标签"><li><a href="/tags/t-c87af1104df4/">翻译</a></li><li><a href="/tags/t-2ea1b0a7fcf2/">AI生成内容</a></li></ul><nav class="paginav" aria-label="文章导航"><a class="prev" href="/posts/p-10d20918a4ba/" rel="prev"><span class="paginav-label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>上一篇</span><span class="paginav-title">Pi Durable 技术博客</span></a><a class="next" href="/posts/p-4e8e302a02e6/" rel="next"><span class="paginav-label">下一篇<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></span><span class="paginav-title">nanoChat 从零训练笔记：scaling law、架构与注意力后端</span></a></nav></div></div></article></main></div><footer class="site-footer"><div class="footer-line">© 2026 <a href="/">Lurkerlin&#39;s Blog</a><span> · Powered by Astro</span></div></footer><div id="search-root"></div><script type="module" src="/_astro/SearchLauncher.astro_astro_type_script_index_0_lang.BuDRcZEr.js"></script></div><button type="button" id="top-link" class="top-link" aria-label="回到顶部" title="回到顶部"><svg class="top-link-ring" viewBox="0 0 44 44" fill="none" stroke-width="2" aria-hidden="true"><circle cx="22" cy="22" r="20" stroke="var(--line)"></circle><circle cx="22" cy="22" r="20" pathLength="1" transform="rotate(-90 22 22)" stroke="var(--accent)" stroke-linecap="round" stroke-dasharray="1" stroke-dashoffset="var(--remaining, 1)"></circle></svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"></path><path d="m5 12 7-7 7 7"></path></svg></button></body></html>

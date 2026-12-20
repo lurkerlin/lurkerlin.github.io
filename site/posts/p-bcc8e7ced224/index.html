@@ -1,0 +1,284 @@
+<!DOCTYPE html><html lang="zh-CN" data-avatar-mode="garden" data-overlayscrollbars-initialize><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="webfont" rel="stylesheet" href="https://npm.elemecdn.com/lxgw-wenkai-screen-webfont@1.7.0/lxgwwenkaiscreen.css" media="print"><noscript><link rel="stylesheet" href="https://npm.elemecdn.com/lxgw-wenkai-screen-webfont@1.7.0/lxgwwenkaiscreen.css"></noscript><meta name="robots" content="index, follow"><meta name="description" content="ClusterBase 是一个面向多模态内容的统一聚类与语义检索引擎。通过将图像、文本、标签、音频等内容嵌入同一向量空间，并进行聚类与相似项索引，支持对用户收藏数据（如画廊、视频、网页、文件等）进行结构化管理与智能发现。"><meta name="keywords" content="产品, AI生成内容"><meta name="author" content="Lurkerlin"><meta name="theme-color" content="#f6efdf"><meta name="msapplication-TileColor" content="#f6efdf"><link rel="canonical" href="https://lurkerlin.com/posts/p-bcc8e7ced224/"><link rel="icon" href="/favicon.ico"><link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="alternate" type="application/rss+xml" href="/rss.xml"><link rel="search" type="application/json" href="/index.json"><title>ClusterBase-万物聚类检索器 | Lurkerlin&#39;s Blog</title><meta property="og:url" content="https://lurkerlin.com/posts/p-bcc8e7ced224/"><meta property="og:site_name" content="Lurkerlin's Blog"><meta property="og:title" content="ClusterBase-万物聚类检索器"><meta property="og:description" content="ClusterBase 是一个面向多模态内容的统一聚类与语义检索引擎。通过将图像、文本、标签、音频等内容嵌入同一向量空间，并进行聚类与相似项索引，支持对用户收藏数据（如画廊、视频、网页、文件等）进行结构化管理与智能发现。"><meta property="og:locale" content="zh_CN"><meta property="og:type" content="article"><meta property="og:image" content="https://lurkerlin.com/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Lurkerlin's Blog — Ciallo～(∠・ω< )⌒★"><meta property="article:section" content="posts"><meta property="article:published_time" content="2025-07-20T09:23:51.000Z"><meta property="article:modified_time" content="2025-07-20T09:23:51.000Z"><meta property="article:tag" content="产品"><meta property="article:tag" content="AI生成内容"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="ClusterBase-万物聚类检索器"><meta name="twitter:description" content="ClusterBase 是一个面向多模态内容的统一聚类与语义检索引擎。通过将图像、文本、标签、音频等内容嵌入同一向量空间，并进行聚类与相似项索引，支持对用户收藏数据（如画廊、视频、网页、文件等）进行结构化管理与智能发现。"><meta name="twitter:image" content="https://lurkerlin.com/og.png"><meta name="twitter:image:alt" content="Lurkerlin's Blog — Ciallo～(∠・ω< )⌒★"><meta name="referrer" content="no-referrer-when-downgrade"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"ClusterBase-万物聚类检索器","name":"ClusterBase-万物聚类检索器","description":"ClusterBase 是一个面向多模态内容的统一聚类与语义检索引擎。通过将图像、文本、标签、音频等内容嵌入同一向量空间，并进行聚类与相似项索引，支持对用户收藏数据（如画廊、视频、网页、文件等）进行结构化管理与智能发现。","keywords":["产品","AI生成内容"],"wordCount":1074,"inLanguage":"zh-CN","image":["https://lurkerlin.com/og.png"],"datePublished":"2025-07-20T09:23:51.000Z","dateModified":"2025-07-20T09:23:51.000Z","author":{"@type":"Person","name":"Lurkerlin"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://lurkerlin.com/posts/p-bcc8e7ced224/"},"publisher":{"@type":"Organization","name":"Lurkerlin's Blog","logo":{"@type":"ImageObject","url":"https://lurkerlin.com/apple-touch-icon.png","width":180,"height":180}}}</script><script>(function(){const portraitStorageKey = "avatar-garden";
+const storedPortraits = {"garden":"garden","classic":"classic","crayon":"crayon","on":"garden","off":"classic"};
+
+  try {
+    const stored = localStorage.getItem(portraitStorageKey);
+    if (stored && Object.hasOwn(storedPortraits, stored)) {
+      document.documentElement.dataset.avatarMode = storedPortraits[stored];
+    }
+  } catch {
+    /* The switch still works when storage is blocked. */
+  }
+})();</script><script type="module" src="/_astro/AvatarGarden.astro_astro_type_script_index_0_lang.DXkhlzYH.js"></script><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/_astro/ClientRouter.astro_astro_type_script_index_0_lang.RRVCOuch.js"></script><script>
+      // Storage can throw (private mode, blocked cookies, embedded contexts).
+      // The theme still has to resolve before first paint, or the header renders
+      // both the sun and the moon.
+      let storedTheme = null;
+      try {
+        storedTheme = localStorage.getItem("theme");
+      } catch {
+        /* fall back to the OS preference */
+      }
+      const preferredTheme = window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+      document.documentElement.dataset.theme =
+        storedTheme === "light" || storedTheme === "dark" ? storedTheme : preferredTheme;
+
+      // The command palette shows ⌘K on Apple platforms and Ctrl K elsewhere.
+      const platform =
+        navigator.userAgentData?.platform || navigator.platform || navigator.userAgent;
+      document.documentElement.dataset.os = /mac|iphone|ipad|ipod/i.test(platform)
+        ? "mac"
+        : "other";
+    </script><script type="module" src="/_astro/DocumentLayout.astro_astro_type_script_index_0_lang.g69bo84c.js"></script><script type="module">var e=document.getElementById(`webfont`);if(e){let t=()=>{e.media=`all`};e.sheet?t():e.addEventListener(`load`,t,{once:!0})}</script><style>@keyframes astroFadeInOut{0%{opacity:1}to{opacity:0}}@keyframes astroFadeIn{0%{opacity:0;mix-blend-mode:plus-lighter}to{opacity:1;mix-blend-mode:plus-lighter}}@keyframes astroFadeOut{0%{opacity:1;mix-blend-mode:plus-lighter}to{opacity:0;mix-blend-mode:plus-lighter}}@keyframes astroSlideFromRight{0%{transform:translate(100%)}}@keyframes astroSlideFromLeft{0%{transform:translate(-100%)}}@keyframes astroSlideToRight{to{transform:translate(100%)}}@keyframes astroSlideToLeft{to{transform:translate(-100%)}}@media (prefers-reduced-motion){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*),[data-astro-transition-scope]{animation:none!important}}
+</style><link rel="stylesheet" href="/_astro/DocumentLayout.DCQH24OR.css"><script type="module" src="/_astro/page.Bx2KSkeL.js"></script><style>[data-astro-transition-scope="astro-vvmeq654-1"] { view-transition-name: site-content; }@layer astro { ::view-transition-old(site-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(site-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(site-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(site-content) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-vvmeq654-1"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-vvmeq654-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-vvmeq654-1"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-vvmeq654-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-vvmeq654-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-vvmeq654-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-vvmeq654-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-vvmeq654-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style></head><body data-overlayscrollbars-initialize><div class="site-shell"><a class="skip-link" href="#main-content" data-astro-reload>跳到正文</a><header class="site-header"><nav class="nav-wrap" aria-label="主导航"><div class="logo"><a class="brand" href="/"><img src="/apple-touch-icon.png" alt="" width="36" height="36"><span>Shell - 壳</span></a></div><div class="nav-right"><div id="site-navigation" class="nav-links" aria-label="站点导航"><div class="nav-drawer-head"><span class="nav-drawer-label">导航</span><button class="icon-button nav-close" type="button" aria-label="关闭导航" data-nav-close><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div><a href="/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 12 3l9 6.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>首页</span></a><a href="/posts/" aria-current="location"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H4z"/><path d="M20 4h-6a3 3 0 0 0-3 3v13a2.5 2.5 0 0 1 2.5-2.5H20z"/></svg><span>手记</span></a><a href="/timeline/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/><path d="M10 12h4"/></svg><span>时间轴</span></a><a href="/labs/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6.5L4.6 18A2 2 0 0 0 6.3 21h11.4a2 2 0 0 0 1.7-3L14 9.5V3"/><path d="M7 15h10"/></svg><span>玩意</span></a><a href="/gallery/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg><span>画廊</span></a><a href="/prompts/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 5 4h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0ZM5 13v7h14v-7M10 20v-5h4v5M9 10l1-6m5 6-1-6"/></svg><span>小卖部</span></a><a href="/about/"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>关于</span></a></div><div class="nav-tools"><button type="button" class="search-trigger" data-search-open aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K" aria-label="打开搜索"><svg class="search-trigger-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="search-trigger-label">搜索</span><kbd class="kbd" aria-hidden="true"><span class="kbd-mac">⌘K</span><span class="kbd-other">Ctrl K</span></kbd></button><button id="theme-toggle" class="icon-button theme-toggle" type="button" aria-label="切换为深色主题"><span class="theme-icon" aria-hidden="true"><svg id="sun" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg><svg id="moon" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path></svg></span></button></div></div><button id="menu-toggle" class="icon-button menu-toggle" type="button" aria-label="展开导航" aria-controls="site-navigation" aria-expanded="false" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></button></nav><div class="nav-scrim" data-nav-scrim aria-hidden="true"></div></header><div data-astro-transition-scope="astro-vvmeq654-1" class="site-content"><main id="main-content" tabindex="-1" class="main page-main article-main"><article class="post"><a class="tw:inline-flex tw:items-center tw:gap-1.5 tw:mb-4 tw:text-muted tw:text-md tw:no-underline tw:hover:text-accent" href="/posts/" data-back="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>手记</a><header class="post-header"><h1>ClusterBase-万物聚类检索器</h1><p class="tw:m-0 tw:flex tw:flex-wrap tw:gap-y-1 tw:gap-x-1.5 tw:text-sm tw:text-muted"><time datetime="2025-07-20T09:23:51.000Z">2025年7月20日</time> <span> · 3 分钟</span> <span> · 1074 字</span> <span> · Lurkerlin</span></p></header><div class="article-layout"><aside class="toc-rail tw:min-w-0 tw:col-start-2 tw:row-start-1 tw:self-stretch"><details class="toc-panel" open><summary class="toc-label" accesskey="c" title="(Alt + C)">目录</summary><nav aria-label="文章目录"><ol class="toc-list"><li class="toc-item toc-level-2"><a data-toc-link href="#产品概述">产品概述</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#目标用户">目标用户</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#使用场景">使用场景</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#核心功能">核心功能</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#技术选型建议">技术选型建议</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#功能模块进度">功能模块进度</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#可拓展性">可拓展性</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#命名建议">命名建议</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#总结">总结</a></li></ol></nav></details></aside><div class="article-column tw:min-w-0 tw:col-start-1 tw:row-start-1"><details class="toc-mobile"><summary><span>本文目录</span><span class="tw:text-muted tw:text-xs tw:font-normal">9 节</span></summary><nav aria-label="文章目录"><ol class="toc-list"><li class="toc-item toc-level-2"><a data-toc-link href="#产品概述">产品概述</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#目标用户">目标用户</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#使用场景">使用场景</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#核心功能">核心功能</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#技术选型建议">技术选型建议</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#功能模块进度">功能模块进度</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#可拓展性">可拓展性</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#命名建议">命名建议</a></li><li class="toc-item toc-level-2"><a data-toc-link href="#总结">总结</a></li></ol></nav></details><div class="post-content" data-pagefind-body><h2 id="产品概述">产品概述</h2>
+<p>ClusterBase 是一个面向多模态内容的<strong>统一聚类与语义检索引擎</strong>。通过将图像、文本、标签、音频等内容嵌入同一向量空间，并进行聚类与相似项索引，支持对用户收藏数据（如画廊、视频、网页、文件等）进行结构化管理与智能发现。</p>
+<p>🔍 <strong>核心目标</strong></p>
+<ul>
+<li>将<strong>任意内容向量化</strong></li>
+<li>在语义空间中完成<strong>聚类组织</strong></li>
+<li>提供<strong>快速相似项检索</strong></li>
+<li>支持多命名空间（如 gallery、video、text、collection 等）统一处理</li>
+<li>实现<strong>语义驱动的探索、导航与推荐</strong></li>
+</ul>
+<h2 id="目标用户">目标用户</h2>
+<table>
+<thead>
+<tr>
+<th>用户群体</th>
+<th>画像</th>
+<th>需求</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>数字收藏控</td>
+<td>拥有大量图像、视频、文本等素材收藏</td>
+<td>希望智能分类和推荐</td>
+</tr>
+<tr>
+<td>AI 工程师 / 研究者</td>
+<td>进行多模态数据分析、embedding 实验</td>
+<td>需要统一向量空间与分析工具</td>
+</tr>
+<tr>
+<td>数据产品开发者</td>
+<td>构建数据可视化、推荐系统</td>
+<td>需要灵活的嵌入与索引引擎</td>
+</tr>
+<tr>
+<td>内容创作者 / 媒体人</td>
+<td>管理海量创作素材（图库、草稿、灵感片段）</td>
+<td>需要快速定位与关联检索</td>
+</tr>
+</tbody>
+</table>
+<h2 id="使用场景">使用场景</h2>
+<ol>
+<li><strong>图库聚类</strong>：对 10 万张图像 + 标签进行风格/主题聚类</li>
+<li><strong>艺术家风格导航</strong>：分析不同艺术家的语义特征聚类并可视化浏览</li>
+<li><strong>智能推荐收藏</strong>：输入任意 tag/图片/语句，检索语义上相近的项目</li>
+<li><strong>内容多模态聚合</strong>：将文本、网页、图片、视频统一映射进一个向量空间，实现全局索引</li>
+<li><strong>知识图谱支持</strong>：聚类标签形成概念网络，用于可解释推荐或图谱生成</li>
+</ol>
+<h2 id="核心功能">核心功能</h2>
+<table>
+<thead>
+<tr>
+<th>模块</th>
+<th>功能</th>
+<th>实现建议</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🔢 向量生成（Embedding）</td>
+<td>将多模态数据转换为统一向量表示</td>
+<td>CLIP / OpenCLIP / MiniCLIP / BGE</td>
+</tr>
+<tr>
+<td>🧠 聚类引擎</td>
+<td>对向量数据进行无监督聚类，支持增量聚类</td>
+<td>HDBSCAN / KMeans / Agglomerative</td>
+</tr>
+<tr>
+<td>🔍 相似项检索</td>
+<td>支持任意内容的相似性快速索引</td>
+<td>Faiss / Qdrant / Milvus</td>
+</tr>
+<tr>
+<td>🧭 聚类可视化</td>
+<td>可视化 UMAP/t-SNE 降维图和标签云</td>
+<td>Plotly / D3.js / Streamlit</td>
+</tr>
+<tr>
+<td>🗃️ 命名空间支持</td>
+<td>支持跨不同数据类型（gallery、video、collection）独立建库</td>
+<td>namespace 字段控制隔离与聚合策略</td>
+</tr>
+<tr>
+<td>🔁 动态更新</td>
+<td>新数据入库后支持自动入嵌、聚类、索引更新</td>
+<td>pipeline + cache control</td>
+</tr>
+<tr>
+<td>🧱 数据存储</td>
+<td>支持持久化存储与向量查询</td>
+<td>DuckDB / SQLite / Parquet / Postgres JSONB</td>
+</tr>
+</tbody>
+</table>
+<h2 id="技术选型建议">技术选型建议</h2>
+<table>
+<thead>
+<tr>
+<th>任务</th>
+<th>推荐技术</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>图像嵌入</td>
+<td>OpenCLIP / MiniCLIP</td>
+</tr>
+<tr>
+<td>文本嵌入</td>
+<td>BGE-M3 / E5-Mistral / MiniLM</td>
+</tr>
+<tr>
+<td>聚类</td>
+<td>HDBSCAN / KMeans</td>
+</tr>
+<tr>
+<td>检索</td>
+<td>Faiss（本地）、Qdrant（分布式）、DuckDB（元数据）</td>
+</tr>
+<tr>
+<td>可视化</td>
+<td>Streamlit / Flask + Plotly / D3.js</td>
+</tr>
+<tr>
+<td>数据存储</td>
+<td>SQLite / DuckDB / Postgres（带 JSONB）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="功能模块进度">功能模块进度</h2>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>任务</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>✅ V0.1</td>
+<td>图像 + 标签向量化 + 聚类分析</td>
+<td>使用 HDBSCAN，保存 cluster_id</td>
+</tr>
+<tr>
+<td>✅ V0.2</td>
+<td>Faiss 向量索引 + 相似项检索接口</td>
+<td>提供 API，支持 tag+ 图像联合索引</td>
+</tr>
+<tr>
+<td>⏳ V0.3</td>
+<td>UI 可视化（聚类图 / 结果展示页）</td>
+<td>可基于 Streamlit 初步搭建</td>
+</tr>
+<tr>
+<td>⏳ V0.4</td>
+<td>收藏夹 / 用户系统支持</td>
+<td>增加 namespace + 权限结构</td>
+</tr>
+<tr>
+<td>🔜 V1.0</td>
+<td>多模态统一索引 + 智能推荐 + 导出 / 图谱拓展</td>
+<td>面向通用场景的产品化形态</td>
+</tr>
+</tbody>
+</table>
+<h2 id="可拓展性">可拓展性</h2>
+<ul>
+<li><strong>多模态支持</strong>：未来可引入音频（如 Whisper）或视频特征提取，构建全模态搜索器</li>
+<li><strong>知识图谱生成</strong>：以 tag、聚类中心为节点构建语义网</li>
+<li><strong>本地 GPT 集成</strong>：允许用户对选中聚类进行总结、解读（如“这一簇包含的风格特征是……”）</li>
+<li><strong>Embedding as a Service</strong>：将向量化与检索暴露为服务接口（如本地 API）</li>
+</ul>
+<h2 id="命名建议">命名建议</h2>
+<table>
+<thead>
+<tr>
+<th>名称</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ClusterBase</strong></td>
+<td>“聚类基地”，语义数据统一之所</td>
+</tr>
+<tr>
+<td><strong>EmbedIndex</strong></td>
+<td>强调嵌入索引双能力</td>
+</tr>
+<tr>
+<td><strong>聚类之眼</strong>（ClusterEye）</td>
+<td>AI 之眼，分类世界</td>
+</tr>
+<tr>
+<td><strong>语义星图</strong>（SemanticAtlas）</td>
+<td>结构化语义宇宙，适合视觉化平台</td>
+</tr>
+<tr>
+<td><strong>ArchiveMind</strong></td>
+<td>收藏大脑，适合图像 + 网页收藏管理</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="总结">总结</h2>
+<p>ClusterBase 是一个以语义嵌入和聚类为基础的智能组织引擎，适用于多模态数据的分类、导航与相似性发现。它能够从你现有画廊系统出发演进而来，最终成为你**“收藏大脑”<strong>和</strong>“万物索引器”**的核心模块。</p>
+</div><ul class="post-tags tw:flex tw:flex-wrap tw:gap-2 tw:p-0 tw:list-none" aria-label="文章标签"><li><a href="/tags/t-97ac010bf0a1/">产品</a></li><li><a href="/tags/t-2ea1b0a7fcf2/">AI生成内容</a></li></ul><nav class="paginav" aria-label="文章导航"><a class="prev" href="/posts/p-a71a17b6a6d3/" rel="prev"><span class="paginav-label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>上一篇</span><span class="paginav-title">设计原则</span></a><a class="next" href="/posts/p-a57a1696862a/" rel="next"><span class="paginav-label">下一篇<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></span><span class="paginav-title">故事图像生成综述</span></a></nav></div></div></article></main></div><footer class="site-footer"><div class="footer-line">© 2026 <a href="/">Lurkerlin&#39;s Blog</a><span> · Powered by Astro</span></div></footer><div id="search-root"></div><script type="module" src="/_astro/SearchLauncher.astro_astro_type_script_index_0_lang.BuDRcZEr.js"></script></div><button type="button" id="top-link" class="top-link" aria-label="回到顶部" title="回到顶部"><svg class="top-link-ring" viewBox="0 0 44 44" fill="none" stroke-width="2" aria-hidden="true"><circle cx="22" cy="22" r="20" stroke="var(--line)"></circle><circle cx="22" cy="22" r="20" pathLength="1" transform="rotate(-90 22 22)" stroke="var(--accent)" stroke-linecap="round" stroke-dasharray="1" stroke-dashoffset="var(--remaining, 1)"></circle></svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"></path><path d="m5 12 7-7 7 7"></path></svg></button></body></html>
